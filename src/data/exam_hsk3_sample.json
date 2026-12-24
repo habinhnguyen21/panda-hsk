@@ -1,0 +1,648 @@
+{
+  "hsk_level": "3",
+  "title": "新 HSK 三级综合测试（第 6—12 课）",
+  "passages": [
+    {
+      "key": "p1",
+      "title": "阅读一：我的一次旅行",
+      "content_zh": "上个星期，我们公司放了三天假。我和两个同事打算去北京玩。因为坐高铁又快又方便，所以我们决定坐高铁去。出门以前，我认真检查了自己的东西，带了手机、耳机和充电宝。到了车站以后，我突然发现自己忘了带伞。还好，北京那几天的天气很好，没有下雨。我们去了很多有意思的地方，还买了一些礼物。这次旅行虽然只有三天，但是大家都玩得很开心。",
+      "content_vi": "Tuần trước công ty chúng tôi nghỉ 3 ngày. Tôi và hai đồng nghiệp đi Bắc Kinh bằng tàu cao tốc. Trước khi đi tôi kiểm tra đồ đạc, mang điện thoại, tai nghe, sạc dự phòng nhưng quên ô. May mắn thời tiết Bắc Kinh rất đẹp, không mưa, mọi người chơi rất vui."
+    },
+    {
+      "key": "p2",
+      "title": "阅读二：我的汉语学习方法",
+      "content_zh": "小李已经学习汉语两年了。刚开始学习的时候，他觉得汉语很难。为了提高汉语水平，他决定改变自己的学习方法。现在，他上课的时候认真记笔记，每天把课文读三遍，完成作业以后还会复习当天学过的内容。如果遇到不明白的问题，他就去办公室问老师。在老师的帮助下，他的汉语水平越来越高了。虽然学习外语不容易，但是他愿意一直坚持学下去。",
+      "content_vi": "Tiểu Lý học tiếng Hán được hai năm. Ban đầu thấy khó nên quyết định đổi phương pháp: lên lớp chép bài cẩn thận, đọc bài khóa 3 lượt mỗi ngày, làm xong bài tập sẽ ôn lại, không hiểu thì hỏi thầy cô. Nhờ vậy trình độ ngày càng cao và cậu ấy sẵn sàng kiên trì học tiếp."
+    }
+  ],
+  "word_banks": [
+    {
+      "key": "wb1",
+      "words": ["合适", "检查", "坚持", "看来", "突然", "提高", "为了", "解决", "变化", "认真"]
+    }
+  ],
+  "questions": [
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 41,
+      "passage_key": "p1",
+      "prompt_zh": "他们公司放了三天假。",
+      "prompt_vi": "Công ty của họ đã nghỉ lễ ba ngày.",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Đúng (对)",
+      "explanation_vi": "Đoạn văn viết: '我们公司放了三天假。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 42,
+      "passage_key": "p1",
+      "prompt_zh": "他们决定坐飞机去北京。",
+      "prompt_vi": "Họ quyết định đi máy bay đến Bắc Kinh.",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Sai (错)",
+      "explanation_vi": "Trong bài viết họ đi tàu cao tốc: '我们决定坐高铁去。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 43,
+      "passage_key": "p1",
+      "prompt_zh": "出门以前，他检查了自己的东西。",
+      "prompt_vi": "Trước khi ra ngoài, anh ấy đã kiểm tra đồ đạc của mình.",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Đúng (对)",
+      "explanation_vi": "Trong bài viết: '出门以前，我认真检查了自己的东西。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 44,
+      "passage_key": "p1",
+      "prompt_zh": "北京那几天一直下雨。",
+      "prompt_vi": "Mấy ngày đó ở Bắc Kinh trời mưa suốt.",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Sai (错)",
+      "explanation_vi": "Trong bài viết: '北京那几天的天气很好，没有下雨。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 45,
+      "passage_key": "p1",
+      "prompt_zh": "他们在北京玩得很开心。",
+      "prompt_vi": "Họ chơi rất vui ở Bắc Kinh.",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Đúng (对)",
+      "explanation_vi": "Trong bài viết: '但是大家都玩得很开心。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 46,
+      "passage_key": "p2",
+      "prompt_zh": "小李刚开始学习汉语的时候，觉得汉语很容易。",
+      "prompt_vi": "Khi mới bắt đầu học tiếng Hán, Tiểu Lý thấy rất dễ.",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Sai (错)",
+      "explanation_vi": "Trong bài viết: '刚开始学习的时候，他觉得汉语很难。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 47,
+      "passage_key": "p2",
+      "prompt_zh": "小李上课的时候认真记笔记。",
+      "prompt_vi": "Tiểu Lý ghi chép bài cẩn thận khi lên lớp.",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Đúng (对)",
+      "explanation_vi": "Trong bài viết: '他上课的时候认真记笔记。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 48,
+      "passage_key": "p2",
+      "prompt_zh": "小李每天只读一遍课文。",
+      "prompt_vi": "Mỗi ngày Tiểu Lý chỉ đọc bài khóa một lượt.",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Sai (错)",
+      "explanation_vi": "Trong bài viết: '每天把课文读三遍' (đọc 3 lượt)."
+    },
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 49,
+      "passage_key": "p2",
+      "prompt_zh": "遇到不明白的问题，小李会去问老师。",
+      "prompt_vi": "Gặp vấn đề không hiểu, Tiểu Lý sẽ đi hỏi thầy cô.",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Đúng (对)",
+      "explanation_vi": "Trong bài viết: '他就去办公室问老师。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 50,
+      "passage_key": "p2",
+      "prompt_zh": "小李的汉语水平比以前提高了。",
+      "prompt_vi": "Trình độ tiếng Hán của Tiểu Lý đã nâng cao hơn trước.",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Đúng (对)",
+      "explanation_vi": "Trong bài viết: '他的汉语水平越来越高了。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 51,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. 我们该出发了。", "B. 如果下雨，我就不去。", "C. 他越来越很忙。", "D. 坐高铁的人越来越多。"],
+      "correct_answer": "C. 他越来越很忙。",
+      "explanation_vi": "'越来越' không kết hợp với phó từ mức độ '很'. Đúng là: '他越来越忙。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 52,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. 她穿着一条裙子。", "B. 这个西瓜甜极了。", "C. 他不但认真，而且很努力。", "D. 这件衣服极了漂亮。"],
+      "correct_answer": "D. 这件衣服极了漂亮。",
+      "explanation_vi": "'极了' phải đứng sau tính từ: '这件衣服漂亮极了。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 53,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. 我学了两年汉语。", "B. 他睡觉了八个小时。", "C. 吃饭以前要洗手。", "D. 我们要坚持学下去。"],
+      "correct_answer": "B. 他睡觉了八个小时。",
+      "explanation_vi": "'睡觉' là động từ ly hợp, thời lượng đặt giữa: '他睡了八个小时觉。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 54,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. 为了健康，我每天运动。", "B. 我听不懂他说的话。", "C. 我越学越喜欢汉语。", "D. 为了我每天运动身体健康。"],
+      "correct_answer": "D. 为了我每天运动身体健康。",
+      "explanation_vi": "Sai trật tự cụm mục đích '为了 + mục đích': '为了身体健康，我每天运动。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 55,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. 老师把作业写在黑板上了。", "B. 我把书放在桌子上了。", "C. 他把去了学校。", "D. 请把门关上。"],
+      "correct_answer": "C. 他把去了学校。",
+      "explanation_vi": "Câu chữ '把' bắt buộc có tân ngữ xác định ngay sau '把'."
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 56,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. 对我来说，家人很重要。", "B. 你喝茶还是喝咖啡？", "C. 你可以坐高铁或者坐飞机。", "D. 你还是喝茶或者喝咖啡吗？"],
+      "correct_answer": "D. 你还是喝茶或者喝咖啡吗？",
+      "explanation_vi": "Câu hỏi lựa chọn dùng '还是' (không dùng '或者' và không thêm '吗')."
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 57,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. 外面下起雨来了。", "B. 天气热起来了。", "C. 他坚持学了下来。", "D. 外面起下雨来了。"],
+      "correct_answer": "D. 外面起下雨来了。",
+      "explanation_vi": "Bổ ngữ xu hướng '起来' tách động từ ly hợp '下雨' thành '下起雨来了'."
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 58,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. 我就买了一斤香蕉。", "B. 大家都来了，就小王没来。", "C. 我买就了一斤香蕉。", "D. 今天就我没带伞。"],
+      "correct_answer": "C. 我买就了一斤香蕉。",
+      "explanation_vi": "Phó từ '就' phải đứng trước động từ '买': '我就买了一斤香蕉。'"
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 59,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. 我看不清楚黑板上的字。", "B. 这道题我做不完。", "C. 他说得很清楚。", "D. 我听懂不老师的话。"],
+      "correct_answer": "D. 我听懂不老师的话。",
+      "explanation_vi": "Bổ ngữ khả năng phủ định đặt '不' giữa động từ và kết quả: '听不懂'."
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 60,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. 我把邮件发给经理了。", "B. 请把电脑带到会议室。", "C. 他把问题解决了。", "D. 我把在办公室工作。"],
+      "correct_answer": "D. 我把在办公室工作。",
+      "explanation_vi": "Sau '把' phải là danh từ/tân ngữ chịu tác động, không phải cụm giới từ '在办公室'."
+    },
+
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 11,
+      "word_bank_key": "wb1",
+      "prompt_zh": "出门旅行以前，我们必须______自己的东西。",
+      "prompt_vi": "Trước khi đi du lịch, chúng ta phải ______ đồ đạc của mình.",
+      "correct_answer": "检查",
+      "explanation_vi": "检查 (kiểm tra): kiểm tra đồ đạc trước khi lên đường."
+    },
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 12,
+      "word_bank_key": "wb1",
+      "prompt_zh": "这条裙子太大了，不太______。",
+      "prompt_vi": "Chiếc váy này to quá, không được ______ lắm.",
+      "correct_answer": "合适",
+      "explanation_vi": "合适 (phù hợp, vừa vặn)."
+    },
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 13,
+      "word_bank_key": "wb1",
+      "prompt_zh": "______得到好成绩，他每天都去球场练习。",
+      "prompt_vi": "______ đạt thành tích tốt, ngày nào cậu ấy cũng ra sân tập.",
+      "correct_answer": "为了",
+      "explanation_vi": "为了 (để, vì mục đích...)."
+    },
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 14,
+      "word_bank_key": "wb1",
+      "prompt_zh": "老师讲课的时候，我们应该______听讲。",
+      "prompt_vi": "Khi thầy cô giảng bài, chúng ta nên ______ nghe giảng.",
+      "correct_answer": "认真",
+      "explanation_vi": "认真 (nghiêm túc, chăm chú)."
+    },
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 15,
+      "word_bank_key": "wb1",
+      "prompt_zh": "最近天气______很大，大家要注意身体。",
+      "prompt_vi": "Gần đây thời tiết ______ rất lớn, mọi người chú ý sức khỏe.",
+      "correct_answer": "变化",
+      "explanation_vi": "变化 (thay đổi): 天气变化很大."
+    },
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 16,
+      "word_bank_key": "wb1",
+      "prompt_zh": "我们正在公园里散步，______下起雨来了。",
+      "prompt_vi": "Chúng tôi đang đi dạo trong công viên thì ______ trời đổ mưa.",
+      "correct_answer": "突然",
+      "explanation_vi": "突然 (đột nhiên, bỗng nhiên)."
+    },
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 17,
+      "word_bank_key": "wb1",
+      "prompt_zh": "这个问题很难，我们需要想办法______。",
+      "prompt_vi": "Vấn đề này rất khó, chúng ta cần nghĩ cách ______.",
+      "correct_answer": "解决",
+      "explanation_vi": "解决 (giải quyết): 解决问题."
+    },
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 18,
+      "word_bank_key": "wb1",
+      "prompt_zh": "如果你想______汉语水平，就要多听、多说。",
+      "prompt_vi": "Nếu bạn muốn ______ trình độ tiếng Hán, phải nghe nói nhiều.",
+      "correct_answer": "提高",
+      "explanation_vi": "提高 (nâng cao): 提高汉语水平."
+    },
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 19,
+      "word_bank_key": "wb1",
+      "prompt_zh": "虽然学习汉语很难，但是我还是会______学下去。",
+      "prompt_vi": "Tuy học tiếng Hán rất khó, nhưng tôi vẫn sẽ ______ học tiếp.",
+      "correct_answer": "坚持",
+      "explanation_vi": "坚持 (kiên trì): 坚持学下去."
+    },
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 20,
+      "word_bank_key": "wb1",
+      "prompt_zh": "他今天没来上班，电话也打不通，______他今天休假了。",
+      "prompt_vi": "Hôm nay anh ấy không đi làm, gọi điện cũng không được, ______ hôm nay anh ấy nghỉ phép rồi.",
+      "correct_answer": "看来",
+      "explanation_vi": "看来 (xem ra, có vẻ như)."
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 31,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Chúng ta nên xuất phát rồi.",
+      "options": ["A. 该", "B. 我们", "C. 出发", "D. 了"],
+      "correct_answer": "B A C D",
+      "explanation_vi": "我们该出发了。"
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 32,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Nếu bạn muốn đến sớm chút thì đi tàu cao tốc đi.",
+      "options": ["A. 就坐高铁", "B. 如果", "C. 你想早点儿到", "D. 吧"],
+      "correct_answer": "B C A D",
+      "explanation_vi": "如果你想早点儿到就坐高铁吧。"
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 33,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Bây giờ người đi tàu cao tốc ngày càng nhiều rồi.",
+      "options": ["A. 越来越", "B. 现在", "C. 多了", "D. 坐高铁的人"],
+      "correct_answer": "B D A C",
+      "explanation_vi": "现在坐高铁的人越来越多了。"
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 34,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Chiếc váy này không những đẹp mà còn rất rẻ.",
+      "options": ["A. 而且很便宜", "B. 这条裙子", "C. 好看", "D. 不但"],
+      "correct_answer": "B D C A",
+      "explanation_vi": "这条裙子不但好看而且很便宜。"
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 35,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Mỗi ngày anh ấy đều đánh cầu lông để khỏe mạnh.",
+      "options": ["A. 羽毛球", "B. 他每天", "C. 为了身体健康", "D. 都打"],
+      "correct_answer": "B C D A",
+      "explanation_vi": "他每天为了身体健康都打羽毛球。"
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 36,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Tôi càng học càng thích tiếng Hán.",
+      "options": ["A. 越喜欢", "B. 我", "C. 越学", "D. 汉语"],
+      "correct_answer": "B C A D",
+      "explanation_vi": "我越学越喜欢汉语。"
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 37,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Thầy giáo viết bài tập lên bảng rồi.",
+      "options": ["A. 写在", "B. 老师把作业", "C. 了", "D. 黑板上"],
+      "correct_answer": "B A D C",
+      "explanation_vi": "老师把作业写在黑板上了。"
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 38,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Dưới sự giúp đỡ của thầy cô, thành tích học tập của tôi đã tăng lên.",
+      "options": ["A. 学习成绩", "B. 在老师的帮助下", "C. 提高了", "D. 我的"],
+      "correct_answer": "B D A C",
+      "explanation_vi": "在老师的帮助下我的学习成绩提高了。"
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 39,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Đối với tôi, quan trọng nhất là gia đình.",
+      "options": ["A. 家人", "B. 最重要的", "C. 对我来说", "D. 是"],
+      "correct_answer": "C B D A",
+      "explanation_vi": "对我来说最重要的是家人。"
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 40,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Bên ngoài đột nhiên đổ mưa rồi.",
+      "options": ["A. 下起", "B. 突然", "C. 外面", "D. 雨来了"],
+      "correct_answer": "C B A D",
+      "explanation_vi": "外面突然下起雨来了。"
+    },
+
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 21,
+      "image_path": "train",
+      "prompt_zh": "高铁、越来越……",
+      "prompt_vi": "Nhìn tranh tàu cao tốc và đặt câu với: 高铁、越来越……",
+      "required_keywords": ["高铁", "越来越"],
+      "sample_answer_zh": "现在坐高铁的人越来越多了。",
+      "explanation_vi": "Dùng cấu trúc '越来越 + Tính từ' để miêu tả sự thay đổi tăng dần."
+    },
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 22,
+      "image_path": "traffic_light",
+      "prompt_zh": "红绿灯、小心",
+      "prompt_vi": "Nhìn tranh đèn giao thông và đặt câu với: 红绿灯、小心",
+      "required_keywords": ["红绿灯", "小心"],
+      "sample_answer_zh": "过马路的时候要看红绿灯，小心一点儿。",
+      "explanation_vi": "Kết hợp danh từ 红绿灯 và động/tính từ 小心."
+    },
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 23,
+      "image_path": "clothes",
+      "prompt_zh": "试、合适",
+      "prompt_vi": "Nhìn tranh cửa hàng quần áo và đặt câu với: 试、合适",
+      "required_keywords": ["试", "合适"],
+      "sample_answer_zh": "我试了一下这件衣服，非常合适。",
+      "explanation_vi": "Dùng động từ 试 (thử) và tính từ 合适 (vừa vặn)."
+    },
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 24,
+      "image_path": "watermelon",
+      "prompt_zh": "不但……而且……",
+      "prompt_vi": "Nhìn tranh dưa hấu và đặt câu với: 不但……而且……",
+      "required_keywords": ["不但", "而且"],
+      "sample_answer_zh": "这个西瓜不但很大，而且很甜。",
+      "explanation_vi": "Câu phức tăng tiến: 不但……而且…… (không những... mà còn...)."
+    },
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 25,
+      "image_path": "sick",
+      "prompt_zh": "感冒、发烧",
+      "prompt_vi": "Nhìn tranh bác sĩ/người bệnh và đặt câu với: 感冒、发烧",
+      "required_keywords": ["感冒", "发烧"],
+      "sample_answer_zh": "他感冒了，还有点儿发烧。",
+      "explanation_vi": "Miêu tả triệu chứng bị cảm và sốt."
+    },
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 26,
+      "image_path": "badminton",
+      "prompt_zh": "为了……",
+      "prompt_vi": "Nhìn tranh chơi cầu lông và đặt câu với: 为了……",
+      "required_keywords": ["为了"],
+      "sample_answer_zh": "为了身体健康，他每天都打羽毛球。",
+      "explanation_vi": "Dùng giới từ chỉ mục đích 为了……"
+    },
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 27,
+      "image_path": "study",
+      "prompt_zh": "认真、笔记",
+      "prompt_vi": "Nhìn tranh học bài và đặt câu với: 认真、笔记",
+      "required_keywords": ["认真", "笔记"],
+      "sample_answer_zh": "上课的时候他认真记笔记。",
+      "explanation_vi": "Cụm cố định: 认真记笔记 (chăm chú ghi chép)."
+    },
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 28,
+      "image_path": "desk",
+      "prompt_zh": "把……",
+      "prompt_vi": "Nhìn tranh bàn học và đặt câu chữ 把……",
+      "required_keywords": ["把"],
+      "sample_answer_zh": "他把书放在桌子上了。",
+      "explanation_vi": "Câu chữ 把: Chủ ngữ + 把 + Tân ngữ + Động từ + Thành phần khác."
+    },
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 29,
+      "image_path": "meeting",
+      "prompt_zh": "经理、开会",
+      "prompt_vi": "Nhìn tranh họp nhóm và đặt câu với: 经理、开会",
+      "required_keywords": ["经理", "开会"],
+      "sample_answer_zh": "经理正在和同事们开会。",
+      "explanation_vi": "Đặt câu với 经理 (giám đốc/quản lý) và 开会 (họp)."
+    },
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 30,
+      "image_path": "rain",
+      "prompt_zh": "……起来了",
+      "prompt_vi": "Nhìn tranh trời mưa và đặt câu với: ……起来了",
+      "required_keywords": ["起来了"],
+      "sample_answer_zh": "外面突然下起雨来了。",
+      "explanation_vi": "Dùng bổ ngữ xu hướng 起来了 biểu thị động tác bắt đầu."
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 1,
+      "prompt_zh": "你平时选择什么交通工具去上班或者上学？为什么？",
+      "prompt_vi": "Bình thường bạn chọn phương tiện giao thông nào để đi làm hoặc đi học? Tại sao?",
+      "required_keywords": ["坐", "因为"],
+      "sample_answer_zh": "我平时坐地铁去上班，因为坐地铁又快又方便。",
+      "explanation_vi": "Trả lời nêu phương tiện (坐地铁/骑车/坐公共汽车...) và lý do (因为……)."
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 2,
+      "prompt_zh": "如果你上课快迟到了，你会怎么办？",
+      "prompt_vi": "Nếu bạn sắp bị muộn học, bạn sẽ làm thế nào?",
+      "required_keywords": ["如果", "就"],
+      "sample_answer_zh": "如果我上课快迟到了，我就坐出租车去学校。",
+      "explanation_vi": "Nên dùng cấu trúc giả thiết 如果……就……"
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 3,
+      "prompt_zh": "你喜欢在网上买衣服还是去商场买衣服？为什么？",
+      "prompt_vi": "Bạn thích mua quần áo trên mạng hay đến trung tâm thương mại? Tại sao?",
+      "required_keywords": ["买衣服", "因为"],
+      "sample_answer_zh": "我喜欢去商场买衣服，因为可以在商场试一下，看看合适不合适。",
+      "explanation_vi": "Chọn một phương án và giải thích lý do với 因为."
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 4,
+      "prompt_zh": "如果你买的衣服不合适，你会怎么办？",
+      "prompt_vi": "Nếu quần áo bạn mua không vừa, bạn sẽ làm thế nào?",
+      "required_keywords": ["换", "衣服"],
+      "sample_answer_zh": "如果买的衣服不合适，我会去商店换一件合适的。",
+      "explanation_vi": "Nêu cách xử lý như đổi size (换) hoặc trả lại (退)."
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 5,
+      "prompt_zh": "为了身体健康，你有什么好的生活习惯？",
+      "prompt_vi": "Để cơ thể khỏe mạnh, bạn có thói quen sinh hoạt tốt nào?",
+      "required_keywords": ["为了", "健康"],
+      "sample_answer_zh": "为了身体健康，我每天早睡早起，还经常去公园运动。",
+      "explanation_vi": "Dùng cấu trúc 为了身体健康…… và kể thói quen tốt."
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 6,
+      "prompt_zh": "你参加过什么体育比赛？成绩怎么样？",
+      "prompt_vi": "Bạn đã từng tham gia cuộc thi thể thao nào chưa? Thành tích thế nào?",
+      "required_keywords": ["比赛"],
+      "sample_answer_zh": "我参加过学校的羽毛球比赛，成绩还不错。",
+      "explanation_vi": "Dùng động từ 参加过 và nêu tên môn + thành tích."
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 7,
+      "prompt_zh": "在学习汉语的过程中，你遇到过什么问题？",
+      "prompt_vi": "Trong quá trình học tiếng Hán, bạn từng gặp vấn đề gì?",
+      "required_keywords": ["汉语"],
+      "sample_answer_zh": "学习汉语的时候，我觉得汉字很难写，有时候记不住。",
+      "explanation_vi": "Nêu khó khăn cụ thể khi học tiếng Hán (汉字/声调/语法)."
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 8,
+      "prompt_zh": "为了提高汉语水平，你每天是怎么学习的？",
+      "prompt_vi": "Để nâng cao trình độ tiếng Hán, mỗi ngày bạn học như thế nào?",
+      "required_keywords": ["每天", "汉语"],
+      "sample_answer_zh": "为了提高汉语水平，我每天认真听录音、读课文，还复习生词。",
+      "explanation_vi": "Mô tả phương pháp học hằng ngày của bạn."
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 9,
+      "prompt_zh": "对你来说，工作和家人哪个更重要？为什么？",
+      "prompt_vi": "Đối với bạn, công việc và gia đình cái nào quan trọng hơn? Tại sao?",
+      "required_keywords": ["对我来说", "重要"],
+      "sample_answer_zh": "对我来说，家人更重要，因为家人一直关心和支持我。",
+      "explanation_vi": "Dùng cấu trúc 对我来说…… và giải thích."
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 10,
+      "prompt_zh": "一年四季中，你最喜欢哪个季节？为什么？",
+      "prompt_vi": "Trong bốn mùa một năm, bạn thích mùa nào nhất? Tại sao?",
+      "required_keywords": ["喜欢", "因为"],
+      "sample_answer_zh": "一年四季中我最喜欢秋天，因为秋天的天气不冷也不热，很舒服。",
+      "explanation_vi": "Chọn một mùa (春天/夏天/秋天/冬天) và nêu lý do."
+    }
+  ]
+}

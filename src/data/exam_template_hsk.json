@@ -1,0 +1,88 @@
+{
+  "hsk_level": "1",
+  "title": "Đề mẫu chuẩn hóa HSK 3.0 (60 câu · 90 phút)",
+  "passages": [
+    {
+      "key": "p1",
+      "title": "Đoạn đọc hiểu 1 (Câu 41–45)",
+      "content_zh": "Điền đoạn văn tiếng Trung thứ nhất tại đây...",
+      "content_vi": "Bản dịch tiếng Việt tham khảo..."
+    },
+    {
+      "key": "p2",
+      "title": "Đoạn đọc hiểu 2 (Câu 46–50)",
+      "content_zh": "Điền đoạn văn tiếng Trung thứ hai tại đây...",
+      "content_vi": "Bản dịch tiếng Việt tham khảo..."
+    }
+  ],
+  "word_banks": [
+    {
+      "key": "wb1",
+      "words": ["词1", "词2", "词3", "词4", "词5", "词6", "词7", "词8", "词9", "词10"]
+    }
+  ],
+  "questions": [
+    {
+      "test_number": 1,
+      "part_code": "reading_tf",
+      "order_index": 41,
+      "passage_key": "p1",
+      "prompt_zh": "Câu phát biểu đúng/sai dựa trên đoạn 1...",
+      "prompt_vi": "Nghĩa tiếng Việt...",
+      "options": ["Đúng (对)", "Sai (错)"],
+      "correct_answer": "Đúng (对)",
+      "explanation_vi": "Giải thích ngắn..."
+    },
+    {
+      "test_number": 1,
+      "part_code": "grammar_error",
+      "order_index": 51,
+      "prompt_zh": "选出语法错误的句子：",
+      "prompt_vi": "Chọn câu sai ngữ pháp:",
+      "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
+      "correct_answer": "C. ...",
+      "explanation_vi": "Giải thích lỗi ngữ pháp..."
+    },
+    {
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 11,
+      "word_bank_key": "wb1",
+      "prompt_zh": "Câu có chỗ trống ______ ở đây.",
+      "prompt_vi": "Nghĩa tiếng Việt...",
+      "correct_answer": "词1",
+      "explanation_vi": "Giải thích từ điền..."
+    },
+    {
+      "test_number": 2,
+      "part_code": "sentence_order",
+      "order_index": 31,
+      "prompt_zh": "Sắp xếp thành câu hoàn chỉnh:",
+      "prompt_vi": "Nghĩa câu hoàn chỉnh...",
+      "options": ["A. ...", "B. ...", "C. ...", "D. ..."],
+      "correct_answer": "B A C D",
+      "explanation_vi": "Câu hoàn chỉnh..."
+    },
+    {
+      "test_number": 3,
+      "part_code": "picture_sentence",
+      "order_index": 21,
+      "image_path": "train",
+      "prompt_zh": "Từ khóa 1、Từ khóa 2",
+      "prompt_vi": "Nhìn tranh và đặt câu với từ khóa gợi ý...",
+      "required_keywords": ["Từ khóa 1", "Từ khóa 2"],
+      "sample_answer_zh": "Câu mẫu chuẩn...",
+      "explanation_vi": "Ghi chú cấu trúc..."
+    },
+    {
+      "test_number": 3,
+      "part_code": "open_qa",
+      "order_index": 1,
+      "prompt_zh": "Câu hỏi tình huống mở bằng tiếng Trung...",
+      "prompt_vi": "Nghĩa tiếng Việt...",
+      "required_keywords": ["Từ khóa bắt buộc"],
+      "sample_answer_zh": "Câu trả lời mẫu chuẩn...",
+      "explanation_vi": "Gợi ý cách trả lời..."
+    }
+  ]
+}
