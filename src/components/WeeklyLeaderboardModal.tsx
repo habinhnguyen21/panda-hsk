@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   Crown,
+  HelpCircle,
   RefreshCw,
   Settings2,
   Trophy,
@@ -22,24 +23,25 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
   onClose,
   onStartLearning,
 }) => {
-  const [selectedWeek, setSelectedWeek] = useState<'last' | 'current'>('last');
+  const [selectedWeek, setSelectedWeek] = useState<'last' | 'current'>(
+    initialWeekKey ? 'last' : 'current'
+  );
   const [data, setData] = useState<WeeklyLeaderboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [, setIsCloud] = useState(false);
   const [cloudUrl, setCloudUrl] = useState('');
   const [groupCode, setGroupCode] = useState('global');
   const [showCloudConfig, setShowCloudConfig] = useState(false);
+  const [showRulesTip, setShowRulesTip] = useState(false);
   const [savingCloud, setSavingCloud] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
       const keyToFetch =
-        selectedWeek === 'current' && data?.current_week_key
-          ? data.current_week_key
-          : selectedWeek === 'last'
-          ? initialWeekKey
-          : undefined;
+        selectedWeek === 'current'
+          ? 'current'
+          : initialWeekKey;
       const res = await syncAndFetchCloudLeaderboard(keyToFetch);
       setData(res.response);
       setIsCloud(res.isCloud);
@@ -96,6 +98,15 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
               <h2 className="text-base font-extrabold text-[#3E322C] leading-none">
                 Bảng vàng thi đua
               </h2>
+              <button
+                type="button"
+                onClick={() => setShowRulesTip((v) => !v)}
+                className="p-1 rounded-full bg-white/80 border border-[#EDE2D3] hover:bg-[#FFF3B0] text-[#7A5600] cursor-pointer"
+                title="Xem cách tính điểm chống lạm phát"
+                aria-label="Cách tính điểm"
+              >
+                <HelpCircle className="w-3.5 h-3.5" />
+              </button>
               {import.meta.env.DEV && (
                 <button
                   type="button"
@@ -145,6 +156,34 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
 
         {/* Body */}
         <div className="p-5 space-y-3.5 overflow-y-auto">
+          {showRulesTip && (
+            <div className="rounded-2xl bg-[#FFF9E6] border border-[#EED874] p-3.5 text-[11px] text-[#5C4E46] space-y-1.5 leading-relaxed">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-extrabold text-[#7A5600]">
+                  Quy tắc tính điểm tuần (Reset mỗi Thứ Hai)
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setShowRulesTip(false)}
+                  className="text-[#8C7B70] hover:text-[#3E322C] font-extrabold cursor-pointer"
+                >
+                  Đóng
+                </button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 font-semibold">
+                <div>• Bài học mới: <strong>+50đ</strong> (tối đa 4 bài/ngày)</div>
+                <div>• Ôn từ SRS: <strong>+2đ/từ</strong> (tối đa 50 từ/ngày)</div>
+                <div>• Mini-game: <strong>+15đ/lượt</strong> (tối đa 2 lượt/ngày)</div>
+                <div>• Luyện dịch: <strong>+5đ/câu</strong> (tối đa 10 câu/ngày)</div>
+                <div>• Điểm danh: <strong>+20đ/ngày</strong> · Đủ 7/7 ngày: <strong>+100đ</strong></div>
+                <div>• Thi lên bậc: <strong>+100/+150/+250đ</strong> (lần đầu), phá kỷ lục <strong>+20đ</strong></div>
+              </div>
+              <div className="text-[10px] font-bold text-[#7A5600]">
+                Hệ số trình độ: HSK 1–2 (×1.0) · HSK 3–4 (×1.1) · HSK 5–6 (×1.2) · HSK 7–9 (×1.3). Nộp &lt; 60s hoặc bỏ trống &gt; 20% = 0đ.
+              </div>
+            </div>
+          )}
+
           {showCloudConfig && (
             <div className="rounded-2xl bg-[#EAF4FF]/70 border border-[#9CCBFF] p-3 space-y-2 text-xs">
               <div className="font-extrabold text-[#1D4E78]">
@@ -232,6 +271,9 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
                                 <span className="text-xs font-extrabold truncate">
                                   {entry.member_name}
                                 </span>
+                                <span className="px-1.5 py-0.2 rounded-full bg-[#FFF3B0] border border-[#EED874] text-[9px] font-extrabold text-[#7A5600] shrink-0">
+                                  HSK {entry.hsk_level || '1'}
+                                </span>
                                 {entry.is_self && (
                                   <span className="px-1.5 py-0.2 rounded-full bg-[#1B4332] text-white text-[9px] font-extrabold shrink-0">
                                     Bạn
@@ -285,6 +327,9 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
                                   <span className="text-xs font-extrabold truncate">
                                     {entry.member_name}
                                   </span>
+                                  <span className="px-1.5 py-0.2 rounded-full bg-white border border-[#F6ADC0] text-[9px] font-extrabold text-[#9D174D] shrink-0">
+                                    HSK {entry.hsk_level || '1'}
+                                  </span>
                                   {entry.is_self && (
                                     <span className="px-1.5 py-0.2 rounded-full bg-[#9D174D] text-white text-[9px] font-extrabold shrink-0">
                                       Bạn
@@ -309,8 +354,8 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
 
               {selfEntry && !selfInTopOrBottom && (
                 <div className="rounded-xl bg-[#EAF7EC] border border-[#A7DFB2] px-3.5 py-2 text-center text-xs font-extrabold text-[#1B4332] tabular-nums">
-                  Hạng của bạn: #{selfIndex + 1} · {selfEntry.member_name} ·{' '}
-                  {selfEntry.score} điểm
+                  Hạng của bạn: #{selfIndex + 1} · {selfEntry.member_name} • HSK{' '}
+                  {selfEntry.hsk_level || '1'} · {selfEntry.score} điểm
                 </div>
               )}
             </>

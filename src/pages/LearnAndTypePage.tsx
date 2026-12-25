@@ -259,14 +259,29 @@ export const LearnAndTypePage: React.FC<LearnAndTypePageProps> = ({
     const trimmed = sprintInput.trim();
     if (!trimmed) return;
 
-    if (trimmed === curWord.hanzi) {
+    const acceptedList =
+      curWord.accepted_answers && curWord.accepted_answers.length > 0
+        ? curWord.accepted_answers
+        : [curWord.hanzi];
+
+    if (acceptedList.includes(trimmed)) {
       const nextCombo = sprintCombo + 1;
       const pts = 10 + Math.min(nextCombo, 10) * 2;
       setSprintCombo(nextCombo);
       setSprintComboMax((m) => Math.max(m, nextCombo));
       setSprintScore((s) => s + pts);
       setSprintCorrect((c) => c + 1);
-      setSprintFlash({ type: 'correct', text: `+${pts} điểm (${curWord.hanzi})` });
+      if (trimmed === curWord.hanzi) {
+        setSprintFlash({
+          type: 'correct',
+          text: `Chính xác! +${pts} điểm (${curWord.hanzi})`,
+        });
+      } else {
+        setSprintFlash({
+          type: 'correct',
+          text: `Hợp lệ! (${trimmed}) +${pts}đ — từ trong bài là ${curWord.hanzi} (${curWord.pinyin})`,
+        });
+      }
       advanceSprintWord();
     } else {
       setSprintCombo(0);
@@ -529,6 +544,15 @@ export const LearnAndTypePage: React.FC<LearnAndTypePageProps> = ({
                 <div className="text-2xl md:text-3xl font-extrabold text-[#3E322C] break-words">
                   {sprintWords[sprintIdx].meaning_vi}
                 </div>
+                <div className="text-xs font-bold text-[#8C7B70]">
+                  {[
+                    sprintWords[sprintIdx].part_of_speech || null,
+                    sprintWords[sprintIdx].han_viet || null,
+                    `${Array.from(sprintWords[sprintIdx].hanzi).length} chữ`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </div>
                 {sprintShowPinyin && (
                   <div className="text-lg font-semibold">
                     <TonePinyin pinyin={sprintWords[sprintIdx].pinyin} />
@@ -696,6 +720,7 @@ export const LearnAndTypePage: React.FC<LearnAndTypePageProps> = ({
         />
       ) : subTab === 'picture_quiz' ? (
         <PictureQuizView
+          activeLevel={selectedLevel}
           onLeavesEarned={onStatsUpdated}
           onRoundCompleted={(passed) =>
             onMarkModeCompleted?.('picture_quiz', selectedLevel, passed)

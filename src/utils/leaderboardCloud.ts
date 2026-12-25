@@ -70,6 +70,7 @@ export async function syncAndFetchCloudLeaderboard(
           typing_accuracy: payload.typing_accuracy,
           streak_days: payload.streak_days,
           score: payload.score,
+          hsk_level: payload.hsk_level || '1',
         }),
       });
 
@@ -140,6 +141,7 @@ export async function syncCurrentWeekQuietly(): Promise<void> {
         typing_accuracy: curPayload.typing_accuracy,
         streak_days: curPayload.streak_days,
         score: curPayload.score,
+        hsk_level: curPayload.hsk_level || '1',
       }),
     });
   } catch {

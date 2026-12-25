@@ -2,6 +2,7 @@ pub mod commands;
 pub mod db;
 pub mod exam_generator;
 pub mod models;
+pub mod points;
 
 use db::{init_split_db, DbState};
 use std::sync::Mutex;

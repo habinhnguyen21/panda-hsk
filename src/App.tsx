@@ -52,7 +52,9 @@ import { TitleBar } from './components/TitleBar';
 import { Test3ReadyModal } from './components/Test3ReadyModal';
 import { VipWelcomeLetterModal } from './components/VipWelcomeLetterModal';
 import { WeeklyLeaderboardModal } from './components/WeeklyLeaderboardModal';
+import { WhatsNewModal } from './components/WhatsNewModal';
 import { isTest3ReadyForLevel, nextHskLevelLabel } from './utils/test3Ready';
+import { useAppVersion } from './utils/useAppVersion';
 import { checkIsVipOanh } from './utils/vipCheck';
 import { Sidebar } from './components/Sidebar';
 import { ActiveLevelContext } from './context/ActiveLevelContext';
@@ -107,6 +109,8 @@ export function App() {
   const [checkinOpen, setCheckinOpen] = useState<boolean>(false);
   const [leaderboardOpen, setLeaderboardOpen] = useState<boolean>(false);
   const [leaderboardWeekKey, setLeaderboardWeekKey] = useState<string | undefined>(undefined);
+  const appVersion = useAppVersion();
+  const [whatsNewOpen, setWhatsNewOpen] = useState<boolean>(false);
   const [test3ReadyLevel, setTest3ReadyLevel] = useState<string | null>(null);
   const [test3ReadyIsPreview, setTest3ReadyIsPreview] = useState<boolean>(false);
   const [reminderBanner, setReminderBanner] = useState<{
@@ -384,6 +388,18 @@ export function App() {
       })
       .catch(() => {});
   }, [userProfile?.onboarding_completed]);
+
+  useEffect(() => {
+    if (!userProfile?.onboarding_completed || !appVersion) return;
+    try {
+      const lastSeen = localStorage.getItem('panda_last_seen_version');
+      if (lastSeen !== appVersion) {
+        setWhatsNewOpen(true);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [userProfile?.onboarding_completed, appVersion]);
 
   useEffect(() => {
     if (!userProfile?.onboarding_completed) return;
@@ -834,6 +850,7 @@ export function App() {
           setVipCardOpen(true);
         }}
         onProfileResetForRename={(prof) => setUserProfile(prof)}
+        onOpenWhatsNew={() => setWhatsNewOpen(true)}
         onPreviewUnlockModal={(lvl) => triggerUnlockCelebration(lvl, true)}
         onPreviewCheckin={() => setCheckinOpen(true)}
         onPreviewTest3Ready={() => {
@@ -974,6 +991,19 @@ export function App() {
           onStartLearning={() => setActiveTab('learn_type')}
         />
       )}
+
+      <WhatsNewModal
+        isOpen={whatsNewOpen}
+        version={appVersion}
+        onClose={() => {
+          setWhatsNewOpen(false);
+          try {
+            localStorage.setItem('panda_last_seen_version', appVersion);
+          } catch {
+            // ignore storage errors
+          }
+        }}
+      />
 
       <Test3ReadyModal
         level={test3ReadyLevel}

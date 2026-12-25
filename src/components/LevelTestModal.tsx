@@ -96,7 +96,7 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
   onGoToLevel,
 }) => {
   const meta = TEST_META[testNumber];
-  const pinyinVisible = false;
+  const pinyinVisible = hskLevel === '1' || hskLevel === '2';
   const [payload, setPayload] = useState<ExamTestPayload | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -106,20 +106,32 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<ExamSubmitResponse | null>(null);
   const [reviewFilter, setReviewFilter] = useState<'wrong' | 'all'>('wrong');
+  const [examNonce, setExamNonce] = useState(0);
 
   const isComposingRef = useRef(false);
   const startTimeRef = useRef<number>(Date.now());
 
-  const loadNewExam = () => {
+  const loadNewExam = (isRefresh = false) => {
     setLoading(true);
     setError(null);
     setAnswers({});
     setResult(null);
+    setActiveBlankId(null);
     setSecondsLeft(meta.minutes * 60);
-    generateExamTest(hskLevel, testNumber)
+    const seed = Date.now() + Math.floor(Math.random() * 1_000_000);
+    const prevPrompts =
+      isRefresh && payload ? payload.questions.map((q) => q.prompt_zh) : [];
+    generateExamTest(hskLevel, testNumber, seed, prevPrompts)
       .then((data) => {
         setPayload(data);
+        setExamNonce((n) => n + 1);
         startTimeRef.current = Date.now();
+        console.log('[NEW EXAM]', {
+          level: hskLevel,
+          testNumber,
+          seed,
+          first3PromptIds: data.questions.slice(0, 3).map((q) => q.id),
+        });
         const firstBlank = data.questions.find(
           (q) => q.part_code === 'fill_blank'
         );
@@ -134,7 +146,7 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
   };
 
   useEffect(() => {
-    loadNewExam();
+    loadNewExam(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hskLevel, testNumber]);
 
@@ -260,7 +272,7 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
 
           <div className="flex items-center gap-2.5 shrink-0">
             <button
-              onClick={loadNewExam}
+              onClick={() => loadNewExam(true)}
               disabled={loading || submitting}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#CFE8FF] hover:bg-[#B5DBFF] border border-[#9CCBFF] text-xs font-extrabold text-[#1D4E89] cursor-pointer disabled:opacity-50"
               title="Sinh ngẫu nhiên một bộ đề mới"
@@ -305,7 +317,7 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
           )}
 
           {!loading && !error && payload && !result && (
-            <>
+            <div key={examNonce}>
               {/* TEST 1 */}
               {testNumber === 1 && (
                 <div className="space-y-6">
@@ -564,82 +576,149 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
 
               {/* TEST 3 */}
               {testNumber === 3 && (
-                <div className="space-y-5">
-                  {payload.questions.map((q) => {
-                    const scene = q.image_path
-                      ? SCENE_BADGES[q.image_path]
-                      : undefined;
-                    return (
-                      <div
-                        key={q.id}
-                        className="rounded-2xl bg-white border border-[#EDE2D3] p-5 space-y-3"
-                      >
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#E9D8FD] text-xs font-extrabold text-[#4C1D95]">
-                            {q.part_code === 'picture_sentence'
-                              ? `Phần II — Nhìn tranh đặt câu (Câu ${displayNo(q.id)})`
-                              : `Phần I — Trả lời tình huống (Câu ${displayNo(q.id)})`}
-                          </span>
-                          {q.required_keywords.length > 0 && (
-                            <span className="text-xs font-bold text-[#7C6E66]">
-                              Từ khóa bắt buộc:{' '}
-                              <span className="font-hanzi text-[#B83B5E]">
-                                {q.required_keywords.join(' • ')}
+                <div className="space-y-6">
+                  {/* Phần I — Trả lời tình huống */}
+                  <div className="space-y-4">
+                    <div className="text-xs font-extrabold uppercase tracking-wide text-[#4C1D95] px-1">
+                      Phần I — Trả lời tình huống (Câu 1–10)
+                    </div>
+                    {payload.questions
+                      .filter((q) => q.part_code === 'open_qa')
+                      .map((q) => (
+                        <div
+                          key={q.id}
+                          className="rounded-2xl bg-white border border-[#EDE2D3] p-5 space-y-3"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="px-2.5 py-0.5 rounded-full bg-[#E9D8FD] text-xs font-extrabold text-[#4C1D95]">
+                              Phần I — Câu {displayNo(q.id)}
+                            </span>
+                            {q.required_keywords.length > 0 && (
+                              <span className="text-xs font-bold text-[#7C6E66]">
+                                Từ khóa gợi ý:{' '}
+                                <span className="font-hanzi text-[#B83B5E]">
+                                  {q.required_keywords.join(' • ')}
+                                </span>
                               </span>
-                            </span>
-                          )}
-                        </div>
-
-                        {scene && (
-                          <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#FFFBF5] border border-[#EDE2D3]">
-                            <span className="text-2xl">{scene.emoji}</span>
-                            <span className="text-xs font-extrabold text-[#5C4E46]">
-                              Minh họa: {scene.label}
-                            </span>
+                            )}
                           </div>
-                        )}
 
-                        <div className="text-lg font-bold text-[#3E322C]">
-                          <RubyText
-                            hanzi={q.prompt_zh}
-                            pinyin={q.prompt_pinyin}
-                            showPinyin={
-                              pinyinVisible && q.part_code === 'open_qa'
+                          <div className="text-lg font-bold text-[#3E322C] w-full min-w-0 whitespace-normal break-words">
+                            <RubyText
+                              hanzi={q.prompt_zh}
+                              pinyin={q.prompt_pinyin}
+                              showPinyin={pinyinVisible}
+                            />
+                          </div>
+                          {q.prompt_vi && (
+                            <div className="text-xs md:text-sm font-semibold text-[#7C6E66] leading-relaxed">
+                              {q.prompt_vi}
+                            </div>
+                          )}
+
+                          <input
+                            type="text"
+                            value={answers[q.id] || ''}
+                            onChange={(e) =>
+                              setAnswers((prev) => ({
+                                ...prev,
+                                [q.id]: e.target.value,
+                              }))
                             }
+                            onCompositionStart={() => {
+                              isComposingRef.current = true;
+                            }}
+                            onCompositionEnd={(e) => {
+                              isComposingRef.current = false;
+                              const val = e.currentTarget.value;
+                              setAnswers((prev) => ({ ...prev, [q.id]: val }));
+                            }}
+                            placeholder="Gõ câu trả lời tiếng Trung hoàn chỉnh bằng bộ gõ Pinyin IME..."
+                            className="w-full px-4 py-2.5 rounded-xl bg-[#FFFBF5] border border-[#EDE2D3] focus:border-[#9CCBFF] font-hanzi text-base font-bold text-[#3E322C] outline-none placeholder:font-sans placeholder:text-xs"
                           />
                         </div>
-                        {q.prompt_vi && (
-                          <div className="text-xs md:text-sm font-semibold text-[#7C6E66] leading-relaxed">
-                            {q.prompt_vi}
-                          </div>
-                        )}
+                      ))}
+                  </div>
 
-                        <input
-                          type="text"
-                          value={answers[q.id] || ''}
-                          onChange={(e) =>
-                            setAnswers((prev) => ({
-                              ...prev,
-                              [q.id]: e.target.value,
-                            }))
-                          }
-                          onCompositionStart={() => {
-                            isComposingRef.current = true;
-                          }}
-                          onCompositionEnd={(e) => {
-                            isComposingRef.current = false;
-                            const val = e.currentTarget.value;
-                            setAnswers((prev) => ({ ...prev, [q.id]: val }));
-                          }}
-                          placeholder="Gõ câu tiếng Trung hoàn chỉnh bằng bộ gõ Pinyin IME..."
-                          className="w-full px-4 py-2.5 rounded-xl bg-[#FFFBF5] border border-[#EDE2D3] focus:border-[#9CCBFF] font-hanzi text-base font-bold text-[#3E322C] outline-none placeholder:font-sans placeholder:text-xs"
-                        />
-                      </div>
-                    );
-                  })}
+                  {/* Phần II — Đặt câu theo gợi ý */}
+                  <div className="space-y-4">
+                    <div className="text-xs font-extrabold uppercase tracking-wide text-[#B83B5E] px-1">
+                      Phần II — Đặt câu theo gợi ý (Câu 11–20)
+                    </div>
+                    {payload.questions
+                      .filter((q) => q.part_code === 'picture_sentence')
+                      .map((q) => {
+                        const scene = q.image_path
+                          ? SCENE_BADGES[q.image_path]
+                          : undefined;
+                        return (
+                          <div
+                            key={q.id}
+                            className="rounded-2xl bg-white border border-[#EDE2D3] p-5 space-y-3"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#FFEBF0] text-xs font-extrabold text-[#B83B5E]">
+                                Phần II — Câu {displayNo(q.id)}
+                              </span>
+                              {q.required_keywords.length > 0 && (
+                                <span className="text-xs font-bold text-[#7C6E66]">
+                                  Từ khóa bắt buộc:{' '}
+                                  <span className="font-hanzi text-[#B83B5E]">
+                                    {q.required_keywords.join(' • ')}
+                                  </span>
+                                </span>
+                              )}
+                            </div>
+
+                            {scene && (
+                              <div className="inline-flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#FFFBF5] border border-[#EDE2D3]">
+                                <span className="text-2xl">{scene.emoji}</span>
+                                <span className="text-xs font-extrabold text-[#5C4E46]">
+                                  Minh họa: {scene.label}
+                                </span>
+                              </div>
+                            )}
+
+                            <div className="text-lg font-bold text-[#3E322C] w-full min-w-0 whitespace-normal break-words">
+                              <RubyText
+                                hanzi={q.prompt_zh}
+                                pinyin={q.prompt_pinyin}
+                                showPinyin={pinyinVisible}
+                              />
+                            </div>
+                            {q.prompt_vi && (
+                              <div className="text-xs md:text-sm font-semibold text-[#7C6E66] leading-relaxed">
+                                {q.prompt_vi}
+                              </div>
+                            )}
+
+                            <input
+                              type="text"
+                              value={answers[q.id] || ''}
+                              onChange={(e) =>
+                                setAnswers((prev) => ({
+                                  ...prev,
+                                  [q.id]: e.target.value,
+                                }))
+                              }
+                              onCompositionStart={() => {
+                                isComposingRef.current = true;
+                              }}
+                              onCompositionEnd={(e) => {
+                                isComposingRef.current = false;
+                                const val = e.currentTarget.value;
+                                setAnswers((prev) => ({ ...prev, [q.id]: val }));
+                              }}
+                              placeholder="Gõ câu tiếng Trung hoàn chỉnh bằng bộ gõ Pinyin IME..."
+                              className="w-full px-4 py-2.5 rounded-xl bg-[#FFFBF5] border border-[#EDE2D3] focus:border-[#9CCBFF] font-hanzi text-base font-bold text-[#3E322C] outline-none placeholder:font-sans placeholder:text-xs"
+                            />
+                          </div>
+                        );
+                      })}
+                  </div>
                 </div>
               )}
-            </>
+            </div>
           )}
 
           {/* Result Summary */}

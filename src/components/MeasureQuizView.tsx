@@ -179,9 +179,10 @@ export const MeasureQuizView: React.FC<MeasureQuizViewProps> = ({
   useEffect(() => {
     if (finished && !reportedRef.current) {
       reportedRef.current = true;
-      onQuizCompleted?.(correctCount >= 7);
+      const passThreshold = Math.ceil(questions.length * 0.7);
+      onQuizCompleted?.(correctCount >= passThreshold);
     }
-  }, [finished, correctCount, onQuizCompleted]);
+  }, [finished, correctCount, questions.length, onQuizCompleted]);
 
   if (loading) {
     return (

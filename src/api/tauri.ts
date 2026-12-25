@@ -164,11 +164,15 @@ export async function submitTestResult(
 
 export async function generateExamTest(
   hskLevel: string,
-  testNumber: number
+  testNumber: number,
+  seed?: number,
+  previousPrompts?: string[]
 ): Promise<ExamTestPayload> {
   return invoke<ExamTestPayload>('generate_exam_test', {
     hskLevel,
     testNumber,
+    seed,
+    previousPrompts,
   });
 }
 
@@ -540,9 +544,15 @@ export async function recordMeasureQuizResult(
 }
 
 export async function getPictureQuizWords(
-  category = 'all'
+  activeLevel = '1',
+  category = 'all',
+  limit = 10
 ): Promise<WordWithSrs[]> {
-  return invoke<WordWithSrs[]>('get_picture_quiz_words', { category });
+  return invoke<WordWithSrs[]>('get_picture_quiz_words', {
+    activeLevel,
+    category,
+    limit,
+  });
 }
 
 export async function recordPictureQuizResult(

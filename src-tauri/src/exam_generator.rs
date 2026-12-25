@@ -68,6 +68,7 @@ fn map_word_row(row: &Row<'_>) -> rusqlite::Result<WordWithSrs> {
         reps: row.get(17)?,
         lapses: row.get(18)?,
         read_due: row.get(19)?,
+        accepted_answers: Vec::new(),
     })
 }
 
@@ -135,9 +136,72 @@ fn fetch_word_pool(conn: &Connection, hsk_level: &str, limit: i64) -> Result<Vec
     Ok(studied)
 }
 
-fn is_valid_example_sentence(zh: &str) -> bool {
+pub fn hsk_level_rank(lvl: &str) -> i32 {
+    match lvl.trim() {
+        "1" => 1,
+        "2" => 2,
+        "3" => 3,
+        "4" => 4,
+        "5" => 5,
+        "6" => 6,
+        "7-9" | "7" | "8" | "9" => 7,
+        _ => 9,
+    }
+}
+
+pub fn is_valid_target_word(w: &WordWithSrs) -> bool {
+    let hz = w.hanzi.trim();
+    if hz.is_empty() || w.meaning_vi.trim().is_empty() {
+        return false;
+    }
+    const BANNED_SINGLE: &[&str] = &[
+        "国", "下", "上", "来", "去", "的", "了", "吗", "呢", "吧", "啊", "呀", "着", "过",
+        "和", "跟", "对", "在", "从", "把", "被", "给", "让", "比", "向", "往", "到", "为",
+        "地", "得", "这", "那", "哪", "谁", "几", "多", "少", "很", "太", "真", "都", "也",
+        "还", "就", "才", "再", "又", "不", "没", "有", "是", "个", "本", "些", "点", "块",
+        "元", "角", "分", "号", "年", "月", "日", "天", "时", "岁", "人", "们", "我", "你",
+        "他", "她", "它", "中", "大", "小",
+    ];
+    if hz.chars().count() == 1 {
+        if BANNED_SINGLE.contains(&hz) {
+            return false;
+        }
+        let pos = w.part_of_speech.to_lowercase();
+        if pos.contains("trợ từ")
+            || pos.contains("đại từ")
+            || pos.contains("giới từ")
+            || pos.contains("liên từ")
+            || pos.contains("số từ")
+            || pos.contains("lượng từ")
+            || pos.contains("thán từ")
+        {
+            return false;
+        }
+    }
+    true
+}
+
+pub fn is_valid_example_sentence(zh: &str) -> bool {
     let trimmed = zh.trim();
     if trimmed.is_empty() {
+        return false;
+    }
+    if trimmed.contains("____")
+        || trimmed.contains("___")
+        || trimmed.contains('{')
+        || trimmed.contains('}')
+        || trimmed.contains('[')
+        || trimmed.contains(']')
+        || trimmed.contains("XXX")
+    {
+        return false;
+    }
+    if !(trimmed.ends_with('。')
+        || trimmed.ends_with('！')
+        || trimmed.ends_with('？')
+        || trimmed.ends_with('!')
+        || trimmed.ends_with('?'))
+    {
         return false;
     }
     let cjk_count = trimmed
@@ -165,9 +229,18 @@ fn is_valid_example_sentence(zh: &str) -> bool {
 }
 
 fn pick_real_example(w: &WordWithSrs, lvl: &str) -> Option<(String, String)> {
+    if hsk_level_rank(&w.hsk_level) > hsk_level_rank(lvl) {
+        return None;
+    }
     let ex = w.example_zh.trim();
     let ex_py = w.example_pinyin.trim();
-    if ex.is_empty() || ex_py.is_empty() || !ex.contains(&w.hanzi) || !is_valid_example_sentence(ex) {
+    let ex_vi = w.example_vi.trim();
+    if ex.is_empty()
+        || ex_py.is_empty()
+        || ex_vi.is_empty()
+        || !ex.contains(&w.hanzi)
+        || !is_valid_example_sentence(ex)
+    {
         return None;
     }
     let ex_cjk_len = ex
@@ -346,6 +419,46 @@ fn curated_reading_passages(lvl: &str) -> Vec<CuratedReadingPassage> {
                     ("爸爸很喜欢我买的书。", "Bàba hěn xǐhuan wǒ mǎi de shū."),
                 ],
             },
+            CuratedReadingPassage {
+                title: "阅读3：医院看医生 (HSK 1)",
+                sentences: [
+                    ("王先生昨天下午去医院了。", "Wáng xiānsheng zuótiān xiàwǔ qù yīyuàn le."),
+                    ("医生说今天四点回来。", "Yīshēng shuō jīntiān sì diǎn huílái."),
+                    ("现在三点半，医生不在这里。", "Xiànzài sān diǎn bàn, yīshēng bú zài zhèlǐ."),
+                    ("王先生在椅子上坐着喝水。", "Wáng xiānsheng zài yǐzi shàng zuò zhe hē shuǐ."),
+                    ("明天上午他还要来医院。", "Míngtiān shàngwǔ tā hái yào lái yīyuàn."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读4：我的小猫 (HSK 1)",
+                sentences: [
+                    ("我家有一只很可爱的小猫。", "Wǒ jiā yǒu yì zhī hěn kě'ài de xiǎo māo."),
+                    ("它今年两岁，非常喜欢睡觉。", "Tā jīnnián liǎng suì, fēicháng xǐhuan shuìjiào."),
+                    ("每天早上它都喝一点儿牛奶。", "Měitiān zǎoshang tā dōu hē yìdiǎnr niúnǎi."),
+                    ("妹妹很喜欢和它一起玩儿。", "Mèimei hěn xǐhuan hé tā yìqǐ wánr."),
+                    ("下午小猫常常坐在桌子下面。", "Xiàwǔ xiǎo māo chángcháng zuò zài zhuōzi xiàmiàn."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读5：周末看电影 (HSK 1)",
+                sentences: [
+                    ("明天是星期天，我不去学校。", "Míngtiān shì xīngqītiān, wǒ bú qù xuéxiào."),
+                    ("上午十点，我的中国朋友来我家。", "Shàngwǔ shí diǎn, wǒ de Zhōngguó péngyou lái wǒ jiā."),
+                    ("中午我们在饭馆吃米饭和鱼。", "Zhōngwǔ wǒmen zài fànguǎn chī mǐfàn hé yú."),
+                    ("下午两点，我们坐出租车去看电影。", "Xiàwǔ liǎng diǎn, wǒmen zuò chūzūchē qù kàn diànyǐng."),
+                    ("那个电影很有意思，我们都很高兴。", "Nàge diànyǐng hěn yǒu yìsi, wǒmen dōu hěn gāoxìng."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读6：介绍我的家 (HSK 1)",
+                sentences: [
+                    ("我家有四口人：爸爸、妈妈、哥哥和我。", "Wǒ jiā yǒu sì kǒu rén: bàba, māma, gēge hé wǒ."),
+                    ("爸爸是医生，每天早上八点去工作。", "Bàba shì yīshēng, měitiān zǎoshang bā diǎn qù gōngzuò."),
+                    ("妈妈是汉语老师，她很喜欢读书。", "Māma shì Hànyǔ lǎoshī, tā hěn xǐhuan dúshū."),
+                    ("哥哥今年二十岁，他在大学学习。", "Gēge jīnnián èrshí suì, tā zài dàxué xuéxí."),
+                    ("今天晚上八点，我们一起看电视。", "Jīntiān wǎnshang bā diǎn, wǒmen yìqǐ kàn diànshì."),
+                ],
+            },
         ],
         "2" => vec![
             CuratedReadingPassage {
@@ -368,8 +481,48 @@ fn curated_reading_passages(lvl: &str) -> Vec<CuratedReadingPassage> {
                     ("明年他打算去中国大学留学。", "Míngniān tā dǎsuàn qù Zhōngguó dàxué liúxué."),
                 ],
             },
+            CuratedReadingPassage {
+                title: "阅读3：在咖啡馆 (HSK 2)",
+                sentences: [
+                    ("今天是星期三，明天是妹妹的生日。", "Jīntiān shì xīngqīsān, míngtiān shì mèimei de shēngrì."),
+                    ("我和哥哥在咖啡馆买生日礼物。", "Wǒ hé gēge zài kāfēiguǎn mǎi shēngrì lǐwù."),
+                    ("我的咖啡已经喝完了，想再喝一杯。", "Wǒ de kāfēi yǐjīng hē wán le, xiǎng zài hē yì bēi."),
+                    ("哥哥送给妹妹一块漂亮的手表。", "Gēge sòng gěi mèimei yí kuài piàoliang de shǒubiǎo."),
+                    ("这件礼物不贵，妹妹一定会很喜欢。", "Zhè jiàn lǐwù bú guì, mèimei yídìng huì hěn xǐhuan."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读4：每天骑车去学校 (HSK 2)",
+                sentences: [
+                    ("学校离我家很近，走路只要十分钟。", "Xuéxiào lí wǒ jiā hěn jìn, zǒulù zhǐ yào shí fēnzhōng."),
+                    ("不过我每天早上还是骑自行车去上课。", "Búguò wǒ měitiān zǎoshang háishi qí zìxíngchē qù shàngkè."),
+                    ("今天早上外面下着大雨，所以我坐地铁去了。", "Jīntiān zǎoshang wàimiàn xià zhe dàyǔ, suǒyǐ wǒ zuò dìtiě qù le."),
+                    ("我带了雨伞，衣服一点儿也没湿。", "Wǒ dài le yǔsǎn, yīfu yìdiǎnr yě méi shī."),
+                    ("下课以后，雨已经停了，太阳出来了。", "Xiàkè yǐhòu, yǔ yǐjīng tíng le, tàiyáng chūlái le."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读5：考试准备 (HSK 2)",
+                sentences: [
+                    ("下个星期一有汉语考试，一共十道题。", "Xià gè xīngqīyī yǒu Hànyǔ kǎoshì, yígòng shí dào tí."),
+                    ("昨天我做练习的时候，做错了两道题。", "Zuótiān wǒ zuò liànxí de shíhou, zuò cuò le liǎng dào tí."),
+                    ("今天晚上我又复习了一遍生词。", "Jīntiān wǎnshang wǒ yòu fùxí le yí biàn shēngcí."),
+                    ("这道题太难了，哥哥帮我讲得很清楚。", "Zhè dào tí tài nán le, gēge bāng wǒ jiǎng de hěn qīngchu."),
+                    ("我觉得只要认真准备，考试就不会太难。", "Wǒ juéde zhǐyào rènzhēn zhǔnbèi, kǎoshì jiù bú huì tài nán."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读6：运动与健康 (HSK 2)",
+                sentences: [
+                    ("爷爷今年六十五岁了，身体非常好。", "Yéye jīnnián liùshíwǔ suì le, shēntǐ fēicháng hǎo."),
+                    ("他每天早上六点起床去公园散步。", "Tā měitiān zǎoshang liù diǎn qǐchuáng qù gōngyuán sànbù."),
+                    ("下午他常常和老朋友打篮球或者喝茶。", "Xiàwǔ tā chángcháng hé lǎo péngyou dǎ lánqiú huòzhě hē chá."),
+                    ("爷爷每天都喝一杯牛奶，吃很多水果。", "Yéye měitiān dōu hē yì bēi niúnǎi, chī hěn duō shuǐguǒ."),
+                    ("他比以前更健康，也比以前更爱笑了。", "Tā bǐ yǐqián gèng jiànkāng, yě bǐ yǐqián gèng ài xiào le."),
+                ],
+            },
         ],
-        _ => vec![
+        "3" | "4" => vec![
             CuratedReadingPassage {
                 title: "阅读1：保持健康的好习惯",
                 sentences: [
@@ -388,6 +541,108 @@ fn curated_reading_passages(lvl: &str) -> Vec<CuratedReadingPassage> {
                     ("遇到不懂的语法时，应该及时向老师请教。", "Yùdào bù dǒng de yǔfǎ shí, yīnggāi jíshí xiàng lǎoshī qǐngjiào."),
                     ("只要坚持每天复习，知识就能记得更牢固。", "Zhǐyào jiānchí měitiān fùxí, zhīshi jiù néng jì de gèng láogù."),
                     ("随着时间推移，你会发现自己进步很大。", "Suízhe shíjiān tuīyí, nǐ huì fāxiàn zìjǐ jìnbù hěn dà."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读3：饭后散步的好处",
+                sentences: [
+                    ("很多人觉得运动太累，其实走路也是很好的运动。", "Hěn duō rén juéde yùndòng tài lèi, qíshí zǒulù yě shì hěn hǎo de yùndòng."),
+                    ("饭后散步不仅能帮助消化，还能让人放松心情。", "Fànhòu sànbù bùjǐn néng bāngzhù xiāohuà, hái néng ràng rén fàngsōng xīnqíng."),
+                    ("不过走路时也要注意方法，不能走得太快。", "Búguò zǒulù shí yě yào zhùyì fāngfǎ, bù néng zǒu de tài kuài."),
+                    ("如果走得太远或者太急，可能会对膝盖不好。", "Rúguǒ zǒu de tài yuǎn huòzhě tài jí, kěnéng huì duì xīgài bù hǎo."),
+                    ("所以找到适合自己的速度和节奏最重要。", "Suǒyǐ zhǎodào shìhé zìjǐ de sùdù hé jiézòu zuì zhòngyào."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读4：身边的幸福",
+                sentences: [
+                    ("很多时候，我们总是在追求那些得不到的东西。", "Hěn duō shíhou, wǒmen zǒngshì zài zhuīqiú nàxiē débudào de dōngxi."),
+                    ("因为太看重结果，人们常常忽略身边的快乐。", "Yīnwèi tài kànzhòng jiéguǒ, rénmen chángcháng hūlüè shēnbiān de kuàilè."),
+                    ("其实幸福并不是金钱多少，而是一种内心感受。", "Qíshí xìngfú bìng bú shì jīnqián duōshao, ér shì yì zhǒng nèixīn gǎnshòu."),
+                    ("只要用心去体会，就会发现生活处处充满阳光。", "Zhǐyào yòngxīn qù tǐhuì, jiù huì fāxiàn shēnghuó chùchù chōngmǎn yángguāng."),
+                    ("学会珍惜眼前拥有的一切，人生才会更轻松。", "Xuéhuì zhēnxī yǎnqián yōngyǒu de yíqiè, rénshēng cái huì gèng qīngsōng."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读5：网购与实体店",
+                sentences: [
+                    ("随着网络的发展，越来越多人习惯在网上买东西。", "Suízhe wǎngluò de fāzhǎn, yuèláiyuè duō rén xíguàn zài wǎngshàng mǎi dōngxi."),
+                    ("网购不仅选择非常丰富，而且价格往往更便宜。", "Wǎnggòu bùjǐn xuǎnzé fēicháng fēngfù, érqiě jiàgé wǎngwǎng gèng piányi."),
+                    ("不过买衣服或者鞋子时，网购没法提前试穿。", "Búguò mǎi yīfu huòzhě xiézi shí, wǎnggòu méifǎ tíqián shìchuān."),
+                    ("因此去商场逛街依然受到很多年轻人的欢迎。", "Yīncǐ qù shāngchǎng guàngjiē yīrán shòudào hěn duō niánqīngrén de huānyíng."),
+                    ("把两种购物方式结合起来，生活变得更方便了。", "Bǎ liǎng zhǒng gòuwù fāngshì jiéhé qǐlái, shēnghuó biànde gèng fāngbiàn le."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读6：垃圾分类与环保",
+                sentences: [
+                    ("保护环境已经成为每个城市都非常关心的问题。", "Bǎohù huánjìng yǐjīng chéngwéi měi gè chéngshì dōu fēicháng guānxīn de wèntí."),
+                    ("很多社区开始要求居民把生活垃圾分类投放。", "Hěn duō shèqū kāishǐ yāoqiú jūmín bǎ shēnghuó lājī fēnlèi tóufàng."),
+                    ("刚开始大家觉得有点儿麻烦，不太习惯这样做。", "Gāng kāishǐ dàjiā juéde yǒudiǎnr máfan, bú tài xíguàn zhèyàng zuò."),
+                    ("但是经过一段时间的宣传，居民越来越支持了。", "Dànshì jīngguò yí duàn shíjiān de xuānchuán, jūmín yuèláiyuè zhīchí le."),
+                    ("大家明白只有共同努力，城市环境才会越来越好。", "Dàjiā míngbai zhǐyǒu gòngtóng nǔlì, chéngshì huánjìng cái huì yuèláiyuè hǎo."),
+                ],
+            },
+        ],
+        _ => vec![
+            CuratedReadingPassage {
+                title: "阅读1：数字时代与老年群体",
+                sentences: [
+                    ("数字技术的普及极大地提高了现代生活的效率。", "Shùzì jìshù de pǔjí jídà de tígāo le xiàndài shēnghuó de xiàolǜ."),
+                    ("然而，对于不少老年人来说，智能手机操作依然困难。", "Rán'ér, duìyú bùshǎo lǎoniánrén láishuō, zhìnéng shǒujī cāozuò yīrán kùnnan."),
+                    ("部分公共场所如果完全取消人工服务，会给他们带来不便。", "Bùfen gōnggòng chǎngsuǒ rúguǒ wánquán qǔxiāo réngōng fúwù, huì gěi tāmen dàilái búbiàn."),
+                    ("因此，在推进科技创新的同时，保留传统渠道十分必要。", "Yīncǐ, zài tuījìn kējì chuàngxīn de tóngshí, bǎoliú chuántǒng qúdào shífēn bìyào."),
+                    ("科技发展的最终目的，应当是让不同年龄的人都能受益。", "Kējì fāzhǎn de zuìzhōng mùdì, yīngdāng shì ràng bùtóng niánlíng de rén dōu néng shòuyì."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读2：碎片阅读与深度思考",
+                sentences: [
+                    ("如今很多人习惯利用碎片时间浏览短视频和新闻。", "Rújīn hěn duō rén xíguàn lìyòng suìpiàn shíjiān liúlǎn duǎn shìpín hé xīnwén."),
+                    ("这种获取信息的方式虽然快速，却容易让人缺乏耐心。", "Zhè zhǒng huòqǔ xìnxī de fāngshì suīrán kuàisù, què róngyì ràng rén quēfá nàixīn."),
+                    ("长期沉迷于浅层信息，往往会削弱独立思考的能力。", "Chángqī chénmí yú qiǎncéng xìnxī, wǎngwǎng huì xuēruò dúlì sīkǎo de nénglì."),
+                    ("相比之下，完整地读完一本好书更能沉淀思想。", "Xiāngbǐ zhīxià, wánzhěng de dúwán yì běn hǎo shū gèng néng chéndiàn sīxiǎng."),
+                    ("合理分配娱乐与深度阅读的时间，才能真正拓宽视野。", "Hélǐ fēnpèi yúlè yǔ shēndù yuèdú de shíjiān, cái néng zhēnzhèng tuòkuān shìyě."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读3：传统文化的创新表达",
+                sentences: [
+                    ("近年来，越来越多传统手工艺重新走进年轻人的视野。", "Jìnnián lái, yuèláiyuè duō chuántǒng shǒugōngyì chóngxīn zǒujìn niánqīngrén de shìyě."),
+                    ("许多博物馆通过文创产品，把历史元素融入日常生活。", "Xǔduō bówùguǎn tōngguò wénchuàng chǎnpǐn, bǎ lìshǐ yuánsù róngrù rìcháng shēnghuó."),
+                    ("不过，商业开发如果只追求短期利润，就会失去文化灵魂。", "Búguò, shāngyè kāifā rúguǒ zhǐ zhuīqiú duǎnqī lìrùn, jiù huì shīqù wénhuà línghún."),
+                    ("真正的传承既要尊重历史本真，也要贴近当代审美。", "Zhēnzhèng de chuánchéng jì yào zūnzhòng lìshǐ běnzhēn, yě yào tiējìn dāngdài shěnměi."),
+                    ("唯有守正创新，传统艺术才能焕发出持久的生命力。", "Wéiyǒu shǒuzhèng chuàngxīn, chuántǒng yìshù cái néng huànfā chū chíjiǔ de shēngmìnglì."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读4：城市公共空间的价值",
+                sentences: [
+                    ("衡量一座城市是否宜居，不能只看高楼大厦的数量。", "Héngliáng yí zuò chéngshì shìfǒu yíjū, bù néng zhǐ kàn gāolóu dàshà de shùliàng."),
+                    ("公园、图书馆和步行街等公共空间同样至关重要。", "Gōngyuán, túshūguǎn hé bùxíngjiē děng gōnggòng kōngjiān tóngyàng zhìguān zhòngyào."),
+                    ("这些场所为市民提供了交流、休息和参与文化活动的机会。", "Zhèxiē chǎngsuǒ wèi shìmín tígōng le jiāoliú, xiūxi hé cānyù wénhuà huódòng de jīhuì."),
+                    ("规划城市时，应当优先考虑社会效益与人文关怀。", "Guīhuà chéngshì shí, yīngdāng yōuxiān kǎolǜ shèhuì xiàoyì yǔ rénwén guānhuái."),
+                    ("充满温度的公共环境，能显著增强居民的归属感。", "Chōngmǎn wēndù de gōnggòng huánjìng, néng xiǎnzhù zēngqiáng jūmín de guīshǔgǎn."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读5：面对挫折的心理韧性",
+                sentences: [
+                    ("在职业发展过程中，没有人能够保证自己一帆风顺。", "Zài zhíyè fāzhǎn guòchéng zhōng, méiyǒu rén nénggòu bǎozhèng zìjǐ yìfān fēngshùn."),
+                    ("面对失败时，一味抱怨外界环境往往无济于事。", "Miànduì shībài shí, yíwèi bàoyuàn wàijiè huánjìng wǎngwǎng wújìyúshì."),
+                    ("懂得复盘总结经验的人，能更快找到问题的根源。", "Dǒngde fùpán zǒngjié jīngyàn de rén, néng gèng kuài zhǎodào wèntí de gēnyuán."),
+                    ("适度的挫折反而有助于磨炼一个人的抗压能力。", "Shìdù de cuòzhé fǎn'ér yǒuzhùyú móliàn yí gè rén de kàngyā nénglì."),
+                    ("保持理性与乐观的心态，才能在长期竞争中走得更远。", "Bǎochí lǐxìng yǔ lèguān de xīntài, cái néng zài chángqī jìngzhēng zhōng zǒu de gèng yuǎn."),
+                ],
+            },
+            CuratedReadingPassage {
+                title: "阅读6：绿色发展与生态平衡",
+                sentences: [
+                    ("过去一些地区为了追求经济增长，忽略了生态保护。", "Guòqù yìxiē dìqū wèile zhuīqiú jīngjì zēngzhǎng, hūlüè le shēngtài bǎohù."),
+                    ("事实证明，破坏环境最终会付出更加沉重的代价。", "Shìshí zhèngmíng, pòhuài huánjìng zuìzhōng huì fùchū gèngjiā chénzhòng de dàijià."),
+                    ("近年来，清洁能源与低碳技术得到了越来越多的重视。", "Jìnnián lái, qīngjié néngyuán yǔ dītàn jìshù dédào le yuèláiyuè duō de zhòngshì."),
+                    ("推动绿色转型不仅能改善空气质量，也能创造新的产业机遇。", "Tuīdòng lǜsè zhuǎnxíng bùjǐn néng gǎishàn kōngqì zhìliàng, yě néng chuàngzào xīn de chǎnyè jīyù."),
+                    ("实现人与自然和谐共生，是社会可持续发展的必由之路。", "Shíxiàn rén yǔ zìrán héxié gòngshēng, shì shèhuì kě chíxù fāzhǎn de bìyóu zhī lù."),
                 ],
             },
         ],
@@ -1047,48 +1302,715 @@ fn split_sentence_into_4_segments(sentence: &str) -> Vec<String> {
     ]
 }
 
-fn pick_scene_for_word(idx: usize, hanzi: &str) -> &'static str {
-    if hanzi.contains("车") || hanzi.contains("铁") || hanzi.contains("路") {
-        "train"
-    } else if hanzi.contains("灯") || hanzi.contains("走") {
-        "traffic_light"
-    } else if hanzi.contains("衣") || hanzi.contains("裙") || hanzi.contains("试") {
-        "clothes"
-    } else if hanzi.contains("病") || hanzi.contains("医") || hanzi.contains("烧") {
-        "sick"
-    } else if hanzi.contains("雨") || hanzi.contains("天") {
-        "rain"
-    } else if hanzi.contains("学") || hanzi.contains("书") || hanzi.contains("字") {
-        "study"
-    } else if hanzi.contains("会") || hanzi.contains("工") || hanzi.contains("司") {
-        "meeting"
+fn pick_scene_for_word(hanzi: &str) -> Option<&'static str> {
+    if hanzi.contains('车') || hanzi.contains('铁') || hanzi.contains('站') || hanzi.contains('坐') {
+        Some("train")
+    } else if hanzi.contains('灯') || hanzi.contains('走') || hanzi.contains('路') {
+        Some("traffic_light")
+    } else if hanzi.contains('衣') || hanzi.contains('裙') || hanzi.contains('试') || hanzi.contains('穿') || hanzi.contains('鞋') || hanzi.contains('裤') {
+        Some("clothes")
+    } else if hanzi.contains('病') || hanzi.contains('医') || hanzi.contains('烧') || hanzi.contains('药') {
+        Some("sick")
+    } else if hanzi.contains('雨') || hanzi.contains('雪') || hanzi.contains('阴') || hanzi.contains('冷') {
+        Some("rain")
+    } else if hanzi.contains('学') || hanzi.contains('书') || hanzi.contains('字') || hanzi.contains('笔') || hanzi.contains('课') || hanzi.contains('读') {
+        Some("study")
+    } else if hanzi.contains('会') || hanzi.contains('工') || hanzi.contains('司') || hanzi.contains('办') {
+        Some("meeting")
+    } else if hanzi.contains('瓜') || hanzi.contains('果') || hanzi.contains('菜') || hanzi.contains('饭') || hanzi.contains('茶') || hanzi.contains('吃') {
+        Some("watermelon")
+    } else if hanzi.contains('桌') || hanzi.contains('椅') || hanzi.contains('床') || hanzi.contains('房') {
+        Some("desk")
+    } else if hanzi.contains('球') || hanzi.contains('跑') || hanzi.contains('游') || hanzi.contains('打') {
+        Some("badminton")
     } else {
-        const SCENES: &[&str] = &[
-            "train",
-            "study",
-            "meeting",
-            "clothes",
-            "badminton",
-            "desk",
-            "watermelon",
-            "rain",
-            "traffic_light",
-            "sick",
-        ];
-        SCENES[idx % SCENES.len()]
+        None
     }
 }
+
+struct CuratedOpenQa {
+    prompt_zh: &'static str,
+    prompt_py: &'static str,
+    prompt_vi: &'static str,
+    req_kws: &'static [&'static str],
+    sample_zh: &'static str,
+    sample_py: &'static str,
+}
+
+fn curated_open_qa(lvl: &str) -> Vec<CuratedOpenQa> {
+    match lvl {
+        "1" => vec![
+            CuratedOpenQa {
+                prompt_zh: "你每天几点起床？",
+                prompt_py: "Nǐ měitiān jǐ diǎn qǐchuáng?",
+                prompt_vi: "Mỗi ngày bạn thức dậy lúc mấy giờ?",
+                req_kws: &["点|半|起床"],
+                sample_zh: "我每天早上七点起床。",
+                sample_py: "Wǒ měitiān zǎoshang qī diǎn qǐchuáng.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "周末你喜欢做什么？",
+                prompt_py: "Zhōumò nǐ xǐhuan zuò shénme?",
+                prompt_vi: "Cuối tuần bạn thích làm gì?",
+                req_kws: &["喜欢|周末"],
+                sample_zh: "周末我喜欢在家看书和听音乐。",
+                sample_py: "Zhōumò wǒ xǐhuan zài jiā kànshū hé tīng yīnyuè.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你家有几口人？",
+                prompt_py: "Nǐ jiā yǒu jǐ kǒu rén?",
+                prompt_vi: "Nhà bạn có mấy người?",
+                req_kws: &["家", "有|没有"],
+                sample_zh: "我家有四口人：爸爸、妈妈、姐姐和我。",
+                sample_py: "Wǒ jiā yǒu sì kǒu rén: bàba, māma, jiějie hé wǒ.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你最喜欢吃什么菜？",
+                prompt_py: "Nǐ zuì xǐhuan chī shénme cài?",
+                prompt_vi: "Bạn thích ăn món gì nhất?",
+                req_kws: &["喜欢", "吃"],
+                sample_zh: "我最喜欢吃中国菜和妈妈做的菜。",
+                sample_py: "Wǒ zuì xǐhuan chī Zhōngguó cài hé māma zuò de cài.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你平时怎么去上班或者上学？",
+                prompt_py: "Nǐ píngshí zěnme qù shàngbān huòzhě shàngxué?",
+                prompt_vi: "Ngày thường bạn đi làm hoặc đi học bằng gì?",
+                req_kws: &["去|坐|骑|走"],
+                sample_zh: "我平时坐公共汽车去学校。",
+                sample_py: "Wǒ píngshí zuò gōnggòng qìchē qù xuéxiào.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "昨天天气怎么样？",
+                prompt_py: "Zuótiān tiānqì zěnmeyàng?",
+                prompt_vi: "Thời tiết hôm qua thế nào?",
+                req_kws: &["天气|冷|热|好|下雨"],
+                sample_zh: "昨天天气很暖和，不冷也不热。",
+                sample_py: "Zuótiān tiānqì hěn nuǎnhuo, bù lěng yě bú rè.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你喜欢喝茶还是喝咖啡？",
+                prompt_py: "Nǐ xǐhuan hē chá háishi hē kāfēi?",
+                prompt_vi: "Bạn thích uống trà hay uống cà phê?",
+                req_kws: &["喝", "茶|咖啡"],
+                sample_zh: "我喜欢喝热茶，不太喜欢喝咖啡。",
+                sample_py: "Wǒ xǐhuan hē rè chá, bú tài xǐhuan hē kāfēi.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你晚上一般几点睡觉？",
+                prompt_py: "Nǐ wǎnshang yìbān jǐ diǎn shuìjiào?",
+                prompt_vi: "Buổi tối bạn thường đi ngủ lúc mấy giờ?",
+                req_kws: &["点|半|睡觉"],
+                sample_zh: "我晚上十一点睡觉。",
+                sample_py: "Wǒ wǎnshang shíyī diǎn shuìjiào.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你的爱好是什么？",
+                prompt_py: "Nǐ de àihào shì shénme?",
+                prompt_vi: "Sở thích của bạn là gì?",
+                req_kws: &["喜欢|爱好|看书|听音乐|运动"],
+                sample_zh: "我喜欢看电影，也喜欢学汉语。",
+                sample_py: "Wǒ xǐhuan kàn diànyǐng, yě xǐhuan xué Hànyǔ.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你去过中国吗？想去哪儿旅游？",
+                prompt_py: "Nǐ qù guo Zhōngguó ma? Xiǎng qù nǎr lǚyóu?",
+                prompt_vi: "Bạn từng đi Trung Quốc chưa? Muốn đi đâu du lịch?",
+                req_kws: &["去|想"],
+                sample_zh: "我还没去过中国，我很想去北京旅游。",
+                sample_py: "Wǒ hái méi qù guo Zhōngguó, wǒ hěn xiǎng qù Běijīng lǚyóu.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你学汉语多长时间了？",
+                prompt_py: "Nǐ xué Hànyǔ duō cháng shíjiān le?",
+                prompt_vi: "Bạn học tiếng Trung bao lâu rồi?",
+                req_kws: &["学", "汉语|中文"],
+                sample_zh: "我学汉语已经三个月了。",
+                sample_py: "Wǒ xué Hànyǔ yǐjīng sān gè yuè le.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "今天晚上你想做什么？",
+                prompt_py: "Jīntiān wǎnshang nǐ xiǎng zuò shénme?",
+                prompt_vi: "Tối nay bạn muốn làm gì?",
+                req_kws: &["晚上|想"],
+                sample_zh: "今天晚上我想在家复习生词。",
+                sample_py: "Jīntiān wǎnshang wǒ xiǎng zài jiā fùxí shēngcí.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你的好朋友叫什么名字？他/她多大了？",
+                prompt_py: "Nǐ de hǎo péngyou jiào shénme míngzi? Tā duō dà le?",
+                prompt_vi: "Bạn thân của bạn tên là gì? Bạn ấy bao nhiêu tuổi rồi?",
+                req_kws: &["叫|名字|岁"],
+                sample_zh: "我的好朋友叫小王，他今年二十二岁。",
+                sample_py: "Wǒ de hǎo péngyou jiào Xiǎo Wáng, tā jīnnián èrshí'èr suì.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你喜欢喝什么水果茶或者果汁？",
+                prompt_py: "Nǐ xǐhuan hē shénme shuǐguǒchá huòzhě guǒzhī?",
+                prompt_vi: "Bạn thích uống trà trái cây hay nước ép gì?",
+                req_kws: &["喜欢|喝"],
+                sample_zh: "我最喜欢喝苹果汁和热茶。",
+                sample_py: "Wǒ zuì xǐhuan hē píngguǒzhī hé rè chá.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "上午十点你在做什么？",
+                prompt_py: "Shàngwǔ shí diǎn nǐ zài zuò shénme?",
+                prompt_vi: "Mười giờ sáng bạn đang làm gì?",
+                req_kws: &["在|工作|学习|上课"],
+                sample_zh: "上午十点我在学校上汉语课。",
+                sample_py: "Shàngwǔ shí diǎn wǒ zài xuéxiào shàng Hànyǔ kè.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你最喜欢一年中的哪个季节？为什么？",
+                prompt_py: "Nǐ zuì xǐhuan yì nián zhōng de nǎge jìjié? Wèishénme?",
+                prompt_vi: "Bạn thích mùa nào nhất trong năm? Vì sao?",
+                req_kws: &["喜欢|冷|热|天气"],
+                sample_zh: "我最喜欢秋天，因为天气不冷也不热。",
+                sample_py: "Wǒ zuì xǐhuan qiūtiān, yīnwèi tiānqì bù lěng yě bú rè.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "在商店买东西时，你怎么问价钱？",
+                prompt_py: "Zài shāngdiàn mǎi dōngxi shí, nǐ zěnme wèn jiàqian?",
+                prompt_vi: "Khi mua đồ ở cửa hàng, bạn hỏi giá như thế nào?",
+                req_kws: &["多少钱|块"],
+                sample_zh: "请问，这个苹果多少钱一斤？",
+                sample_py: "Qǐngwèn, zhège píngguǒ duōshao qián yì jīn?",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你家里谁做的菜最好吃？",
+                prompt_py: "Nǐ jiālǐ shéi zuò de cài zuì hǎochī?",
+                prompt_vi: "Ở nhà bạn, ai nấu ăn ngon nhất?",
+                req_kws: &["做|菜|好吃"],
+                sample_zh: "我妈妈做的菜最好吃，我每天都吃很多。",
+                sample_py: "Wǒ māma zuò de cài zuì hǎochī, wǒ měitiān dōu chī hěn duō.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "明天是星期六，你几点吃早饭？",
+                prompt_py: "Míngtiān shì xīngqīliù, nǐ jǐ diǎn chī zǎofàn?",
+                prompt_vi: "Ngày mai là thứ Bảy, bạn ăn sáng lúc mấy giờ?",
+                req_kws: &["点|半|早饭"],
+                sample_zh: "明天星期六，我打算八点半吃早饭。",
+                sample_py: "Míngtiān xīngqīliù, wǒ dǎsuàn bā diǎn bàn chī zǎofàn.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你经常看什么电影或者电视节目？",
+                prompt_py: "Nǐ jīngcháng kàn shénme diànyǐng huòzhě diànshì jiémù?",
+                prompt_vi: "Bạn thường xem phim hoặc chương trình TV gì?",
+                req_kws: &["看|电影|电视"],
+                sample_zh: "我经常看中国电影，我觉得很有意思。",
+                sample_py: "Wǒ jīngcháng kàn Zhōngguó diànyǐng, wǒ juéde hěn yǒu yìsi.",
+            },
+        ],
+        "2" => vec![
+            CuratedOpenQa {
+                prompt_zh: "你喜欢在家里吃饭还是去饭馆吃饭？为什么？",
+                prompt_py: "Nǐ xǐhuan zài jiālǐ chīfàn háishi qù fànguǎn chīfàn? Wèishénme?",
+                prompt_vi: "Bạn thích ăn cơm ở nhà hay đi nhà hàng? Tại sao?",
+                req_kws: &["因为|喜欢"],
+                sample_zh: "我喜欢在家里吃饭，因为干净又便宜。",
+                sample_py: "Wǒ xǐhuan zài jiālǐ chīfàn, yīnwèi gānjìng yòu piányi.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "周末你经常和朋友去哪里玩儿？",
+                prompt_py: "Zhōumò nǐ jīngcháng hé péngyou qù nǎlǐ wánr?",
+                prompt_vi: "Cuối tuần bạn thường đi chơi đâu với bạn bè?",
+                req_kws: &["周末|朋友|去"],
+                sample_zh: "周末我经常和朋友去公园散步或者看电影。",
+                sample_py: "Zhōumò wǒ jīngcháng hé péngyou qù gōngyuán sànbù huòzhě kàn diànyǐng.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你每天做运动吗？喜欢什么运动？",
+                prompt_py: "Nǐ měitiān zuò yùndòng ma? Xǐhuan shénme yùndòng?",
+                prompt_vi: "Mỗi ngày bạn có tập thể dục không? Thích môn thể thao nào?",
+                req_kws: &["运动|打球|跑步|游泳"],
+                sample_zh: "我每天下午都跑步，周末还喜欢打篮球。",
+                sample_py: "Wǒ měitiān xiàwǔ dōu pǎobù, zhōumò hái xǐhuan dǎ lánqiú.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "如果明天不下雨，你打算去哪儿？",
+                prompt_py: "Rúguǒ míngtiān bú xiàyǔ, nǐ dǎsuàn qù nǎr?",
+                prompt_vi: "Nếu ngày mai trời không mưa, bạn định đi đâu?",
+                req_kws: &["打算|去|如果"],
+                sample_zh: "如果明天不下雨，我打算去书店买两本中文书。",
+                sample_py: "Rúguǒ míngtiān bú xiàyǔ, wǒ dǎsuàn qù shūdiàn mǎi liǎng běn Zhōngwén shū.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你觉得学汉语什么最难？",
+                prompt_py: "Nǐ juéde xué Hànyǔ shénme zuì nán?",
+                prompt_vi: "Bạn thấy học tiếng Trung phần nào khó nhất?",
+                req_kws: &["觉得|难"],
+                sample_zh: "我觉得写汉字最难，但是很有意思。",
+                sample_py: "Wǒ juéde xiě Hànzì zuì nán, dànshì hěn yǒu yìsi.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你最近忙不忙？每天几点下班或放学？",
+                prompt_py: "Nǐ zuìjìn máng bu máng? Měitiān jǐ diǎn xiàbān huò fàngxué?",
+                prompt_vi: "Dạo này bạn có bận không? Mấy giờ tan làm hoặc tan học?",
+                req_kws: &["忙|点"],
+                sample_zh: "我最近很忙，每天下午五点半才下班。",
+                sample_py: "Wǒ zuìjìn hěn máng, měitiān xiàwǔ wǔ diǎn bàn cái xiàbān.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你买东西的时候，最看重价格还是质量？",
+                prompt_py: "Nǐ mǎi dōngxi de shíhou, zuì kànzhòng jiàgé háishi zhìliàng?",
+                prompt_vi: "Khi mua đồ, bạn coi trọng giá cả hay chất lượng hơn?",
+                req_kws: &["买|便宜|贵|好|质量|价格"],
+                sample_zh: "我觉得质量最重要，但是不要太贵。",
+                sample_py: "Wǒ juéde zhìliàng zuì zhòngyào, dànshì bú yào tài guì.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你上次生病是什么时候？去医院了吗？",
+                prompt_py: "Nǐ shàng cì shēngbìng shì shénme shíhou? Qù yīyuàn le ma?",
+                prompt_vi: "Lần trước bạn bị ốm là khi nào? Có đi bệnh viện không?",
+                req_kws: &["生病|医院|休息|吃药|没有"],
+                sample_zh: "上个月我感冒了，在家休息了两天就好了。",
+                sample_py: "Shàng gè yuè wǒ gǎnmào le, zài jiā xiūxi le liǎng tiān jiù hǎo le.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你喜欢养小动物吗？比如小猫或小狗？",
+                prompt_py: "Nǐ xǐhuan yǎng xiǎo dòngwù ma? Bǐrú xiǎo māo huò xiǎo gǒu?",
+                prompt_vi: "Bạn có thích nuôi thú cưng như mèo hoặc chó không?",
+                req_kws: &["喜欢|猫|狗|动物"],
+                sample_zh: "我很喜欢小猫，因为它们非常可爱。",
+                sample_py: "Wǒ hěn xǐhuan xiǎo māo, yīnwèi tāmen fēicháng kě'ài.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "从你家到公司或者学校远吗？要多长时间？",
+                prompt_py: "Cóng nǐ jiā dào gōngsī huòzhě xuéxiào yuǎn ma? Yào duō cháng shíjiān?",
+                prompt_vi: "Từ nhà bạn đến công ty hoặc trường có xa không? Mất bao lâu?",
+                req_kws: &["近|远|分钟|小时"],
+                sample_zh: "我家离学校很近，走路只要十分钟。",
+                sample_py: "Wǒ jiā lí xuéxiào hěn jìn, zǒulù zhǐ yào shí fēnzhōng.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你每天用手机做什么？",
+                prompt_py: "Nǐ měitiān yòng shǒujī zuò shénme?",
+                prompt_vi: "Mỗi ngày bạn dùng điện thoại để làm gì?",
+                req_kws: &["手机|用"],
+                sample_zh: "我每天用手机看新闻和学习汉语。",
+                sample_py: "Wǒ měitiān yòng shǒujī kàn xīnwén hé xuéxí Hànyǔ.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "今年你的生日打算怎么过？",
+                prompt_py: "Jīnnián nǐ de shēngrì dǎsuàn zěnme guò?",
+                prompt_vi: "Sinh nhật năm nay bạn định tổ chức thế nào?",
+                req_kws: &["生日|朋友|家人|打算"],
+                sample_zh: "今年生日我打算请好朋友一起吃晚饭。",
+                sample_py: "Jīnnián shēngrì wǒ dǎsuàn qǐng hǎo péngyou yìqǐ chī wǎnfàn.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你学汉语的时候，一天背多少个生词？",
+                prompt_py: "Nǐ xué Hànyǔ de shíhou, yì tiān bèi duōshao gè shēngcí?",
+                prompt_vi: "Khi học tiếng Trung, một ngày bạn học thuộc bao nhiêu từ mới?",
+                req_kws: &["生词|个|学习"],
+                sample_zh: "我每天学习十五个新词，晚上还会再复习一遍。",
+                sample_py: "Wǒ měitiān xuéxí shíwǔ gè xīncí, wǎnshang hái huì zài fùxí yí biàn.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你喜欢坐火车旅游还是坐飞机旅游？为什么？",
+                prompt_py: "Nǐ xǐhuan zuò huǒchē lǚyóu háishi zuò fēijī lǚyóu? Wèishénme?",
+                prompt_vi: "Bạn thích đi du lịch bằng tàu hỏa hay máy bay hơn? Vì sao?",
+                req_kws: &["因为|火车|飞机|快|便宜"],
+                sample_zh: "我喜欢坐飞机，因为坐飞机比坐火车快多了。",
+                sample_py: "Wǒ xǐhuan zuò fēijī, yīnwèi zuò fēijī bǐ zuò huǒchē kuài duō le.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "如果朋友来你的城市玩，你打算带他去哪里？",
+                prompt_py: "Rúguǒ péngyou lái nǐ de chéngshì wán, nǐ dǎsuàn dài tā qù nǎlǐ?",
+                prompt_vi: "Nếu bạn bè đến thành phố của bạn chơi, bạn định dẫn bạn ấy đi đâu?",
+                req_kws: &["带|去|玩|吃"],
+                sample_zh: "我会带他去老街散步，还请他吃当地最有名的菜。",
+                sample_py: "Wǒ huì dài tā qù lǎojiē sànbù, hái qǐng tā chī dāngdì zuì yǒumíng de cài.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你最喜欢穿什么颜色的衣服？",
+                prompt_py: "Nǐ zuì xǐhuan chuān shénme yánsè de yīfu?",
+                prompt_vi: "Bạn thích mặc quần áo màu gì nhất?",
+                req_kws: &["穿|衣服|喜欢"],
+                sample_zh: "我最喜欢穿白色的衣服，看起来很干净。",
+                sample_py: "Wǒ zuì xǐhuan chuān báisè de yīfu, kàn qǐlái hěn gānjìng.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "工作或学习累了的时候，你喜欢做什么休息？",
+                prompt_py: "Gōngzuò huò xuéxí lèi le de shíhou, nǐ xǐhuan zuò shénme xiūxi?",
+                prompt_vi: "Khi học hoặc làm việc mệt rồi, bạn thích làm gì để nghỉ ngơi?",
+                req_kws: &["休息|听|喝|睡觉"],
+                sample_zh: "累了的时候，我喜欢喝一杯热茶，然后听一会儿音乐。",
+                sample_py: "Lèi le de shíhou, wǒ xǐhuan hē yì bēi rè chá, ránhòu tīng yíhuìr yīnyuè.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你每天早饭一般吃什么？喝什么？",
+                prompt_py: "Nǐ měitiān zǎofàn yìbān chī shénme? Hē shénme?",
+                prompt_vi: "Mỗi ngày bữa sáng bạn thường ăn gì và uống gì?",
+                req_kws: &["早饭|吃|喝"],
+                sample_zh: "我每天早饭吃两个鸡蛋，再喝一杯牛奶。",
+                sample_py: "Wǒ měitiān zǎofàn chī liǎng gè jīdàn, zài hē yì bēi niúnǎi.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你觉得住在大城市里有什么好处？",
+                prompt_py: "Nǐ juéde zhù zài dà chéngshì lǐ yǒu shénme hǎochu?",
+                prompt_vi: "Bạn thấy sống ở thành phố lớn có những điểm tốt nào?",
+                req_kws: &["方便|地铁|工作|机会"],
+                sample_zh: "住在大城市里交通很方便，工作机会也很多。",
+                sample_py: "Zhù zài dà chéngshì lǐ jiāotōng hěn fāngbiàn, gōngzuò jīhuì yě hěn duō.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你上次买的一本书是什么书？好看吗？",
+                prompt_py: "Nǐ shàng cì mǎi de yì běn shū shì shénme shū? Hǎokàn ma?",
+                prompt_vi: "Quyển sách bạn mua lần trước là sách gì? Có hay không?",
+                req_kws: &["书|有意思|好看|喜欢"],
+                sample_zh: "我上周买了一本中文小说，我觉得非常有意思。",
+                sample_py: "Wǒ shàng zhōu mǎi le yì běn Zhōngwén xiǎoshuō, wǒ juéde fēicháng yǒu yìsi.",
+            },
+        ],
+        "3" | "4" => vec![
+            CuratedOpenQa {
+                prompt_zh: "如果上课或上班快迟到了，你会怎么办？",
+                prompt_py: "Rúguǒ shàngkè huò shàngbān kuài chídào le, nǐ huì zěnmebàn?",
+                prompt_vi: "Nếu sắp muộn học hoặc muộn làm, bạn sẽ làm thế nào?",
+                req_kws: &["如果|迟到|坐|打车|快"],
+                sample_zh: "如果快迟到了，我会马上坐出租车去，并提前告诉老师。",
+                sample_py: "Rúguǒ kuài chídào le, wǒ huì mǎshàng zuò chūzūchē qù, bìng tíqián gàosu lǎoshī.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你喜欢在网上买衣服还是去商场买衣服？为什么？",
+                prompt_py: "Nǐ xǐhuan zài wǎngshàng mǎi yīfu háishi qù shāngchǎng mǎi yīfu? Wèishénme?",
+                prompt_vi: "Bạn thích mua quần áo trên mạng hay ra trung tâm thương mại? Tại sao?",
+                req_kws: &["因为|网上|商场"],
+                sample_zh: "我喜欢去商场买衣服，因为可以试穿，这样更合适。",
+                sample_py: "Wǒ xǐhuan qù shāngchǎng mǎi yīfu, yīnwèi kěyǐ shìchuān, zhèyàng gèng héshì.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "为了身体健康，你有什么好的生活习惯？",
+                prompt_py: "Wèile shēntǐ jiànkāng, nǐ yǒu shénme hǎo de shēnghuó xíguàn?",
+                prompt_vi: "Để cơ thể khỏe mạnh, bạn có thói quen sinh hoạt tốt nào?",
+                req_kws: &["健康|运动|习惯|每天"],
+                sample_zh: "为了身体健康，我每天早睡早起，而且坚持锻炼身体。",
+                sample_py: "Wèile shēntǐ jiànkāng, wǒ měitiān zǎoshuì zǎoqǐ, érqiě jiānchí duànliàn shēntǐ.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "学习汉语的过程中，你遇到过什么问题？怎么解决的？",
+                prompt_py: "Xuéxí Hànyǔ de guòchéng zhōng, nǐ yùdào guo shénme wèntí? Zěnme jiějué de?",
+                prompt_vi: "Trong quá trình học tiếng Trung, bạn từng gặp vấn đề gì và giải quyết ra sao?",
+                req_kws: &["汉语|问题|练习|解决"],
+                sample_zh: "我以前听力不好，后来每天坚持听录音，现在进步多了。",
+                sample_py: "Wǒ yǐqián tīnglì bù hǎo, hòulái měitiān jiānchí tīng lùyīn, xiànzài jìnbù duō le.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "放假的时候，你更喜欢去大城市还是去安静的乡村旅游？",
+                prompt_py: "Fàngjià de shíhou, nǐ gèng xǐhuan qù dà chéngshì háishi qù ānjìng de xiāngcūn lǚyóu?",
+                prompt_vi: "Khi nghỉ lễ, bạn thích đi du lịch thành phố lớn hay vùng quê yên tĩnh hơn?",
+                req_kws: &["喜欢|旅游|因为"],
+                sample_zh: "我更喜欢去安静的地方旅游，因为可以放松心情。",
+                sample_py: "Wǒ gèng xǐhuan qù ānjìng de dìfang lǚyóu, yīnwèi kěyǐ fàngsōng xīnqíng.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "如果朋友请你帮忙，但你正好很忙，你会怎么说？",
+                prompt_py: "Rúguǒ péngyou qǐng nǐ bāngmáng, dàn nǐ zhènghǎo hěn máng, nǐ huì zěnme shuō?",
+                prompt_vi: "Nếu bạn bè nhờ giúp đỡ nhưng bạn đang rất bận, bạn sẽ nói thế nào?",
+                req_kws: &["抱歉|不好意思|忙|帮忙|等"],
+                sample_zh: "我会说不好意思，我现在有点儿忙，等一会儿再帮你。",
+                sample_py: "Wǒ huì shuō bùhǎoyìsi, wǒ xiànzài yǒudiǎnr máng, děng yíhuìr zài bāng nǐ.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你觉得使用手机和电脑对学习有什么帮助？",
+                prompt_py: "Nǐ juéde shǐyòng shǒujī hé diànnǎo duì xuéxí yǒu shénme bāngzhù?",
+                prompt_vi: "Bạn thấy việc dùng điện thoại và máy tính giúp ích gì cho việc học?",
+                req_kws: &["帮助|方便|学习|查"],
+                sample_zh: "用电脑查资料非常方便，能大大提高学习效率。",
+                sample_py: "Yòng diànnǎo chá zīliào fēicháng fāngbiàn, néng dàdà tígāo xuéxí xiàolǜ.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "为了保护环境，我们在日常生活中能做些什么？",
+                prompt_py: "Wèile bǎohù huánjìng, wǒmen zài rìcháng shēnghuó zhōng néng zuò xiē shénme?",
+                prompt_vi: "Để bảo vệ môi trường, trong đời sống hằng ngày chúng ta có thể làm gì?",
+                req_kws: &["环境|减少|垃圾|水|电"],
+                sample_zh: "我们可以少用塑料袋，多坐公共交通工具出行。",
+                sample_py: "Wǒmen kěyǐ shǎo yòng sùliàodài, duō zuò gōnggòng jiāotōng gōngjù chūxíng.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你认为好朋友之间最重要的是什么？",
+                prompt_py: "Nǐ rènwéi hǎo péngyou zhījiān zuì zhòngyào de shì shénme?",
+                prompt_vi: "Bạn cho rằng giữa những người bạn tốt, điều gì quan trọng nhất?",
+                req_kws: &["朋友|重要|信任|理解|帮助"],
+                sample_zh: "我认为好朋友之间最重要的是互相理解和支持。",
+                sample_py: "Wǒ rènwéi hǎo péngyou zhījiān zuì zhòngyào de shì hùxiāng lǐjiě hé zhīchí.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "请介绍一下你最难忘的一次旅行经历。",
+                prompt_py: "Qǐng jièshào yíxià nǐ zuì nánwàng de yí cì lǚxíng jīnglì.",
+                prompt_vi: "Hãy giới thiệu về một chuyến đi đáng nhớ nhất của bạn.",
+                req_kws: &["去|风景|开心|难忘|旅行"],
+                sample_zh: "去年夏天我去了海边，那里的风景漂亮极了，让我非常难忘。",
+                sample_py: "Qùnián xiàtiān wǒ qù le hǎibiān, nàlǐ de fēngjǐng piàoliang jíle, ràng wǒ fēicháng nánwàng.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "当遇到压力很大的时候，你通常会用什么方法放松？",
+                prompt_py: "Dāng yùdào yālì hěn dà de shíhou, nǐ tōngcháng huì yòng shénme fāngfǎ fàngsōng?",
+                prompt_vi: "Khi gặp áp lực lớn, bạn thường dùng cách nào để thư giãn?",
+                req_kws: &["压力|放松|听音乐|散步|休息"],
+                sample_zh: "压力大的时候，我通常会去公园散步或者听轻音乐。",
+                sample_py: "Yālì dà de shíhou, wǒ tōngcháng huì qù gōngyuán sànbù huòzhě tīng qīngyīnyuè.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你更喜欢独自学习还是和同学一起讨论？为什么？",
+                prompt_py: "Nǐ gèng xǐhuan dúzì xuéxí háishi hé tóngxué yìqǐ tǎolùn? Wèishénme?",
+                prompt_vi: "Bạn thích tự học một mình hay thảo luận cùng bạn học hơn? Tại sao?",
+                req_kws: &["因为|学习|讨论|安静"],
+                sample_zh: "我喜欢先独自预习，然后再和同学一起讨论难点。",
+                sample_py: "Wǒ xǐhuan xiān dúzì yùxí, ránhòu zài hé tóngxué yìqǐ tǎolùn nándiǎn.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "如果明天突然下大雨，你会改变周末的安排吗？",
+                prompt_py: "Rúguǒ míngtiān tūrán xià dàyǔ, nǐ huì gǎibiàn zhōumò de ānpái ma?",
+                prompt_vi: "Nếu ngày mai đột nhiên mưa to, bạn có thay đổi kế hoạch cuối tuần không?",
+                req_kws: &["如果|下雨|改变|在家"],
+                sample_zh: "如果下大雨，我就改变计划，留在家里看书或者整理房间。",
+                sample_py: "Rúguǒ xià dàyǔ, wǒ jiù gǎibiàn jìhuà, liú zài jiālǐ kànshū huòzhě zhěnglǐ fángjiān.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "在图书馆学习时，大家应该注意哪些礼貌？",
+                prompt_py: "Zài túshūguǎn xuéxí shí, dàjiā yīnggāi zhùyì nǎxiē lǐmào?",
+                prompt_vi: "Khi học ở thư viện, mọi người nên chú ý những phép lịch sự nào?",
+                req_kws: &["安静|手机|声音|影响"],
+                sample_zh: "在图书馆应该保持安静，把手机调成静音，以免影响别人。",
+                sample_py: "Zài túshūguǎn yīnggāi bǎochí ānjìng, bǎ shǒujī tiáochéng jìngyīn, yǐmiǎn yǐngxiǎng biérén.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你认为坚持记日记对提高写作水平有帮助吗？",
+                prompt_py: "Nǐ rènwéi jiānchí jì rìjì duì tígāo xiězuò shuǐpíng yǒu bāngzhù ma?",
+                prompt_vi: "Bạn có cho rằng kiên trì viết nhật ký giúp nâng cao trình độ viết không?",
+                req_kws: &["帮助|写作|坚持|练习"],
+                sample_zh: "我觉得很有帮助，因为每天写日记能锻炼用中文表达想法的能力。",
+                sample_py: "Wǒ juéde hěn yǒu bāngzhù, yīnwèi měitiān xiě rìjì néng duànliàn yòng Zhōngwén biǎodá xiǎngfǎ de nénglì.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "如果你有一周的假期，你最想体验什么样的旅行？",
+                prompt_py: "Rúguǒ nǐ yǒu yì zhōu de jiàqī, nǐ zuì xiǎng tǐyàn shénme yàng de lǚxíng?",
+                prompt_vi: "Nếu có kỳ nghỉ một tuần, bạn muốn trải nghiệm kiểu du lịch nào nhất?",
+                req_kws: &["体验|文化|风景|地方"],
+                sample_zh: "我最想去历史悠久的城市，品尝美食并了解当地传统文化。",
+                sample_py: "Wǒ zuì xiǎng qù lìshǐ yōujiǔ de chéngshì, pǐncháng měishí bìng liǎojiě dāngdì chuántǒng wénhuà.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "在工作中遇到自己不熟悉的新任务时，你会怎么做？",
+                prompt_py: "Zài gōngzuò zhōng yùdào zìjǐ bù shúxī de xīn rènwu shí, nǐ huì zěnme zuò?",
+                prompt_vi: "Trong công việc khi gặp nhiệm vụ mới chưa quen, bạn sẽ làm thế nào?",
+                req_kws: &["学习|请教|查|认真"],
+                sample_zh: "我会先自己查资料，如果有不明白的地方再主动向同事请教。",
+                sample_py: "Wǒ huì xiān zìjǐ chá zīliào, rúguǒ yǒu bù míngbai de dìfang zài zhǔdòng xiàng tóngshì qǐngjiào.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你平时是如何安排每天的学习和休息时间的？",
+                prompt_py: "Nǐ píngshí shì rúhé ānpái měitiān de xuéxí hé xiūxi shíjiān de?",
+                prompt_vi: "Ngày thường bạn sắp xếp thời gian học tập và nghỉ ngơi mỗi ngày ra sao?",
+                req_kws: &["安排|时间|学习|休息"],
+                sample_zh: "我白天专心学习，晚上十点后放下手机按时休息。",
+                sample_py: "Wǒ báitiān zhuānxīn xuéxí, wǎnshang shí diǎn hòu fàngxià shǒujī ànshí xiūxi.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "为什么说多听、多说比只背单词更有效？",
+                prompt_py: "Wèishénme shuō duō tīng, duō shuō bǐ zhǐ bèi dāncí gèng yǒuxiào?",
+                prompt_vi: "Vì sao nói nghe nhiều, nói nhiều hiệu quả hơn chỉ học thuộc từ đơn?",
+                req_kws: &["交流|语言|运用|语境"],
+                sample_zh: "因为语言是用来交流的，只有在真实语境中使用才能真正掌握。",
+                sample_py: "Yīnwèi yǔyán shì yònglái jiāoliú de, zhǐyǒu zài zhēnshí yǔjìng zhōng shǐyòng cái néng zhēnzhèng zhǎngwò.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "在你看来，一个人怎样才算养成良好的习惯？",
+                prompt_py: "Zài nǐ kànlái, yí gè rén zěnyàng cái suàn yǎngchéng liánghǎo de xíguàn?",
+                prompt_vi: "Theo bạn, một người thế nào mới được coi là đã hình thành thói quen tốt?",
+                req_kws: &["坚持|每天|自然|习惯"],
+                sample_zh: "当一件事不需要别人提醒，每天都能自觉坚持去做时，就成了好习惯。",
+                sample_py: "Dāng yí jiàn shì bù xūyào biérén tíxǐng, měitiān dōu néng zìjué jiānchí qù zuò shí, jiù chéng le hǎo xíguàn.",
+            },
+        ],
+        _ => vec![
+            CuratedOpenQa {
+                prompt_zh: "人工智能的发展给人们的工作和生活带来了哪些变化？",
+                prompt_py: "Réngōng zhìnéng de fāzhǎn gěi rénmen de gōngzuò hé shēnghuó dàilái le nǎxiē biànhuà?",
+                prompt_vi: "Sự phát triển của trí tuệ nhân tạo đã mang lại những thay đổi gì cho công việc và đời sống?",
+                req_kws: &["效率|方便|变化|工作|生活"],
+                sample_zh: "人工智能极大地提高了工作效率，也让人们的日常生活更加便利。",
+                sample_py: "Réngōng zhìnéng jídà de tígāo le gōngzuò xiàolǜ, yě ràng rénmen de rìcháng shēnghuó gèngjiā biànlì.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "在职场中，你认为个人能力与团队合作哪一个更关键？请说明理由。",
+                prompt_py: "Zài zhíchǎng zhōng, nǐ rènwéi gèrén nénglì yǔ tuánduì hézuò nǎ yí gè gèng guānjiàn? Qǐng shuōmíng lǐyóu.",
+                prompt_vi: "Trong môi trường công việc, bạn cho rằng năng lực cá nhân hay tinh thần đồng đội quan trọng hơn?",
+                req_kws: &["能力|合作|团队|重要"],
+                sample_zh: "个人能力是基础，但只有加强团队合作，才能顺利完成复杂的项目。",
+                sample_py: "Gèrén nénglì shì jīchǔ, dàn zhǐyǒu jiāqiáng tuánduì hézuò, cái néng shùnlì wánchéng fùzá de xiàngmù.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "面对快速变化的社会，为什么终身学习变得越来越重要？",
+                prompt_py: "Miànduì kuàisù biànhuà de shèhuì, wèishénme zhōngshēn xuéxí biànde yuèláiyuè zhòngyào?",
+                prompt_vi: "Trước xã hội biến đổi nhanh chóng, vì sao việc học tập suốt đời ngày càng quan trọng?",
+                req_kws: &["学习|适应|社会|知识"],
+                sample_zh: "因为知识更新得非常快，只有不断学习才能适应时代的发展。",
+                sample_py: "Yīnwèi zhīshi gēngxīn de fēicháng kuài, zhǐyǒu búduàn xuéxí cái néng shìyìng shídài de fāzhǎn.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你如何看待年轻人选择到大城市发展还是回乡创业的问题？",
+                prompt_py: "Nǐ rúhé kàndài niánqīngrén xuǎnzé dào dà chéngshì fāzhǎn háishi huíxiāng chuàngyè de wèntí?",
+                prompt_vi: "Bạn nhìn nhận thế nào về việc người trẻ chọn phát triển ở thành phố lớn hay về quê khởi nghiệp?",
+                req_kws: &["城市|机会|适合|发展"],
+                sample_zh: "大城市机会多，但竞争也激烈；关键还是要结合自己的实际情况来选择。",
+                sample_py: "Dà chéngshì jīhuì duō, dàn jìngzhēng yě jīliè; guānjiàn háishi yào jiéhé zìjǐ de shíjì qíngkuàng lái xuǎnzé.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "在跨文化交流中，遇到文化差异时应该持有什么样的态度？",
+                prompt_py: "Zài kuà wénhuà jiāoliú zhōng, yùdào wénhuà chāyì shí yīnggāi chíyǒu shénme yàng de tàidù?",
+                prompt_vi: "Trong giao lưu liên văn hóa, khi gặp khác biệt văn hóa ta nên giữ thái độ như thế nào?",
+                req_kws: &["尊重|理解|文化|包容"],
+                sample_zh: "我们应该保持开放和尊重的态度，积极去理解对方的文化传统。",
+                sample_py: "Wǒmen yīnggāi bǎochí kāifàng hé zūnzhòng de tàidù, jījí qù lǐjiě duìfāng de wénhuà chuántǒng.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "不少人习惯用碎片时间看短视频，你觉得这会对深度阅读产生什么影响？",
+                prompt_py: "Bùshǎo rén xíguàn yòng suìpiàn shíjiān kàn duǎn shìpín, nǐ juéde zhè huì duì shēndù yuèdú chǎnshēng shénme yǐngxiǎng?",
+                prompt_vi: "Nhiều người quen xem video ngắn vào thời gian rảnh, điều đó ảnh hưởng thế nào đến việc đọc sâu?",
+                req_kws: &["注意力|阅读|思考|影响"],
+                sample_zh: "过度看短视频容易分散注意力，让人很难静下心来进行深度思考。",
+                sample_py: "Guòdù kàn duǎn shìpín róngyì fēnsàn zhùyìlì, ràng rén hěn nán jìngxià xīn lái jìnxíng shēndù sīkǎo.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "当失败或挫折发生时，如何调整心态才能更快地重新出发？",
+                prompt_py: "Dāng shībài huò cuòzhé fāshēng shí, rúhé tiáozhěng xīntài cái néng gèng kuài de chóngxīn chūfā?",
+                prompt_vi: "Khi gặp thất bại hoặc trở ngại, cần điều chỉnh tâm lý ra sao để nhanh chóng bắt đầu lại?",
+                req_kws: &["总结|经验|心态|坚持"],
+                sample_zh: "首先要接纳现实并总结经验教训，把每一次挫折都当作宝贵的成长机会。",
+                sample_py: "Shǒuxiān yào jiēnà xiànshí bìng zǒngjié jīngyàn jiàoxun, bǎ měi yí cì cuòzhé dōu dàngzuò bǎoguì de chéngzhǎng jīhuì.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你认为衡量一份工作是否理想，除了薪资之外还有哪些重要因素？",
+                prompt_py: "Nǐ rènwéi héngliáng yí fèn gōngzuò shìfǒu lǐxiǎng, chúle xīnzī zhīwài hái yǒu nǎxiē zhòngyào yīnsù?",
+                prompt_vi: "Theo bạn, ngoài lương thưởng, còn yếu tố nào quan trọng để đánh giá một công việc lý tưởng?",
+                req_kws: &["成长|环境|平衡|兴趣"],
+                sample_zh: "工作氛围、成长空间以及工作与生活的平衡同样非常重要。",
+                sample_py: "Gōngzuò fēnwéi, chéngzhǎng kōngjiān yǐjí gōngzuò yǔ shēnghuó de pínghéng tóngyàng fēicháng zhòngyào.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "随着网络购物越来越普及，实体店应该如何发挥自身优势？",
+                prompt_py: "Suízhe wǎngluò gòuwù yuèláiyuè pǔjí, shítǐdiàn yīnggāi rúhé fāhuī zìshēn yōushì?",
+                prompt_vi: "Khi mua sắm trực tuyến ngày càng phổ biến, cửa hàng truyền thống nên phát huy lợi thế gì?",
+                req_kws: &["体验|服务|实体店"],
+                sample_zh: "实体店可以通过提供优质的现场体验和贴心服务来吸引顾客。",
+                sample_py: "Shítǐdiàn kěyǐ tōngguò tígōng yōuzhì de xiànchǎng tǐyàn hé tiēxīn fúwù lái xīyǐn gùkè.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "请谈谈合理规划时间对实现长期目标的作用。",
+                prompt_py: "Qǐng tántan hélǐ guīhuà shíjiān duì shíxiàn chángqī mùbiāo de zuòyòng.",
+                prompt_vi: "Hãy chia sẻ vai trò của việc lập kế hoạch thời gian hợp lý đối với mục tiêu dài hạn.",
+                req_kws: &["计划|时间|目标|坚持"],
+                sample_zh: "合理规划时间能分清轻重缓急，帮助我们一步步稳步实现长期目标。",
+                sample_py: "Hélǐ guīhuà shíjiān néng fēnqīng qīngzhòng huǎnjí, bāngzhù wǒmen yíbùbù wěnbù shíxiàn chángqī mùbiāo.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "环保政策与经济发展之间常常存在矛盾，你认为该如何平衡？",
+                prompt_py: "Huánbǎo zhèngcè yǔ jīngjì fāzhǎn zhījiān chángcháng cúnzài máodùn, nǐ rènwéi gāi rúhé pínghéng?",
+                prompt_vi: "Chính sách môi trường và phát triển kinh tế thường có mâu thuẫn, theo bạn cần cân bằng thế nào?",
+                req_kws: &["绿色|发展|环保|平衡"],
+                sample_zh: "应该大力发展绿色科技，在保护生态的同时实现可持续发展。",
+                sample_py: "Yīnggāi dàlì fāzhǎn lǜsè kējì, zài bǎohù shēngtài de tóngshí shíxiàn kě chíxù fāzhǎn.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "你觉得真正的成功应该如何定义？",
+                prompt_py: "Nǐ juéde zhēnzhèng de chénggōng yīnggāi rúhé dìngyì?",
+                prompt_vi: "Bạn nghĩ thành công thực sự nên được định nghĩa như thế nào?",
+                req_kws: &["价值|快乐|努力|成功"],
+                sample_zh: "真正的成功不仅在于物质收获，更在于实现自我价值并为他人带来积极影响。",
+                sample_py: "Zhēnzhèng de chénggōng bùjǐn zàiyú wùzhì shōuhuò, gèng zàiyú shíxiàn zìwǒ jiàzhí bìng wèi tārén dàilái jījí yǐngxiǎng.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "当数字服务全面普及后，社会应如何避免老年人被“数字鸿沟”边缘化？",
+                prompt_py: "Dāng shùzì fúwù quánmiàn pǔjí hòu, shèhuì yīng rúhé bìmiǎn lǎoniánrén bèi “shùzì hónggōu” biānyuánhuà?",
+                prompt_vi: "Khi dịch vụ số phổ cập toàn diện, xã hội cần làm gì để người cao tuổi không bị bỏ lại phía sau?",
+                req_kws: &["老年|服务|保留|传统|帮助"],
+                sample_zh: "一方面应保留线下人工窗口，另一方面可以设计更简洁易用的适老化界面。",
+                sample_py: "Yì fāngmiàn yīng bǎoliú xiànxià réngōng chuāngkǒu, lìng yì fāngmiàn kěyǐ shèjì gèng jiǎnjié yìyòng de shìlǎohuà jièmiàn.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "人工智能是否会取代人类艺术家的创作？请谈谈你的看法。",
+                prompt_py: "Réngōng zhìnéng shìfǒu huì qǔdài rénlèi yìshùjiā de chuàngzuò? Qǐng tántan nǐ de kànfǎ.",
+                prompt_vi: "Trí tuệ nhân tạo có thay thế được sáng tác của nghệ sĩ con người không? Hãy nêu quan điểm của bạn.",
+                req_kws: &["情感|创作|工具|人类"],
+                sample_zh: "人工智能可以成为辅助创作的高效工具，但人类作品中蕴含的真实情感与生命体验难以被替代。",
+                sample_py: "Réngōng zhìnéng kěyǐ chéngwéi fǔzhù chuàngzuò de gāoxiào gōngjù, dàn rénlèi zuòpǐn zhōng yùnhán de zhēnshí qínggǎn yǔ shēngmìng tǐyàn nányǐ bèi tìdài.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "在城市更新过程中，如何平衡历史建筑保护与现代商业开发？",
+                prompt_py: "Zài chéngshì gēngxīn guòchéng zhōng, rúhé pínghéng lìshǐ jiànzhù bǎohù yǔ xiàndài shāngyè kāifā?",
+                prompt_vi: "Trong quá trình chỉnh trang đô thị, làm thế nào cân bằng bảo tồn kiến trúc lịch sử và phát triển thương mại?",
+                req_kws: &["历史|保护|城市|平衡|文化"],
+                sample_zh: "应在保留历史风貌和文化记忆的前提下进行合理改造，避免过度商业化破坏原有特色。",
+                sample_py: "Yīng zài bǎoliú lìshǐ fēngmào hé wénhuà jìyì de qiántí xià jìnxíng hélǐ gǎizào, bìmiǎn guòdù shāngyèhuà pòhuài yuányǒu tèsè.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "面对激烈的社会竞争，年轻人该如何看待“努力奋斗”与“适度休息”的关系？",
+                prompt_py: "Miànduì jīliè de shèhuì jìngzhēng, niánqīngrén gāi rúhé kàndài “nǔlì fèndòu” yǔ “shìdù xiūxi” de guānxì?",
+                prompt_vi: "Trước cạnh tranh xã hội gay gắt, người trẻ nên nhìn nhận mối quan hệ giữa nỗ lực và nghỉ ngơi hợp lý ra sao?",
+                req_kws: &["平衡|休息|效率|努力"],
+                sample_zh: "适度休息并不是逃避竞争，而是为了保持长期的身心健康与更高的工作热情。",
+                sample_py: "Shìdù xiūxi bìng bú shì táobì jìngzhēng, ér shì wèile bǎochí chángqī de shēnxīn jiànkāng yǔ gèng gāo de gōngzuò rèqíng.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "在翻译外语作品时，译者应当如何处理文化专有词汇？",
+                prompt_py: "Zài fānyì wàiyǔ zuòpǐn shí, yìzhě yīngdāng rúhé chǔlǐ wénhuà zhuānyǒu cíhuì?",
+                prompt_vi: "Khi dịch tác phẩm ngoại ngữ, người dịch nên xử lý các từ vựng đặc trưng văn hóa như thế nào?",
+                req_kws: &["翻译|文化|理解|注释|准确"],
+                sample_zh: "既要尽量传达原文的文化意蕴，也要结合目标语读者的理解习惯，必要时可加简短注释。",
+                sample_py: "Jì yào jǐnliàng chuándá yuánwén de wénhuà yìyùn, yě yào jiéhé mùbiāoyǔ dúzhě de lǐjiě xíguàn, bìyào shí kě jiā jiǎnduǎn zhùshì.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "公共图书馆或城市公园等空间，为什么不能仅仅用经济收益来衡量？",
+                prompt_py: "Gōnggòng túshūguǎn huò chéngshì gōngyuán děng kōngjiān, wèishénme bù néng jǐnjǐn yòng jīngjì shōuyì lái héngliáng?",
+                prompt_vi: "Vì sao thư viện công cộng hay công viên đô thị không thể chỉ đo bằng lợi ích kinh tế?",
+                req_kws: &["社会|价值|公共|市民"],
+                sample_zh: "因为它们承载着教育、休闲与社区凝聚等深层社会价值，能长远提升市民的幸福感。",
+                sample_py: "Yīnwèi tāmen chéngzài zhe jiàoyù, xiūxián yǔ shèqū níngjù děng shēncéng shèhuì jiàzhí, néng chángyuǎn tíshēng shìmín de xìngfúgǎn.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "大数据与个性化推荐算法带来了哪些便利与隐忧？",
+                prompt_py: "Dàshùjù yǔ gèxìnghuà tuījiàn suànfǎ dàilái le nǎxiē biànlì yǔ yǐnyōu?",
+                prompt_vi: "Dữ liệu lớn và thuật toán đề xuất cá nhân hóa mang lại tiện ích và nỗi lo gì?",
+                req_kws: &["便利|隐私|信息|思考"],
+                sample_zh: "算法推荐节省了筛选信息的时间，但也可能导致“信息茧房”与个人隐私泄露的风险。",
+                sample_py: "Suànfǎ tuījiàn jiéshěng le shāixuǎn xìnxī de shíjiān, dàn yě kěnéng dǎozhì “xìnxī jiǎnfáng” yǔ gèrén yǐnsī xièlòu de fēngxiǎn.",
+            },
+            CuratedOpenQa {
+                prompt_zh: "结合自身经验，谈谈阅读经典文学作品对当代人的意义。",
+                prompt_py: "Jiéhé zìshēn jīngyàn, tántan yuèdú jīngdiǎn wénxué zuòpǐn duì dāngdàirén de yìyì.",
+                prompt_vi: "Kết hợp trải nghiệm cá nhân, hãy chia sẻ ý nghĩa của việc đọc tác phẩm văn học kinh điển với người hiện đại.",
+                req_kws: &["阅读|思想|思考|生活"],
+                sample_zh: "阅读经典能让我们跳出眼前的浮躁，在跨越时空的对话中获得更深刻的人生思考。",
+                sample_py: "Yuèdú jīngdiǎn néng ràng wǒmen tiàochū yǎnqián de fúzào, zài kuàyuè shíkōng de duìhuà zhōng huòdé gèng shēnkè de rénshēng sīkǎo.",
+            },
+        ],
+    }
+}
+
+static EXAM_SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
 
 pub fn generate_dynamic_exam(
     conn: &Connection,
     hsk_level: &str,
     test_number: i32,
+    seed: Option<u64>,
+    previous_prompts: Option<Vec<String>>,
 ) -> Result<ExamTestPayload, String> {
     let lvl = hsk_level.trim();
-    let pool = fetch_word_pool(conn, lvl, 160)?;
+    let seq = EXAM_SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    let rng_seed = seed.unwrap_or_else(|| {
+        Utc::now().timestamp_nanos_opt().unwrap_or(1234567) as u64
+    }) ^ seq.wrapping_mul(0x9e3779b97f4a7c15);
+    let prev_set: HashSet<String> = previous_prompts.unwrap_or_default().into_iter().collect();
+
+    let mut pool = fetch_word_pool(conn, lvl, 160)?;
     if pool.is_empty() {
         return Err(format!("Kho từ HSK {lvl} đang trống."));
     }
+    shuffle_slice(&mut pool, rng_seed ^ 11);
     let mut used_sentences: HashSet<String> = HashSet::new();
 
     let tx = conn
@@ -1110,7 +2032,15 @@ pub fn generate_dynamic_exam(
             tx.execute("DELETE FROM exam_passages WHERE hsk_level = ?1 AND topic_tag = 'dynamic'", params![lvl])
                 .map_err(|e| format!("Clear old passages error: {e}"))?;
 
-            let curated_passages = curated_reading_passages(lvl);
+            let mut curated_passages = curated_reading_passages(lvl);
+            shuffle_slice(&mut curated_passages, rng_seed ^ 101);
+            curated_passages.sort_by_key(|cp| {
+                if cp.sentences.iter().any(|(zh, _)| prev_set.contains(*zh)) {
+                    1
+                } else {
+                    0
+                }
+            });
             for (p_idx, cp) in curated_passages.iter().take(2).enumerate() {
                 let mut sent_list = Vec::new();
                 let mut py_list = Vec::new();
@@ -1140,7 +2070,7 @@ pub fn generate_dynamic_exam(
                 });
 
                 for (q_i, (s, s_py)) in sent_list.iter().zip(py_list.iter()).enumerate() {
-                    let make_false = (q_i + p_idx) % 2 == 1;
+                    let make_false = (q_i + p_idx + (rng_seed as usize)) % 2 == 1;
                     let tf = mutate_sentence_tf(s, s_py, lvl, make_false, q_i);
                     let correct = if tf.is_true { "Đúng (对)" } else { "Sai (错)" };
                     let opts = vec!["Đúng (对)".to_string(), "Sai (错)".to_string()];
@@ -1210,8 +2140,9 @@ pub fn generate_dynamic_exam(
                     distractor_pool.push((zh, py));
                 }
             }
-            shuffle_slice(&mut distractor_pool, Utc::now().timestamp() as u64 ^ 77);
-            let grammar_pool = build_grammar_error_pool(lvl, Utc::now().timestamp() as u64);
+            shuffle_slice(&mut distractor_pool, rng_seed ^ 77);
+            let mut grammar_pool = build_grammar_error_pool(lvl, rng_seed ^ 202);
+            shuffle_slice(&mut grammar_pool, rng_seed ^ 203);
             let mut distractor_cursor = 0usize;
             for i in 0..10 {
                 let mut valid_3 = Vec::new();
@@ -1226,7 +2157,7 @@ pub fn generate_dynamic_exam(
                 let mutated = &grammar_pool[i % grammar_pool.len()];
                 let mut raw_opts: Vec<(String, String)> = valid_3;
                 raw_opts.push((mutated.wrong_sentence.clone(), mutated.wrong_pinyin.clone()));
-                shuffle_slice(&mut raw_opts, i as u64 + 99);
+                shuffle_slice(&mut raw_opts, rng_seed ^ (i as u64 * 31 + 99));
 
                 let labels = ["A", "B", "C", "D"];
                 let labeled_opts: Vec<String> = raw_opts
@@ -1296,7 +2227,8 @@ pub fn generate_dynamic_exam(
             tx.execute("DELETE FROM exam_word_banks WHERE hsk_level = ?1", params![lvl])
                 .map_err(|e| format!("Clear old word bank error: {e}"))?;
 
-            let curated_sents = curated_natural_sentences(lvl);
+            let mut curated_sents = curated_natural_sentences(lvl);
+            shuffle_slice(&mut curated_sents, rng_seed ^ 303);
             // (hanzi, pinyin, meaning_vi, full_s, full_py)
             let mut chosen_items: Vec<(String, String, String, String, String)> = Vec::new();
             // Pass 1: ưu tiên từ >= 2 chữ Hán, xuất hiện đúng 1 lần trong câu ví dụ thật
@@ -1342,18 +2274,22 @@ pub fn generate_dynamic_exam(
                     }
                 }
             }
-            // Pass 3: fallback truy vấn các từ >= 2 chữ Hán có example_zh chuẩn trong DB
+            // Pass 3: fallback truy vấn các từ >= 2 chữ Hán có example_zh chuẩn trong DB (KHÔNG vượt cấp)
             if chosen_items.len() < 10 {
+                let max_lvl_num = hsk_level_rank(lvl);
                 if let Ok(mut stmt) = tx.prepare(
                     "SELECT hanzi, pinyin, meaning_vi, example_zh, example_pinyin
                      FROM words
                      WHERE LENGTH(hanzi) >= 2
+                       AND CAST(CASE WHEN hsk_level = '7-9' THEN '7' ELSE hsk_level END AS INTEGER) <= ?1
                        AND INSTR(example_zh, hanzi) > 0
                        AND LENGTH(TRIM(example_zh)) >= 4
-                     ORDER BY CASE WHEN hsk_level = ?1 THEN 0 ELSE 1 END, RANDOM()
+                       AND TRIM(COALESCE(example_pinyin, '')) != ''
+                       AND TRIM(COALESCE(example_vi, '')) != ''
+                     ORDER BY CASE WHEN hsk_level = ?2 THEN 0 ELSE 1 END, RANDOM()
                      LIMIT 80",
                 ) {
-                    if let Ok(rows) = stmt.query_map(params![lvl], |r| {
+                    if let Ok(rows) = stmt.query_map(params![max_lvl_num, lvl], |r| {
                         Ok((
                             r.get::<_, String>(0)?,
                             r.get::<_, String>(1)?,
@@ -1385,7 +2321,8 @@ pub fn generate_dynamic_exam(
                 .iter()
                 .map(|(h, p, _, _, _)| (h.clone(), p.clone()))
                 .collect();
-            shuffle_slice(&mut bank_pairs, 333);
+            shuffle_slice(&mut bank_pairs, rng_seed ^ 333);
+            shuffle_slice(&mut chosen_items, rng_seed ^ 444);
             let bank_terms: Vec<String> = bank_pairs.iter().map(|(h, _)| h.clone()).collect();
             let bank_pinyin: Vec<String> = bank_pairs.iter().map(|(_, p)| p.clone()).collect();
             let bank_json = serde_json::to_string(&bank_terms).unwrap();
@@ -1453,7 +2390,8 @@ pub fn generate_dynamic_exam(
 
             // 10 câu sentence_order (100% câu duy nhất, không trùng fill_blank)
             let mut order_curated = curated_natural_sentences(lvl);
-            shuffle_slice(&mut order_curated, Utc::now().timestamp() as u64 ^ 313);
+            shuffle_slice(&mut order_curated, rng_seed ^ 313);
+            order_curated.sort_by_key(|(s, _)| if prev_set.contains(s) { 1 } else { 0 });
             let mut order_curated_idx = 0usize;
             let mut order_cursor = 10usize;
             for i in 0..10 {
@@ -1549,6 +2487,68 @@ pub fn generate_dynamic_exam(
             }
         }
         3 => {
+            // Phần I — Trả lời tình huống (order_index 1..10, 100% câu hỏi tự nhiên viết sẵn)
+            let mut qa_pool = curated_open_qa(lvl);
+            shuffle_slice(&mut qa_pool, rng_seed ^ 404);
+            qa_pool.sort_by_key(|qa| if prev_set.contains(qa.prompt_zh) { 1 } else { 0 });
+            for (i, qa) in qa_pool.into_iter().take(10).enumerate() {
+                let req_kws: Vec<String> = qa.req_kws.iter().map(|s| (*s).to_string()).collect();
+                let req_json = serde_json::to_string(&req_kws).unwrap();
+                let exp_vi = format!(
+                    "Trả lời tự nhiên đúng trọng tâm câu hỏi, viết thành câu hoàn chỉnh (mẫu tham khảo: {}).",
+                    qa.sample_zh
+                );
+                let tip = "Viết câu hoàn chỉnh ≥ 4 chữ Hán, chứa từ khóa gợi ý và kết thúc bằng dấu câu (。/？/！).".to_string();
+                let order_idx = (1 + i) as i32;
+
+                tx.execute(
+                    "INSERT INTO exam_questions (
+                        hsk_level, test_number, part_code, order_index,
+                        prompt_zh, prompt_pinyin, prompt_vi, required_keywords_json, sample_answer_zh,
+                        explanation_vi, corrected_zh, corrected_pinyin, grammar_tip
+                     ) VALUES (?1, 3, 'open_qa', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+                    params![
+                        lvl,
+                        order_idx,
+                        qa.prompt_zh,
+                        qa.prompt_py,
+                        qa.prompt_vi,
+                        req_json,
+                        qa.sample_zh,
+                        exp_vi,
+                        qa.sample_zh,
+                        qa.sample_py,
+                        tip
+                    ],
+                )
+                .map_err(|e| format!("Insert open_qa error: {e}"))?;
+
+                questions_out.push(ExamQuestion {
+                    id: tx.last_insert_rowid(),
+                    hsk_level: lvl.to_string(),
+                    test_number: 3,
+                    part_code: "open_qa".to_string(),
+                    order_index: order_idx,
+                    passage_id: None,
+                    word_bank_id: None,
+                    image_path: None,
+                    prompt_zh: qa.prompt_zh.to_string(),
+                    prompt_pinyin: qa.prompt_py.to_string(),
+                    prompt_vi: qa.prompt_vi.to_string(),
+                    options: Vec::new(),
+                    options_pinyin: Vec::new(),
+                    required_keywords: req_kws,
+                    sample_answer_zh: qa.sample_zh.to_string(),
+                    explanation_vi: exp_vi,
+                    translation_vi: String::new(),
+                    error_highlight: String::new(),
+                    corrected_zh: qa.sample_zh.to_string(),
+                    corrected_pinyin: qa.sample_py.to_string(),
+                    grammar_tip: tip,
+                });
+            }
+
+            // Phần II — Đặt câu theo gợi ý (order_index 11..20)
             let mut structures: Vec<(&str, &str, &str)> = match lvl {
                 "1" => vec![
                     ("很", "hěn", "Dùng '很 + Tính từ' (VD: 今天很忙)."),
@@ -1599,10 +2599,36 @@ pub fn generate_dynamic_exam(
                     ("归根结底", "guīgēnjiédǐ", "Tổng kết vấn đề: xét cho cùng / quy về cốt lõi."),
                 ],
             };
-            shuffle_slice(&mut structures, Utc::now().timestamp() as u64 + 71);
+            shuffle_slice(&mut structures, rng_seed ^ 71);
+
+            let mut valid_targets: Vec<&WordWithSrs> = Vec::new();
+            let mut seen_target_hz: HashSet<String> = HashSet::new();
+            for w in &pool {
+                if is_valid_target_word(w) && seen_target_hz.insert(w.hanzi.clone()) {
+                    valid_targets.push(w);
+                }
+            }
+            if valid_targets.len() < 10 {
+                for w in &pool {
+                    if !w.hanzi.trim().is_empty() && seen_target_hz.insert(w.hanzi.clone()) {
+                        valid_targets.push(w);
+                    }
+                    if valid_targets.len() >= 12 {
+                        break;
+                    }
+                }
+            }
+            shuffle_slice(&mut valid_targets, rng_seed ^ 707);
+            valid_targets.sort_by_key(|w| {
+                if prev_set.iter().any(|p| p.starts_with(&w.hanzi)) {
+                    1
+                } else {
+                    0
+                }
+            });
 
             for i in 0..10 {
-                let w = &pool[i % pool.len()];
+                let w = valid_targets[i % valid_targets.len()];
                 let (st_label, st_py, st_note) = structures[i % structures.len()];
                 let st_kw = st_label
                     .split(|c| c == '…' || c == ' ' || c == '+')
@@ -1615,6 +2641,8 @@ pub fn generate_dynamic_exam(
                     vec![w.hanzi.clone(), "因为".to_string(), "所以".to_string()]
                 } else if st_label.contains("虽然") {
                     vec![w.hanzi.clone(), "虽然".to_string(), "但是".to_string()]
+                } else if st_label == "有 / 没有" {
+                    vec![w.hanzi.clone(), "有|没有".to_string()]
                 } else {
                     vec![w.hanzi.clone(), st_kw.to_string()]
                 };
@@ -1624,10 +2652,11 @@ pub fn generate_dynamic_exam(
                     "Đặt câu với từ '{}' ({}) kết hợp cấu trúc '{}'",
                     w.hanzi, w.meaning_vi, st_label
                 );
-                let scene = pick_scene_for_word(i, &w.hanzi).to_string();
+                let scene_opt: Option<String> = pick_scene_for_word(&w.hanzi).map(str::to_string);
                 let (sample, sample_py) = ensure_sentence_with_pinyin(w, lvl, i, "我", "Wǒ");
+                used_sentences.insert(sample.clone());
                 let req_json = serde_json::to_string(&req_kws).unwrap();
-                let order_idx = (21 + i) as i32;
+                let order_idx = (11 + i) as i32;
                 let tip = format!("Luôn dùng đủ từ khóa ({}) và kết thúc bằng dấu câu (。/？/！).", req_kws.join(", "));
 
                 tx.execute(
@@ -1636,7 +2665,7 @@ pub fn generate_dynamic_exam(
                         prompt_zh, prompt_pinyin, prompt_vi, required_keywords_json, sample_answer_zh,
                         explanation_vi, corrected_zh, corrected_pinyin, grammar_tip
                      ) VALUES (?1, 3, 'picture_sentence', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
-                    params![lvl, order_idx, scene, prompt_zh, prompt_py, prompt_vi, req_json, sample, st_note, sample, sample_py, tip],
+                    params![lvl, order_idx, scene_opt, prompt_zh, prompt_py, prompt_vi, req_json, sample, st_note, sample, sample_py, tip],
                 )
                 .map_err(|e| format!("Insert picture_sentence error: {e}"))?;
 
@@ -1648,7 +2677,7 @@ pub fn generate_dynamic_exam(
                     order_index: order_idx,
                     passage_id: None,
                     word_bank_id: None,
-                    image_path: Some(scene),
+                    image_path: scene_opt,
                     prompt_zh,
                     prompt_pinyin: prompt_py,
                     prompt_vi,
@@ -1661,269 +2690,6 @@ pub fn generate_dynamic_exam(
                     error_highlight: String::new(),
                     corrected_zh: sample,
                     corrected_pinyin: sample_py,
-                    grammar_tip: tip,
-                });
-            }
-
-            for i in 0..10 {
-                let w = &pool[(10 + i) % pool.len()];
-                let (q_zh, q_py, q_vi, req_kws, sample_zh) = if lvl == "1" {
-                    match i % 10 {
-                        0 => (
-                            format!("你喜欢“{}”吗？为什么？", w.hanzi),
-                            format!("Nǐ xǐhuan “{}” ma? Wèishénme?", w.pinyin),
-                            format!("Bạn có thích '{}' ({}) không? Tại sao?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我很喜欢{}，因为很好。", w.hanzi),
-                        ),
-                        1 => (
-                            format!("你今天想“{}”吗？", w.hanzi),
-                            format!("Nǐ jīntiān xiǎng “{}” ma?", w.pinyin),
-                            format!("Hôm nay bạn có muốn '{}' ({}) không?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我今天很想{}。", w.hanzi),
-                        ),
-                        2 => (
-                            format!("你每天什么时候“{}”？", w.hanzi),
-                            format!("Nǐ měitiān shénme shíhou “{}”?", w.pinyin),
-                            format!("Mỗi ngày bạn '{}' ({}) vào lúc nào?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我每天上午在学校{}。", w.hanzi),
-                        ),
-                        3 => (
-                            format!("你在哪儿看到过“{}”？", w.hanzi),
-                            format!("Nǐ zài nǎr kàndào guo “{}”?", w.pinyin),
-                            format!("Bạn từng thấy '{}' ({}) ở đâu?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我在学校看到过{}。", w.hanzi),
-                        ),
-                        4 => (
-                            format!("你的朋友也喜欢“{}”吗？", w.hanzi),
-                            format!("Nǐ de péngyou yě xǐhuan “{}” ma?", w.pinyin),
-                            format!("Bạn của bạn cũng thích '{}' ({}) chứ?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("是的，我的朋友也很喜欢{}。", w.hanzi),
-                        ),
-                        5 => (
-                            format!("你觉得“{}”好吗？", w.hanzi),
-                            format!("Nǐ juéde “{}” hǎo ma?", w.pinyin),
-                            format!("Bạn thấy '{}' ({}) thế nào?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我觉得{}很好，我很喜欢。", w.hanzi),
-                        ),
-                        6 => (
-                            format!("昨天你“{}”了吗？", w.hanzi),
-                            format!("Zuótiān nǐ “{}” le ma?", w.pinyin),
-                            format!("Hôm qua bạn đã '{}' ({}) chưa?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("昨天下午我{}了。", w.hanzi),
-                        ),
-                        7 => (
-                            format!("明天你想和谁一起“{}”？", w.hanzi),
-                            format!("Míngtiān nǐ xiǎng hé shéi yìqǐ “{}”?", w.pinyin),
-                            format!("Ngày mai bạn muốn cùng ai '{}' ({})?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("明天我想和朋友一起{}。", w.hanzi),
-                        ),
-                        8 => (
-                            format!("在家里，谁最喜欢“{}”？", w.hanzi),
-                            format!("Zài jiālǐ, shéi zuì xǐhuan “{}”?", w.pinyin),
-                            format!("Ở nhà, ai thích '{}' ({}) nhất?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("在家里，妈妈最喜欢{}。", w.hanzi),
-                        ),
-                        _ => (
-                            format!("你会用中文说“{}”吗？请写一个句子。", w.hanzi),
-                            format!("Nǐ huì yòng Zhōngwén shuō “{}” ma? Qǐng xiě yí gè jùzi.", w.pinyin),
-                            format!("Bạn biết nói '{}' ({}) bằng tiếng Trung chưa? Hãy viết 1 câu.", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我每天都练习{}。", w.hanzi),
-                        ),
-                    }
-                } else if lvl == "2" {
-                    match i % 10 {
-                        0 => (
-                            format!("你喜欢“{}”吗？请用“因为”回答。", w.hanzi),
-                            format!("Nǐ xǐhuan “{}” ma? Qǐng yòng “yīnwèi” huídá.", w.pinyin),
-                            format!("Bạn có thích '{}' ({}) không? Trả lời với '因为'.", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone(), "因为".to_string()],
-                            format!("我很喜欢{}，因为很有意思。", w.hanzi),
-                        ),
-                        1 => (
-                            format!("你以前“{}”过吗？感觉怎么样？", w.hanzi),
-                            format!("Nǐ yǐqián “{}” guo ma? Gǎnjué zěnmeyàng?", w.pinyin),
-                            format!("Trước đây bạn từng '{}' ({}) chưa? Cảm thấy thế nào?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我以前{}过，觉得非常不错。", w.hanzi),
-                        ),
-                        2 => (
-                            format!("周末你准备“{}”吗？", w.hanzi),
-                            format!("Zhōumò nǐ zhǔnbèi “{}” ma?", w.pinyin),
-                            format!("Cuối tuần bạn dự định '{}' ({}) không?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("周末我准备和朋友一起{}。", w.hanzi),
-                        ),
-                        3 => (
-                            format!("对你来说，“{}”难不难？为什么？", w.hanzi),
-                            format!("Duì nǐ láishuō, “{}” nán bù nán? Wèishénme?", w.pinyin),
-                            format!("Với bạn, '{}' ({}) có khó không? Tại sao?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我觉得{}不难，因为我经常练习。", w.hanzi),
-                        ),
-                        4 => (
-                            format!("你经常和同学聊“{}”吗？", w.hanzi),
-                            format!("Nǐ jīngcháng hé tóngxué liáo “{}” ma?", w.pinyin),
-                            format!("Bạn có thường nói chuyện với bạn học về '{}' ({}) không?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我经常和同学聊{}。", w.hanzi),
-                        ),
-                        5 => (
-                            format!("虽然很忙，你每天还会“{}”吗？", w.hanzi),
-                            format!("Suīrán hěn máng, nǐ měitiān hái huì “{}” ma?", w.pinyin),
-                            format!("Tuy bận nhưng mỗi ngày bạn vẫn '{}' ({}) chứ?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("虽然很忙，但是我每天都会{}。", w.hanzi),
-                        ),
-                        6 => (
-                            format!("你已经学过“{}”了吗？", w.hanzi),
-                            format!("Nǐ yǐjīng xué guo “{}” le ma?", w.pinyin),
-                            format!("Bạn đã học '{}' ({}) rồi phải không?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我已经学过{}了，现在会用了。", w.hanzi),
-                        ),
-                        7 => (
-                            format!("为什么大家都很看重“{}”？", w.hanzi),
-                            format!("Wèishénme dàjiā dōu hěn kànzhòng “{}”?", w.pinyin),
-                            format!("Tại sao mọi người đều coi trọng '{}' ({})?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("因为{}对我们的生活很有帮助。", w.hanzi),
-                        ),
-                        8 => (
-                            format!("明天早上你打算几点“{}”？", w.hanzi),
-                            format!("Míngtiān zǎoshang nǐ dǎsuàn jǐ diǎn “{}”?", w.pinyin),
-                            format!("Sáng mai bạn định mấy giờ '{}' ({})?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("明天早上我打算八点{}。", w.hanzi),
-                        ),
-                        _ => (
-                            format!("请用“{}”造一个完整的句子。", w.hanzi),
-                            format!("Qǐng yòng “{}” zào yí gè wánzhěng de jùzi.", w.pinyin),
-                            format!("Hãy dùng '{}' ({}) đặt một câu hoàn chỉnh.", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我每天都在认真练习{}。", w.hanzi),
-                        ),
-                    }
-                } else {
-                    match i % 10 {
-                        0 => (
-                            format!("你平时怎么学习或使用“{}”？为什么？", w.hanzi),
-                            format!("Nǐ píngshí zěnme xuéxí huò shǐyòng “{}”? Wèishénme?", w.pinyin),
-                            format!("Bình thường bạn học hoặc sử dụng '{}' ({}) như thế nào? Tại sao?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我平时经常在生活中使用{}，因为这样很有帮助。", w.hanzi),
-                        ),
-                        1 => (
-                            format!("对你来说，“{}”重要吗？请说说理由。", w.hanzi),
-                            format!("Duì nǐ láishuō, “{}” zhòngyào ma? Qǐng shuōshuo lǐyóu.", w.pinyin),
-                            format!("Đối với bạn, '{}' ({}) có quan trọng không? Hãy nêu lý do.", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("对我来说{}很重要，因为每个人都需要它。", w.hanzi),
-                        ),
-                        2 => (
-                            format!("如果遇到关于“{}”的问题，你会怎么办？", w.hanzi),
-                            format!("Rúguǒ yùdào guānyú “{}” de wèntí, nǐ huì zěnmebàn?", w.pinyin),
-                            format!("Nếu gặp vấn đề liên quan đến '{}' ({}), bạn sẽ làm thế nào?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("如果遇到关于{}的问题，我会认真思考并想办法解决。", w.hanzi),
-                        ),
-                        3 => (
-                            format!("你喜欢“{}”吗？请用“因为”回答。", w.hanzi),
-                            format!("Nǐ xǐhuan “{}” ma? Qǐng yòng “yīnwèi” huídá.", w.pinyin),
-                            format!("Bạn có thích '{}' ({}) không? Hãy trả lời dùng '因为'.", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone(), "因为".to_string()],
-                            format!("我很喜欢{}，因为{}让我的生活更有意思。", w.hanzi, w.hanzi),
-                        ),
-                        4 => (
-                            format!("为了更好地掌握“{}”，你有什么好习惯？", w.hanzi),
-                            format!("Wèile gènghǎo de zhǎngwò “{}”, nǐ yǒu shénme hǎo xíguàn?", w.pinyin),
-                            format!("Để nắm vững '{}' ({}) hơn, bạn có thói quen tốt nào?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("为了更好地掌握{}，我每天都会认真练习和复习。", w.hanzi),
-                        ),
-                        5 => (
-                            format!("在工作或学习中，“{}”带来什么变化？", w.hanzi),
-                            format!("Zài gōngzuò huò xuéxí zhōng, “{}” dàilái shénme biànhuà?", w.pinyin),
-                            format!("Trong công việc hoặc học tập, '{}' ({}) mang lại thay đổi gì?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("{}让我的学习效率越来越高。", w.hanzi),
-                        ),
-                        6 => (
-                            format!("关于“{}”，你最看重哪一点？", w.hanzi),
-                            format!("Guānyú “{}”, nǐ zuì kànzhòng nǎ yì diǎn?", w.pinyin),
-                            format!("Về '{}' ({}), bạn coi trọng điểm nào nhất?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("关于{}，我最看重的是实际效果。", w.hanzi),
-                        ),
-                        7 => (
-                            format!("你认为年轻人应该怎样看待“{}”？", w.hanzi),
-                            format!("Nǐ rènwéi niánqīngrén yīnggāi zěnyàng kàndài “{}”?", w.pinyin),
-                            format!("Bạn nghĩ người trẻ nên nhìn nhận '{}' ({}) như thế nào?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("我认为年轻人应该理性地看待{}。", w.hanzi),
-                        ),
-                        8 => (
-                            format!("请举例说明“{}”在生活中的应用。", w.hanzi),
-                            format!("Qǐng jǔlì shuōmíng “{}” zài shēnghuó zhōng de yìngyòng.", w.pinyin),
-                            format!("Hãy nêu ví dụ về ứng dụng của '{}' ({}) trong đời sống.", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("比如在日常生活中，{}常常帮助我们提高效率。", w.hanzi),
-                        ),
-                        _ => (
-                            format!("随着社会发展，“{}”有什么新趋势？", w.hanzi),
-                            format!("Suízhe shèhuì fāzhǎn, “{}” yǒu shénme xīn qūshì?", w.pinyin),
-                            format!("Cùng với sự phát triển của xã hội, '{}' ({}) có xu hướng mới nào?", w.hanzi, w.meaning_vi),
-                            vec![w.hanzi.clone()],
-                            format!("随着社会发展，{}越来越受到大家的关注。", w.hanzi),
-                        ),
-                    }
-                };
-
-                let req_json = serde_json::to_string(&req_kws).unwrap();
-                let exp_vi = format!("Câu trả lời cần nhắc tới '{}' và viết thành câu hoàn chỉnh có Chủ ngữ + Vị ngữ.", w.hanzi);
-                let tip = "Viết câu hoàn chỉnh ≥ 4 chữ Hán, chứa đúng từ khóa và kết thúc bằng dấu câu (。/？/！).".to_string();
-                let order_idx = (1 + i) as i32;
-
-                tx.execute(
-                    "INSERT INTO exam_questions (
-                        hsk_level, test_number, part_code, order_index,
-                        prompt_zh, prompt_pinyin, prompt_vi, required_keywords_json, sample_answer_zh,
-                        explanation_vi, corrected_zh, grammar_tip
-                     ) VALUES (?1, 3, 'open_qa', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
-                    params![lvl, order_idx, q_zh, q_py, q_vi, req_json, sample_zh, exp_vi, sample_zh, tip],
-                )
-                .map_err(|e| format!("Insert open_qa error: {e}"))?;
-
-                questions_out.push(ExamQuestion {
-                    id: tx.last_insert_rowid(),
-                    hsk_level: lvl.to_string(),
-                    test_number: 3,
-                    part_code: "open_qa".to_string(),
-                    order_index: order_idx,
-                    passage_id: None,
-                    word_bank_id: None,
-                    image_path: None,
-                    prompt_zh: q_zh,
-                    prompt_pinyin: q_py,
-                    prompt_vi: q_vi,
-                    options: Vec::new(),
-                    options_pinyin: Vec::new(),
-                    required_keywords: req_kws,
-                    sample_answer_zh: sample_zh.clone(),
-                    explanation_vi: exp_vi,
-                    translation_vi: String::new(),
-                    error_highlight: String::new(),
-                    corrected_zh: sample_zh,
-                    corrected_pinyin: String::new(),
                     grammar_tip: tip,
                 });
             }
@@ -1955,97 +2721,169 @@ mod tests {
         let conn = init_db(&tmp).expect("init_db");
 
         for &lvl in LEVEL_ORDER {
-            for test_num in 1..=3 {
-                let payload = generate_dynamic_exam(&conn, lvl, test_num)
-                    .unwrap_or_else(|e| panic!("HSK {lvl} test {test_num} failed: {e}"));
-                assert_eq!(
-                    payload.questions.len(),
-                    20,
-                    "HSK {lvl} test {test_num} should have 20 questions"
-                );
+            let max_rank = hsk_level_rank(lvl);
+            for round in 0..5 {
+                for test_num in 1..=3 {
+                    let payload = generate_dynamic_exam(
+                        &conn,
+                        lvl,
+                        test_num,
+                        Some((round as u64 + 1) * 99991 + test_num as u64),
+                        None,
+                    )
+                        .unwrap_or_else(|e| panic!("HSK {lvl} round {round} test {test_num} failed: {e}"));
+                    assert_eq!(
+                        payload.questions.len(),
+                        20,
+                        "HSK {lvl} round {round} test {test_num} should have 20 questions"
+                    );
 
-                // Check passages
-                for p in &payload.passages {
-                    assert!(!p.content_zh.trim().is_empty());
-                    assert!(!p.content_pinyin.trim().is_empty());
-                    assert!(!p.content_zh.contains("小张们"));
-                    assert!(!p.content_zh.contains("小李们"));
-                    assert!(!p.content_zh.contains("小王们"));
-                    assert!(!p.content_zh.contains("小陈们"));
-                    assert!(!p.content_pinyin.contains("Zhāngmen"));
-                    assert!(!p.content_pinyin.contains("Lǐmen"));
-                }
-
-                // Check word bank on test 2: every word used once, 10 unique sentences
-                if test_num == 2 {
-                    let wb = payload.word_bank.as_ref().expect("Test 2 must have word_bank");
-                    assert_eq!(wb.words.len(), 10, "Word bank must have 10 words");
-                    assert_eq!(wb.words_pinyin.len(), 10, "Word bank pinyin must have 10 items");
-                    let wb_set: HashSet<&str> = wb.words.iter().map(|s| s.as_str()).collect();
-                    assert_eq!(wb_set.len(), 10, "Word bank must contain 10 distinct words in HSK {lvl}");
-                    let fb_sentences: HashSet<&str> = payload
-                        .questions
-                        .iter()
-                        .filter(|q| q.part_code == "fill_blank")
-                        .map(|q| q.corrected_zh.as_str())
-                        .collect();
-                    assert_eq!(fb_sentences.len(), 10, "fill_blank must have 10 distinct sentences in HSK {lvl}");
-                    let so_sentences: HashSet<&str> = payload
-                        .questions
-                        .iter()
-                        .filter(|q| q.part_code == "sentence_order")
-                        .map(|q| q.corrected_zh.as_str())
-                        .collect();
-                    assert_eq!(so_sentences.len(), 10, "sentence_order must have 10 distinct sentences in HSK {lvl}");
-                }
-
-                if test_num == 1 {
-                    let mut seen_grammar_opts = HashSet::new();
-                    for q in payload.questions.iter().filter(|q| q.part_code == "grammar_error") {
-                        for opt in &q.options {
-                            let body = opt.splitn(2, ". ").nth(1).unwrap_or(opt.as_str());
-                            assert!(
-                                seen_grammar_opts.insert(body.to_string()),
-                                "Duplicate grammar_error sentence in HSK {lvl}: {body}"
-                            );
-                        }
+                    // Check passages
+                    for p in &payload.passages {
+                        assert!(!p.content_zh.trim().is_empty());
+                        assert!(!p.content_pinyin.trim().is_empty());
+                        assert!(!p.content_zh.contains("小张们"));
+                        assert!(!p.content_zh.contains("小李们"));
+                        assert!(!p.content_zh.contains("小王们"));
+                        assert!(!p.content_zh.contains("小陈们"));
+                        assert!(!p.content_pinyin.contains("Zhāngmen"));
+                        assert!(!p.content_pinyin.contains("Lǐmen"));
                     }
-                }
 
-                for q in &payload.questions {
-                    assert!(!q.prompt_zh.trim().is_empty());
-                    assert!(!q.prompt_zh.contains("小张们"));
-                    assert!(!q.prompt_zh.contains("小李们"));
-                    match q.part_code.as_str() {
-                        "reading_tf" => {
-                            assert_eq!(q.options.len(), 2);
-                            assert!(!q.prompt_pinyin.trim().is_empty());
-                        }
-                        "grammar_error" => {
-                            assert_eq!(q.options.len(), 4);
-                            assert_eq!(q.options_pinyin.len(), 4);
-                        }
-                        "fill_blank" => {
+                    // Deduplicate prompts across the exam (except fixed-header parts whose content is in options/corrected_zh)
+                    let mut seen_prompts = HashSet::new();
+                    for q in &payload.questions {
+                        if q.part_code != "grammar_error" && q.part_code != "sentence_order" {
                             assert!(
-                                q.prompt_zh.contains("______"),
-                                "fill_blank missing blank in HSK {lvl}: {}",
+                                seen_prompts.insert(q.prompt_zh.clone()),
+                                "Duplicate prompt in HSK {lvl} round {round} test {test_num}: {}",
                                 q.prompt_zh
                             );
-                            assert!(
-                                q.prompt_pinyin.contains("______"),
-                                "fill_blank leaked pinyin in HSK {lvl}: {}",
-                                q.prompt_pinyin
-                            );
                         }
-                        "sentence_order" => {
-                            assert_eq!(q.options.len(), 4);
+                        assert!(!q.prompt_zh.trim().is_empty());
+                        assert!(!q.prompt_zh.contains("____") || q.part_code == "fill_blank");
+                        assert!(!q.prompt_zh.contains("小张们"));
+                        assert!(!q.prompt_zh.contains("小李们"));
+                    }
+
+                    // Check word bank on test 2: every word used once, 10 unique sentences, 1-1 match, level <= target
+                    if test_num == 2 {
+                        let wb = payload.word_bank.as_ref().expect("Test 2 must have word_bank");
+                        let fb_qs: Vec<&ExamQuestion> = payload
+                            .questions
+                            .iter()
+                            .filter(|q| q.part_code == "fill_blank")
+                            .collect();
+                        assert_eq!(wb.words.len(), fb_qs.len(), "word_bank.len() must equal fill_blank len");
+                        assert_eq!(wb.words.len(), 10, "Word bank must have 10 words");
+                        assert_eq!(wb.words_pinyin.len(), 10, "Word bank pinyin must have 10 items");
+                        let wb_set: HashSet<&str> = wb.words.iter().map(|s| s.as_str()).collect();
+                        assert_eq!(wb_set.len(), 10, "Word bank must contain 10 distinct words in HSK {lvl}");
+
+                        // Verify 1-1 match with DB correct_answer
+                        let mut db_stmt = conn
+                            .prepare("SELECT correct_answer FROM exam_questions WHERE hsk_level = ?1 AND test_number = 2 AND part_code = 'fill_blank'")
+                            .unwrap();
+                        let db_answers: HashSet<String> = db_stmt
+                            .query_map(params![lvl], |r| r.get::<_, String>(0))
+                            .unwrap()
+                            .filter_map(Result::ok)
+                            .collect();
+                        assert_eq!(db_answers.len(), 10);
+                        for w in &wb.words {
+                            assert!(db_answers.contains(w), "Word bank word {w} missing from fill_blank answers");
                         }
-                        "picture_sentence" | "open_qa" => {
-                            assert!(!q.prompt_pinyin.trim().is_empty());
-                            assert!(!q.sample_answer_zh.trim().is_empty());
-                            assert!(!q.required_keywords.is_empty());
+
+                        // Verify none of the word_bank words exceed target level
+                        for w in &wb.words {
+                            if let Ok(w_lvl) = conn.query_row(
+                                "SELECT MIN(CAST(CASE WHEN hsk_level = '7-9' THEN '7' ELSE hsk_level END AS INTEGER)) FROM words WHERE hanzi = ?1",
+                                params![w],
+                                |r| r.get::<_, i32>(0),
+                            ) {
+                                assert!(
+                                    w_lvl <= max_rank,
+                                    "fill_blank word '{w}' (HSK {w_lvl}) exceeds target HSK {lvl}"
+                                );
+                            }
                         }
-                        other => panic!("Unexpected part_code: {other}"),
+
+                        let fb_sentences: HashSet<&str> = fb_qs.iter().map(|q| q.corrected_zh.as_str()).collect();
+                        assert_eq!(fb_sentences.len(), 10, "fill_blank must have 10 distinct sentences in HSK {lvl}");
+                        let so_sentences: HashSet<&str> = payload
+                            .questions
+                            .iter()
+                            .filter(|q| q.part_code == "sentence_order")
+                            .map(|q| q.corrected_zh.as_str())
+                            .collect();
+                        assert_eq!(so_sentences.len(), 10, "sentence_order must have 10 distinct sentences in HSK {lvl}");
+                    }
+
+                    if test_num == 1 {
+                        let mut seen_grammar_opts = HashSet::new();
+                        for q in payload.questions.iter().filter(|q| q.part_code == "grammar_error") {
+                            for opt in &q.options {
+                                let body = opt.splitn(2, ". ").nth(1).unwrap_or(opt.as_str());
+                                assert!(
+                                    seen_grammar_opts.insert(body.to_string()),
+                                    "Duplicate grammar_error sentence in HSK {lvl}: {body}"
+                                );
+                            }
+                        }
+                    }
+
+                    for q in &payload.questions {
+                        match q.part_code.as_str() {
+                            "reading_tf" => {
+                                assert_eq!(q.options.len(), 2);
+                                assert!(!q.prompt_pinyin.trim().is_empty());
+                                assert!(is_valid_example_sentence(&q.prompt_zh));
+                            }
+                            "grammar_error" => {
+                                assert_eq!(q.options.len(), 4);
+                                assert_eq!(q.options_pinyin.len(), 4);
+                            }
+                            "fill_blank" => {
+                                assert!(q.prompt_zh.contains("______"));
+                                assert!(q.prompt_pinyin.contains("______"));
+                                assert!(!q.prompt_vi.trim().is_empty());
+                                assert!(is_valid_example_sentence(&q.corrected_zh));
+                            }
+                            "sentence_order" => {
+                                assert_eq!(q.options.len(), 4);
+                                assert!(is_valid_example_sentence(&q.corrected_zh));
+                            }
+                            "picture_sentence" => {
+                                assert!(!q.prompt_pinyin.trim().is_empty());
+                                assert!(!q.sample_answer_zh.trim().is_empty());
+                                assert!(!q.required_keywords.is_empty());
+                                assert!(is_valid_example_sentence(&q.sample_answer_zh));
+                                let kw = &q.required_keywords[0];
+                                assert_eq!(q.image_path.as_deref(), pick_scene_for_word(kw));
+                            }
+                            "open_qa" => {
+                                assert!(!q.prompt_pinyin.trim().is_empty());
+                                assert!(!q.sample_answer_zh.trim().is_empty());
+                                assert!(!q.required_keywords.is_empty());
+                                assert!(
+                                    curated_open_qa(lvl).iter().any(|c| c.prompt_zh == q.prompt_zh),
+                                    "open_qa prompt must come from curated_open_qa: {}",
+                                    q.prompt_zh
+                                );
+                            }
+                            other => panic!("Unexpected part_code: {other}"),
+                        }
+                    }
+
+                    if test_num == 3 {
+                        for (idx, q) in payload.questions.iter().enumerate() {
+                            if idx < 10 {
+                                assert_eq!(q.part_code, "open_qa", "First 10 of Test 3 must be open_qa (Phần I)");
+                            } else {
+                                assert_eq!(q.part_code, "picture_sentence", "Last 10 of Test 3 must be picture_sentence (Phần II)");
+                            }
+                            assert_eq!(q.order_index, (idx + 1) as i32);
+                        }
                     }
                 }
             }

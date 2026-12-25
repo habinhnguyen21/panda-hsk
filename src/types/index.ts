@@ -36,6 +36,7 @@ export interface WordWithSrs {
   lapses: number;
   read_due: string | null;
   is_review_from_lower_level?: boolean;
+  accepted_answers?: string[];
 }
 
 export interface MeasureWord {
@@ -497,6 +498,7 @@ export interface WeeklyLeaderboardEntry {
   streak_days: number;
   score: number;
   updated_at: string;
+  hsk_level?: string;
 }
 
 export interface WeeklyLeaderboardResponse {
@@ -602,6 +604,7 @@ export interface LeaderboardSyncPayload {
   typing_accuracy: number;
   streak_days: number;
   score: number;
+  hsk_level?: string;
 }
 
 export interface VocabHubCounts {

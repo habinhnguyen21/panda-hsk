@@ -35,6 +35,7 @@ interface SettingsModalProps {
   onPreviewTest3Ready?: () => void;
   onTestReminder?: () => void;
   onBackupRestored?: () => void;
+  onOpenWhatsNew?: () => void;
 }
 
 function formatBytes(bytes: number): string {
@@ -59,6 +60,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onPreviewTest3Ready,
   onTestReminder,
   onBackupRestored,
+  onOpenWhatsNew,
 }) => {
   const appVersion = useAppVersion();
   const [updateChecking, setUpdateChecking] = useState(false);
@@ -776,9 +778,23 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             Dọn cache
           </button>
 
-          <span className="text-[11px] font-bold text-[#8C7B70]">
-            Phiên bản: v{appVersion} • Panda HSK 3.0
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-bold text-[#8C7B70]">
+              Phiên bản: v{appVersion} • Panda HSK 3.0
+            </span>
+            {onOpenWhatsNew && (
+              <button
+                type="button"
+                onClick={() => {
+                  onClose();
+                  onOpenWhatsNew();
+                }}
+                className="text-[11px] font-extrabold text-[#1E5699] hover:underline cursor-pointer"
+              >
+                Có gì mới?
+              </button>
+            )}
+          </div>
 
           <button
             onClick={onClose}

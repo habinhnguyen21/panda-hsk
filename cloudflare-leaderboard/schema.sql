@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS weekly_scores (
   typing_accuracy REAL NOT NULL DEFAULT 0,
   streak_days INTEGER NOT NULL DEFAULT 0,
   score INTEGER NOT NULL DEFAULT 0,
+  hsk_level TEXT NOT NULL DEFAULT '1',
   updated_at TEXT NOT NULL,
   PRIMARY KEY (week_key, group_code, user_id)
 );

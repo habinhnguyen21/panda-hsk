@@ -267,6 +267,21 @@ fn init_content_schema_and_seed(conn: &Connection) -> Result<(), String> {
         ",
     );
     let _ = conn.execute("ALTER TABLE words ADD COLUMN category TEXT NOT NULL DEFAULT 'chung'", []);
+    let _ = conn.execute("ALTER TABLE words ADD COLUMN example_quality INTEGER NOT NULL DEFAULT 1", []);
+    let _ = conn.execute(
+        "UPDATE words SET example_quality = 0
+         WHERE TRIM(COALESCE(example_zh, '')) = ''
+            OR TRIM(COALESCE(example_vi, '')) = ''
+            OR example_zh LIKE '%我每天都会认真%'
+            OR example_zh LIKE '%老师今天给我介绍了%'
+            OR example_zh LIKE '%在老师的帮助下，我学会了%'
+            OR example_zh LIKE '%为了做好准备，我提前了解了%'
+            OR example_zh LIKE '%小张今天去买了%'
+            OR example_zh LIKE '%小张在家里有%'
+            OR example_zh LIKE '%今天天气很好玩儿%'
+            OR example_zh LIKE '%老师今天给我们看了%'",
+        [],
+    );
 
     let _ = conn.execute(
         "DELETE FROM exam_questions WHERE test_number IN (1, 2, 3) AND (prompt_zh LIKE '%我每天都会认真%' OR prompt_zh LIKE '%在老师的帮助%')",
@@ -419,6 +434,30 @@ fn init_user_schema(conn: &Connection) -> Result<(), String> {
             birthday_shown_year INTEGER NOT NULL DEFAULT 0,
             shown_unlock_levels_json TEXT NOT NULL DEFAULT '[\"1\"]'
         );
+
+        CREATE TABLE IF NOT EXISTS daily_points_log (
+            date TEXT PRIMARY KEY,
+            lesson_count INTEGER NOT NULL DEFAULT 0,
+            srs_words_count INTEGER NOT NULL DEFAULT 0,
+            srs_word_ids_json TEXT NOT NULL DEFAULT '[]',
+            minigame_count INTEGER NOT NULL DEFAULT 0,
+            translation_count INTEGER NOT NULL DEFAULT 0,
+            exam_scored_count INTEGER NOT NULL DEFAULT 0,
+            checkin_claimed INTEGER NOT NULL DEFAULT 0,
+            raw_points INTEGER NOT NULL DEFAULT 0
+        );
+
+        CREATE TABLE IF NOT EXISTS exam_first_pass_log (
+            hsk_level TEXT NOT NULL,
+            test_number INTEGER NOT NULL,
+            first_pass_scored INTEGER NOT NULL DEFAULT 1,
+            best_score REAL NOT NULL DEFAULT 0,
+            PRIMARY KEY (hsk_level, test_number)
+        );
+
+        CREATE TABLE IF NOT EXISTS weekly_bonus_log (
+            week_key TEXT PRIMARY KEY
+        );
         INSERT OR IGNORE INTO user_profile (id) VALUES (1);
 
         CREATE TABLE IF NOT EXISTS daily_quests (
@@ -459,6 +498,7 @@ fn init_user_schema(conn: &Connection) -> Result<(), String> {
     let _ = conn.execute("ALTER TABLE level_progress ADD COLUMN picture_quiz_passed INTEGER NOT NULL DEFAULT 0", []);
     let _ = conn.execute("ALTER TABLE level_progress ADD COLUMN test3_ready_notified INTEGER NOT NULL DEFAULT 0", []);
     let _ = conn.execute("ALTER TABLE exam_attempts ADD COLUMN detail_json TEXT", []);
+    let _ = conn.execute("ALTER TABLE weekly_leaderboard ADD COLUMN hsk_level TEXT NOT NULL DEFAULT '1'", []);
     let _ = conn.execute("ALTER TABLE user_profile ADD COLUMN is_vip_oanh INTEGER NOT NULL DEFAULT 0", []);
     let _ = conn.execute("ALTER TABLE user_profile ADD COLUMN vip_gift_claimed INTEGER NOT NULL DEFAULT 0", []);
     let _ = conn.execute("ALTER TABLE user_profile ADD COLUMN birthday_shown_year INTEGER NOT NULL DEFAULT 0", []);

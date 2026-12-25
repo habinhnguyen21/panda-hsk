@@ -12,6 +12,7 @@ interface SyncPayload {
   typing_accuracy?: number;
   streak_days?: number;
   score: number;
+  hsk_level?: string;
 }
 
 const CORS_HEADERS: Record<string, string> = {
@@ -68,12 +69,13 @@ export default {
         );
         const streakDays = Math.max(0, Math.floor(body.streak_days ?? 0));
         const score = Math.max(0, Math.floor(body.score ?? 0));
+        const hskLevel = (body.hsk_level || "1").trim() || "1";
         const updatedAt = new Date().toISOString();
 
         await env.DB.prepare(
           `INSERT INTO weekly_scores
-            (week_key, group_code, user_id, member_name, words_reviewed, lessons_completed, typing_accuracy, streak_days, score, updated_at)
-           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+            (week_key, group_code, user_id, member_name, words_reviewed, lessons_completed, typing_accuracy, streak_days, score, hsk_level, updated_at)
+           VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
            ON CONFLICT(week_key, group_code, user_id) DO UPDATE SET
              member_name = excluded.member_name,
              words_reviewed = excluded.words_reviewed,
@@ -81,6 +83,7 @@ export default {
              typing_accuracy = excluded.typing_accuracy,
              streak_days = excluded.streak_days,
              score = excluded.score,
+             hsk_level = excluded.hsk_level,
              updated_at = excluded.updated_at`
         )
           .bind(
@@ -93,6 +96,7 @@ export default {
             typingAccuracy,
             streakDays,
             score,
+            hskLevel,
             updatedAt
           )
           .run();
@@ -115,7 +119,7 @@ export default {
 
         const { results } = await env.DB.prepare(
           `SELECT week_key, user_id, member_name, words_reviewed, lessons_completed,
-                  typing_accuracy, streak_days, score, updated_at
+                  typing_accuracy, streak_days, score, COALESCE(hsk_level, '1') AS hsk_level, updated_at
            FROM weekly_scores
            WHERE week_key = ?1 AND group_code = ?2
            ORDER BY score DESC, words_reviewed DESC, updated_at ASC
@@ -135,6 +139,7 @@ export default {
           typing_accuracy: Number(row.typing_accuracy || 0),
           streak_days: Number(row.streak_days || 0),
           score: Number(row.score || 0),
+          hsk_level: String(row.hsk_level || "1"),
           updated_at: String(row.updated_at || ""),
         }));
 

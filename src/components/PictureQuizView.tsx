@@ -15,6 +15,7 @@ import { TonePinyin } from './TonePinyin';
 import { hasVocabIcon, VocabIllustration } from './VocabIllustration';
 
 interface PictureQuizViewProps {
+  activeLevel: string;
   onLeavesEarned?: () => void;
   onRoundCompleted?: (passed: boolean) => void;
 }
@@ -45,17 +46,21 @@ function shuffle<T>(arr: T[]): T[] {
 }
 
 export const PictureQuizView: React.FC<PictureQuizViewProps> = ({
+  activeLevel,
   onLeavesEarned,
   onRoundCompleted,
 }) => {
   const [category, setCategory] = useState<string>('all');
   const [mode, setMode] = useState<'mc' | 'ime'>('mc');
   const [pool, setPool] = useState<WordWithSrs[]>([]);
+  const [distractorPool, setDistractorPool] = useState<WordWithSrs[]>([]);
   const [loading, setLoading] = useState(true);
   const [idx, setIdx] = useState(0);
   const [combo, setCombo] = useState(0);
+  const [maxCombo, setMaxCombo] = useState(0);
   const [roundTotal, setRoundTotal] = useState(0);
   const [roundCorrect, setRoundCorrect] = useState(0);
+  const [finished, setFinished] = useState(false);
   const [imeVal, setImeVal] = useState('');
   const [result, setResult] = useState<{
     chosen: string;
@@ -68,20 +73,29 @@ export const PictureQuizView: React.FC<PictureQuizViewProps> = ({
 
   const loadWords = useCallback(async () => {
     setLoading(true);
+    setFinished(false);
     setIdx(0);
+    setCombo(0);
+    setMaxCombo(0);
     setRoundTotal(0);
     setRoundCorrect(0);
     roundReportedRef.current = false;
     setResult(null);
     setImeVal('');
     try {
-      const rows = await getPictureQuizWords(category);
-      const valid = rows.filter((w) => hasVocabIcon(w.hanzi));
-      setPool(shuffle(valid));
+      const rows = await getPictureQuizWords(activeLevel, category, 10);
+      const valid = shuffle(rows.filter((w) => hasVocabIcon(w.hanzi))).slice(0, 10);
+      setPool(valid);
+      if (valid.length > 0 && valid.length < 4 && category !== 'all') {
+        const allRows = await getPictureQuizWords(activeLevel, 'all', 12);
+        setDistractorPool(allRows.filter((w) => hasVocabIcon(w.hanzi)));
+      } else {
+        setDistractorPool(valid);
+      }
     } finally {
       setLoading(false);
     }
-  }, [category]);
+  }, [activeLevel, category]);
 
   useEffect(() => {
     void loadWords();
@@ -91,12 +105,15 @@ export const PictureQuizView: React.FC<PictureQuizViewProps> = ({
 
   const options = useMemo(() => {
     if (!curWord) return [];
-    const others = shuffle(pool.filter((w) => w.hanzi !== curWord.hanzi)).slice(
+    const source = distractorPool.length >= 4 ? distractorPool : pool;
+    const others = shuffle(source.filter((w) => w.hanzi !== curWord.hanzi)).slice(
       0,
       3
     );
     return shuffle([curWord, ...others]);
-  }, [curWord, pool]);
+  }, [curWord, pool, distractorPool]);
+
+  const passThreshold = Math.ceil(pool.length * 0.7);
 
   const submitAnswer = useCallback(
     async (rawInput: string) => {
@@ -112,13 +129,14 @@ export const PictureQuizView: React.FC<PictureQuizViewProps> = ({
       setResult({ chosen: trimmed, isCorrect });
       const nextCombo = isCorrect ? combo + 1 : 0;
       setCombo(nextCombo);
+      if (nextCombo > maxCombo) setMaxCombo(nextCombo);
       const nextTotal = roundTotal + 1;
       const nextCorrect = roundCorrect + (isCorrect ? 1 : 0);
       setRoundTotal(nextTotal);
       setRoundCorrect(nextCorrect);
-      if (nextTotal >= 10 && !roundReportedRef.current) {
+      if (pool.length > 0 && nextTotal >= pool.length && !roundReportedRef.current) {
         roundReportedRef.current = true;
-        onRoundCompleted?.(nextCorrect >= 7);
+        onRoundCompleted?.(nextCorrect >= Math.ceil(pool.length * 0.7));
       }
 
       try {
@@ -132,7 +150,7 @@ export const PictureQuizView: React.FC<PictureQuizViewProps> = ({
         console.error('Failed to record picture quiz:', err);
       }
     },
-    [curWord, result, combo, roundTotal, roundCorrect, onLeavesEarned, onRoundCompleted]
+    [curWord, result, combo, maxCombo, roundTotal, roundCorrect, pool.length, onLeavesEarned, onRoundCompleted]
   );
 
   const goNext = useCallback(() => {
@@ -141,9 +159,9 @@ export const PictureQuizView: React.FC<PictureQuizViewProps> = ({
     if (idx + 1 < pool.length) {
       setIdx((i) => i + 1);
     } else {
-      void loadWords();
+      setFinished(true);
     }
-  }, [idx, pool.length, loadWords]);
+  }, [idx, pool.length]);
 
   useEffect(() => {
     if (loading || !curWord) return;
@@ -184,7 +202,52 @@ export const PictureQuizView: React.FC<PictureQuizViewProps> = ({
   if (!curWord) {
     return (
       <div className="rounded-2xl bg-white border border-[#EDE2D3] p-8 text-center text-sm font-bold text-[#7C6E66]">
-        Chưa có từ vựng có hình minh họa trong chủ đề này.
+        Chưa có từ vựng có hình minh họa trong chủ đề này ở HSK {activeLevel}.
+      </div>
+    );
+  }
+
+  if (finished) {
+    const passed = roundCorrect >= passThreshold;
+    return (
+      <div className="rounded-3xl bg-white border-2 border-[#EDE2D3] p-6 max-w-2xl mx-auto space-y-4 text-center shadow-2xs">
+        <h2 className="text-xl font-extrabold text-[#3E322C]">
+          Tổng kết Nhìn hình đoán chữ — HSK {activeLevel}
+        </h2>
+        <div className="grid grid-cols-2 gap-3 max-w-sm mx-auto">
+          <div className="rounded-2xl bg-[#D8F3DC]/60 border border-[#A7DFB2] p-3">
+            <div className="text-xs font-bold text-[#1B4332]">Số câu đúng</div>
+            <div className="text-2xl font-extrabold text-[#1B4332]">
+              {roundCorrect}/{pool.length}
+            </div>
+          </div>
+          <div className="rounded-2xl bg-[#FFF3B0]/70 border border-[#EED874] p-3">
+            <div className="text-xs font-bold text-[#7A5600]">Combo cao nhất</div>
+            <div className="text-2xl font-extrabold text-[#7A5600]">
+              x{maxCombo}
+            </div>
+          </div>
+        </div>
+        <div
+          className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-extrabold border ${
+            passed
+              ? 'bg-[#D8F3DC] border-[#8AD39B] text-[#1B4332]'
+              : 'bg-[#FFD6E0] border-[#F6ADC0] text-[#9D174D]'
+          }`}
+        >
+          {passed
+            ? `Đạt chuẩn (≥ ${passThreshold}/${pool.length} câu)`
+            : `Chưa đạt (cần ≥ ${passThreshold}/${pool.length} câu)`}
+        </div>
+        <div>
+          <button
+            type="button"
+            onClick={() => void loadWords()}
+            className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-[#3E322C] text-white text-xs font-extrabold cursor-pointer hover:opacity-90 transition"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Chơi lượt mới ({pool.length} câu) →
+          </button>
+        </div>
       </div>
     );
   }
@@ -253,9 +316,14 @@ export const PictureQuizView: React.FC<PictureQuizViewProps> = ({
         }`}
       >
         <div className="w-full flex items-center justify-between text-xs font-extrabold text-[#7C6E66]">
-          <span>
-            Câu {idx + 1} / {pool.length}
-          </span>
+          <div className="flex items-center gap-2">
+            <span>
+              Câu {idx + 1} / {pool.length}
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-[#FFFBF5] border border-[#EDE2D3] text-[11px] text-[#5C4E46]">
+              HSK {activeLevel} · Đạt ≥ {passThreshold}/{pool.length}
+            </span>
+          </div>
           <button
             type="button"
             onClick={() => void loadWords()}
@@ -377,7 +445,7 @@ export const PictureQuizView: React.FC<PictureQuizViewProps> = ({
                 onClick={goNext}
                 className="px-4 py-1.5 rounded-full bg-[#3E322C] text-white text-xs font-extrabold cursor-pointer"
               >
-                Câu tiếp (Enter) →
+                {idx + 1 < pool.length ? 'Câu tiếp (Enter) →' : 'Xem kết quả (Enter) →'}
               </button>
             </div>
           </div>

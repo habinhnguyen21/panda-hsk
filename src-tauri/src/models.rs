@@ -22,6 +22,8 @@ pub struct WordWithSrs {
     pub reps: i64,
     pub lapses: i64,
     pub read_due: Option<String>,
+    #[serde(default)]
+    pub accepted_answers: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -593,6 +595,10 @@ pub struct MarkModeCompletedResponse {
     pub bamboo_leaves: i64,
 }
 
+fn default_hsk1() -> String {
+    "1".to_string()
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WeeklyLeaderboardEntry {
     pub id: i64,
@@ -605,6 +611,8 @@ pub struct WeeklyLeaderboardEntry {
     pub streak_days: i64,
     pub score: i64,
     pub updated_at: String,
+    #[serde(default = "default_hsk1")]
+    pub hsk_level: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -740,4 +748,6 @@ pub struct LeaderboardSyncPayload {
     pub typing_accuracy: f64,
     pub streak_days: i64,
     pub score: i64,
+    #[serde(default = "default_hsk1")]
+    pub hsk_level: String,
 }

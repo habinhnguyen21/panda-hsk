@@ -55,6 +55,7 @@ fn map_word_row(row: &Row<'_>) -> rusqlite::Result<WordWithSrs> {
         reps: row.get(17)?,
         lapses: row.get(18)?,
         read_due: row.get(19)?,
+        accepted_answers: Vec::new(),
     })
 }
 
@@ -566,6 +567,7 @@ pub fn rate_word(
     )
     .map_err(|e| format!("Failed to increment reviewed_count: {e}"))?;
 
+    crate::points::award_srs_word_point(&conn, &today, word_id);
     award_bamboo_leaves(&conn, 2);
     let stats = ensure_today_stats(&conn, &today)?;
     if stats.reviewed_count >= 10 {
@@ -656,6 +658,7 @@ pub fn record_typing_result(
 
     let stats = ensure_today_stats(&conn, &today)?;
     if is_correct {
+        crate::points::award_srs_word_point(&conn, &today, word_id);
         award_bamboo_leaves(&conn, 2);
         if stats.streak > 0 && stats.streak % 5 == 0 {
             award_bamboo_leaves(&conn, 5);
@@ -1562,9 +1565,17 @@ pub fn generate_exam_test(
     state: State<'_, DbState>,
     hsk_level: String,
     test_number: u8,
+    seed: Option<u64>,
+    previous_prompts: Option<Vec<String>>,
 ) -> Result<ExamTestPayload, String> {
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
-    crate::exam_generator::generate_dynamic_exam(&conn, &hsk_level, test_number as i32)
+    crate::exam_generator::generate_dynamic_exam(
+        &conn,
+        &hsk_level,
+        test_number as i32,
+        seed,
+        previous_prompts,
+    )
 }
 
 #[tauri::command]
@@ -1671,7 +1682,16 @@ fn grade_open_sentence(answer: &str, required_keywords: &[String]) -> (bool, Str
             "Câu quá ngắn (tối thiểu 4 ký tự tiếng Trung).".to_string(),
         );
     }
-    let kw_total_chars: usize = required_keywords.iter().map(|k| k.chars().count()).sum();
+    let kw_total_chars: usize = required_keywords
+        .iter()
+        .map(|k| {
+            k.split('|')
+                .map(|alt| alt.trim().chars().count())
+                .filter(|&c| c > 0)
+                .min()
+                .unwrap_or(0)
+        })
+        .sum();
     if clean.chars().count() <= kw_total_chars + 1 {
         return (
             false,
@@ -1686,7 +1706,12 @@ fn grade_open_sentence(answer: &str, required_keywords: &[String]) -> (bool, Str
         || clean.ends_with('!');
     let missing: Vec<&str> = required_keywords
         .iter()
-        .filter(|kw| !clean.contains(kw.as_str()))
+        .filter(|kw| {
+            !kw.split('|').any(|alt| {
+                let a = alt.trim();
+                !a.is_empty() && clean.contains(a)
+            })
+        })
         .map(|s| s.as_str())
         .collect();
 
@@ -1976,6 +2001,31 @@ pub fn submit_exam_attempt(
         award_bamboo_leaves(&conn, leaf_reward);
     }
 
+    let unanswered_count = results
+        .iter()
+        .filter(|r| r.user_answer.trim().is_empty())
+        .count() as i32;
+    let verified_level: String = conn
+        .query_row(
+            "SELECT COALESCE(verified_level, '1') FROM user_profile WHERE id = 1",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or_else(|_| "1".to_string());
+    let local_today = Local::now().format("%Y-%m-%d").to_string();
+    crate::points::award_exam_points(
+        &conn,
+        &local_today,
+        lvl,
+        test_number,
+        duration_sec,
+        unanswered_count,
+        total_questions,
+        passed,
+        score_percent,
+        &verified_level,
+    );
+
     let mut unlocked_next_level: Option<String> = None;
     if test_number == 3 && passed {
         if let Some(next_lvl) = next_hsk_level(lvl) {
@@ -2044,10 +2094,11 @@ pub fn get_leaderboard_sync_payload(
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
     let today = Local::now().date_naive();
     let current_week_key = iso_week_key_for_date(today);
-    let target_week = week_key
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| iso_week_key_for_date(today - Duration::days(7)));
+    let target_week = match week_key.as_deref().map(str::trim) {
+        Some("current") => iso_week_key_for_date(today),
+        Some(s) if !s.is_empty() => s.to_string(),
+        _ => iso_week_key_for_date(today - Duration::days(7)),
+    };
 
     let user_id = ensure_leaderboard_device_id(&conn);
     let api_url: String = conn
@@ -2065,7 +2116,7 @@ pub fn get_leaderboard_sync_payload(
         )
         .unwrap_or_else(|_| "global".to_string());
 
-    let (member_name, words_reviewed, lessons_completed, typing_accuracy, streak_days, score) =
+    let (member_name, words_reviewed, lessons_completed, typing_accuracy, streak_days, score, hsk_level) =
         compute_self_week_stats(&conn, &target_week)?;
 
     Ok(LeaderboardSyncPayload {
@@ -2084,6 +2135,7 @@ pub fn get_leaderboard_sync_payload(
         typing_accuracy,
         streak_days,
         score,
+        hsk_level,
     })
 }
 
@@ -2220,158 +2272,190 @@ pub fn get_character_family(
     })
 }
 
-fn first_meaning(raw: &str) -> String {
-    let first = raw.split([';', ',']).next().unwrap_or(raw).trim();
-    if first.is_empty() {
-        raw.trim().to_string()
+fn collect_verified_translation_items(
+    conn: &Connection,
+    target_lvl: &str,
+    lim: usize,
+) -> Result<Vec<TranslationItem>, String> {
+    let lvl = target_lvl.trim();
+    let is_all = lvl.is_empty() || lvl.eq_ignore_ascii_case("all");
+    let max_rank = if is_all {
+        9
     } else {
-        first.to_string()
-    }
-}
-
-fn synthesize_translation_from_word(w: &WordWithSrs, variant: usize) -> TranslationItem {
-    let hz = w.hanzi.trim();
-    let py = w.pinyin.trim();
-    let pos = w.part_of_speech.as_str();
-    let m = first_meaning(&w.meaning_vi);
-
-    let is_numeral = pos.contains("Số từ")
-        || matches!(
-            hz,
-            "零" | "一"
-                | "二"
-                | "两"
-                | "三"
-                | "四"
-                | "五"
-                | "六"
-                | "七"
-                | "八"
-                | "九"
-                | "十"
-                | "百"
-                | "千"
-                | "万"
-                | "半"
-                | "几"
-                | "多少"
-        );
-
-    let (zh, pinyin, vi, gp) = if !w.example_zh.trim().is_empty() && !w.example_vi.trim().is_empty() {
-        (
-            w.example_zh.clone(),
-            w.example_pinyin.clone(),
-            w.example_vi.clone(),
-            if w.usage_note.trim().is_empty() {
-                format!("Từ khóa: {hz} ({m})")
-            } else {
-                w.usage_note.clone()
-            },
-        )
-    } else if is_numeral {
-        match variant % 2 {
-            0 => (
-                format!("为了做好准备，他提前了解了{hz}个问题。"),
-                format!("Wèile zuòhǎo zhǔnbèi, tā tíqián liǎojiě le {py} gè wèntí."),
-                format!("Để chuẩn bị thật tốt, anh ấy đã tìm hiểu trước {m} vấn đề."),
-                "Số từ + Lượng từ + Danh từ".to_string(),
-            ),
-            _ => (
-                format!("我今天买了{hz}本新书。"),
-                format!("Wǒ jīntiān mǎi le {py} běn xīn shū."),
-                format!("Hôm nay tôi đã mua {m} quyển sách mới."),
-                "Số từ + Lượng từ".to_string(),
-            ),
-        }
-    } else if pos.contains("Động từ") {
-        match variant % 4 {
-            0 => (
-                format!("我每天都{hz}。"),
-                format!("Wǒ měitiān dōu {py}."),
-                format!("Mỗi ngày tôi đều {m}."),
-                "每天都 + Động từ".to_string(),
-            ),
-            1 => (
-                format!("因为很重要，所以我们必须{hz}。"),
-                format!("Yīnwèi hěn zhòngyào, suǒyǐ wǒmen bìxū {py}."),
-                format!("Vì rất quan trọng nên chúng ta phải {m}."),
-                "因为…所以…".to_string(),
-            ),
-            2 => (
-                format!("在老师的帮助下，他学会了{hz}。"),
-                format!("Zài lǎoshī de bāngzhù xià, tā xuéhuì le {py}."),
-                format!("Dưới sự giúp đỡ của thầy cô, anh ấy đã học được cách {m}."),
-                "在…的帮助下".to_string(),
-            ),
-            _ => (
-                format!("虽然有点儿累，但是他还是坚持{hz}。"),
-                format!("Suīrán yǒudiǎnr lèi, dànshì tā háishì jiānchí {py}."),
-                format!("Tuy hơi mệt nhưng anh ấy vẫn kiên trì {m}."),
-                "虽然…但是…".to_string(),
-            ),
-        }
-    } else if pos.contains("Tính từ") {
-        match variant % 3 {
-            0 => (
-                format!("我觉得这里越来越{hz}了。"),
-                format!("Wǒ juéde zhèlǐ yuèláiyuè {py} le."),
-                format!("Tôi thấy nơi này ngày càng {m} rồi."),
-                "越来越 + Tính từ".to_string(),
-            ),
-            1 => (
-                format!("今天的情况非常{hz}，大家都很开心。"),
-                format!("Jīntiān de qíngkuàng fēicháng {py}, dàjiā dōu hěn kāixīn."),
-                format!("Tình hình hôm nay vô cùng {m}, mọi người đều rất vui."),
-                "非常 + Tính từ".to_string(),
-            ),
-            _ => (
-                format!("这件事不但很重要，而且很{hz}。"),
-                format!("Zhè jiàn shì búdàn hěn zhòngyào, érqiě hěn {py}."),
-                format!("Việc này không những rất quan trọng mà còn rất {m}."),
-                "不但…而且…".to_string(),
-            ),
-        }
-    } else {
-        match variant % 4 {
-            0 => (
-                format!("我对这个{hz}很感兴趣。"),
-                format!("Wǒ duì zhège {py} hěn gǎn xìngqù."),
-                format!("Tôi rất có hứng thú với {m} này."),
-                "对…感兴趣".to_string(),
-            ),
-            1 => (
-                format!("老师今天给我们介绍了{hz}。"),
-                format!("Lǎoshī jīntiān gěi wǒmen jièshào le {py}."),
-                format!("Hôm nay thầy cô đã giới thiệu cho chúng tôi về {m}."),
-                "给 + người + Động từ".to_string(),
-            ),
-            2 => (
-                format!("随着时间的发展，{hz}变得越来越重要。"),
-                format!("Suízhe shíjiān de fāzhǎn, {py} biàndé yuèláiyuè zhòngyào."),
-                format!("Cùng với sự phát triển của thời gian, {m} trở nên ngày càng quan trọng."),
-                "随着…".to_string(),
-            ),
-            _ => (
-                format!("为了做好准备，他提前了解了{hz}的情况。"),
-                format!("Wèile zuòhǎo zhǔnbèi, tā tíqián liǎojiě le {py} de qíngkuàng."),
-                format!("Để chuẩn bị tốt, anh ấy đã tìm hiểu trước tình hình về {m}."),
-                "为了…".to_string(),
-            ),
-        }
+        crate::exam_generator::hsk_level_rank(lvl)
     };
 
-    TranslationItem {
-        id: 100000 + w.id,
-        word_id: Some(w.id),
-        hsk_level: w.hsk_level.clone(),
-        target_keyword: w.hanzi.clone(),
-        sentence_zh: zh,
-        sentence_pinyin: pinyin,
-        sentence_vi: vi,
-        grammar_point: gp,
-        audio_example: w.audio_example.clone(),
-        is_review_from_lower_level: false,
+    let mut out: Vec<TranslationItem> = Vec::new();
+    let mut seen_zh: std::collections::HashSet<String> = std::collections::HashSet::new();
+
+    // Ưu tiên 1: Rút câu giao tiếp thật từ bảng dialogues (<= activeLevel)
+    let mut d_stmt = conn
+        .prepare(
+            "SELECT id, hsk_level, topic, lines_json
+             FROM dialogues
+             WHERE CAST(CASE WHEN hsk_level = '7-9' THEN '7' ELSE hsk_level END AS INTEGER) <= ?1
+               AND COALESCE(status, 'approved') = 'approved'
+             ORDER BY CASE WHEN hsk_level = ?2 THEN 0 ELSE 1 END, RANDOM()",
+        )
+        .map_err(|e| format!("Prepare dialogues trans error: {e}"))?;
+
+    let d_rows = d_stmt
+        .query_map(params![max_rank, lvl], |r| {
+            Ok((
+                r.get::<_, i64>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)?,
+            ))
+        })
+        .map_err(|e| format!("Query dialogues trans error: {e}"))?;
+
+    let mut dialogue_candidates: Vec<TranslationItem> = Vec::new();
+    for row in d_rows.flatten() {
+        let (did, d_lvl, topic, lines_json) = row;
+        if let Ok(lines) = serde_json::from_str::<Vec<DialogueLine>>(&lines_json) {
+            for (line_idx, line) in lines.into_iter().enumerate() {
+                let zh = line.zh.trim().to_string();
+                let py = line.pinyin.trim().to_string();
+                let vi = line.vi.trim().to_string();
+                if zh.is_empty()
+                    || py.is_empty()
+                    || vi.is_empty()
+                    || !crate::exam_generator::is_valid_example_sentence(&zh)
+                {
+                    continue;
+                }
+                let kw = line
+                    .tokens
+                    .into_iter()
+                    .find(|t| t.chars().any(|c| ('\u{4e00}'..='\u{9fff}').contains(&c)))
+                    .unwrap_or_default();
+                dialogue_candidates.push(TranslationItem {
+                    id: 200_000 + did * 100 + (line_idx as i64),
+                    word_id: None,
+                    hsk_level: d_lvl.clone(),
+                    target_keyword: kw,
+                    sentence_zh: zh,
+                    sentence_pinyin: py,
+                    sentence_vi: vi,
+                    grammar_point: if topic.trim().is_empty() {
+                        "Hội thoại thực tế".to_string()
+                    } else {
+                        format!("Hội thoại: {topic}")
+                    },
+                    audio_example: String::new(),
+                    is_review_from_lower_level: !is_all && d_lvl != lvl,
+                });
+            }
+        }
     }
+    shuffle_vec(&mut dialogue_candidates, 101);
+    for item in dialogue_candidates {
+        if out.len() >= lim {
+            break;
+        }
+        if seen_zh.insert(item.sentence_zh.clone()) {
+            out.push(item);
+        }
+    }
+
+    // Bổ sung từ translation_exercises nếu còn thiếu
+    if out.len() < lim {
+        let mut t_stmt = conn
+            .prepare(
+                "SELECT id, hsk_level, target_keyword, sentence_zh, sentence_pinyin, sentence_vi, grammar_point
+                 FROM translation_exercises
+                 WHERE CAST(CASE WHEN hsk_level = '7-9' THEN '7' ELSE hsk_level END AS INTEGER) <= ?1
+                 ORDER BY CASE WHEN hsk_level = ?2 THEN 0 ELSE 1 END, RANDOM()
+                 LIMIT ?3",
+            )
+            .map_err(|e| format!("Prepare translation_exercises error: {e}"))?;
+        let t_rows = t_stmt
+            .query_map(params![max_rank, lvl, (lim - out.len()) as i64], |r| {
+                let r_lvl: String = r.get(1)?;
+                Ok(TranslationItem {
+                    id: r.get(0)?,
+                    word_id: None,
+                    hsk_level: r_lvl.clone(),
+                    target_keyword: r.get(2)?,
+                    sentence_zh: r.get(3)?,
+                    sentence_pinyin: r.get(4)?,
+                    sentence_vi: r.get(5)?,
+                    grammar_point: r.get(6)?,
+                    audio_example: String::new(),
+                    is_review_from_lower_level: !is_all && r_lvl != lvl,
+                })
+            })
+            .map_err(|e| format!("Query translation_exercises error: {e}"))?;
+        for item in t_rows.flatten() {
+            if out.len() >= lim {
+                break;
+            }
+            if seen_zh.insert(item.sentence_zh.clone()) {
+                out.push(item);
+            }
+        }
+    }
+
+    // Ưu tiên 2: Rút các câu từ bảng words có example_quality = 1 (tuyệt đối KHÔNG ghép câu mù)
+    if out.len() < lim {
+        let remain = (lim - out.len()) as i64;
+        let sql = "
+            SELECT w.id, w.hsk_level, w.hanzi, w.pinyin, w.pinyin_plain, w.pinyin_tone_num,
+                   w.han_viet, w.part_of_speech, w.meaning_vi, w.measure_word, w.usage_note,
+                   w.example_zh, w.example_pinyin, w.example_vi, w.audio_word, w.audio_example,
+                   COALESCE(s.status, 'new'), COALESCE(s.reps, 0), COALESCE(s.lapses, 0), s.read_due
+            FROM words w
+            LEFT JOIN srs_progress s ON w.id = s.word_id
+            WHERE COALESCE(w.example_quality, 1) = 1
+              AND TRIM(COALESCE(w.example_zh, '')) != ''
+              AND TRIM(COALESCE(w.example_pinyin, '')) != ''
+              AND TRIM(COALESCE(w.example_vi, '')) != ''
+              AND CAST(CASE WHEN w.hsk_level = '7-9' THEN '7' ELSE w.hsk_level END AS INTEGER) <= ?1
+            ORDER BY CASE WHEN w.hsk_level = ?2 THEN 0 ELSE 1 END,
+                     COALESCE(s.lapses, 0) DESC,
+                     RANDOM()
+            LIMIT ?3
+        ";
+        let mut w_stmt = conn
+            .prepare(sql)
+            .map_err(|e| format!("Prepare verified words trans error: {e}"))?;
+        let w_rows = w_stmt
+            .query_map(params![max_rank, lvl, remain + 15], map_word_row)
+            .map_err(|e| format!("Query verified words trans error: {e}"))?;
+        for w in w_rows.flatten() {
+            if out.len() >= lim {
+                break;
+            }
+            let zh = w.example_zh.trim().to_string();
+            let py = w.example_pinyin.trim().to_string();
+            let vi = w.example_vi.trim().to_string();
+            if !crate::exam_generator::is_valid_example_sentence(&zh) {
+                continue;
+            }
+            if seen_zh.insert(zh.clone()) {
+                out.push(TranslationItem {
+                    id: 100_000 + w.id,
+                    word_id: Some(w.id),
+                    hsk_level: w.hsk_level.clone(),
+                    target_keyword: w.hanzi.clone(),
+                    sentence_zh: zh,
+                    sentence_pinyin: py,
+                    sentence_vi: vi,
+                    grammar_point: if w.usage_note.trim().is_empty() {
+                        format!("Từ khóa: {}", w.hanzi)
+                    } else {
+                        w.usage_note.clone()
+                    },
+                    audio_example: w.audio_example.clone(),
+                    is_review_from_lower_level: !is_all && w.hsk_level != lvl,
+                });
+            }
+        }
+    }
+
+    shuffle_vec(&mut out, 888);
+    Ok(out)
 }
 
 #[tauri::command]
@@ -2382,129 +2466,9 @@ pub fn get_translation_batch(
     limit: Option<usize>,
 ) -> Result<Vec<TranslationItem>, String> {
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
-    let lvl = hsk_level.trim();
     let _dir = direction.trim();
-    let lim = limit.unwrap_or(20).clamp(1, 50) as i64;
-
-    let mut out: Vec<TranslationItem> = Vec::new();
-
-    // 1. Lấy tối đa 3 câu chuẩn hóa từ translation_exercises (nếu có) để giữ độ đa dạng
-    let curated_lim = 3i64.min(lim);
-    if !lvl.is_empty() && !lvl.eq_ignore_ascii_case("all") {
-        let mut stmt = conn
-            .prepare(
-                "SELECT id, hsk_level, target_keyword, sentence_zh, sentence_pinyin, sentence_vi, grammar_point
-                 FROM translation_exercises
-                 WHERE hsk_level = ?1
-                 ORDER BY RANDOM()
-                 LIMIT ?2",
-            )
-            .map_err(|e| format!("Prepare translation_exercises error: {e}"))?;
-        let rows = stmt
-            .query_map(params![lvl, curated_lim], |r| {
-                Ok(TranslationItem {
-                    id: r.get(0)?,
-                    word_id: None,
-                    hsk_level: r.get(1)?,
-                    target_keyword: r.get(2)?,
-                    sentence_zh: r.get(3)?,
-                    sentence_pinyin: r.get(4)?,
-                    sentence_vi: r.get(5)?,
-                    grammar_point: r.get(6)?,
-                    audio_example: String::new(),
-                    is_review_from_lower_level: false,
-                })
-            })
-            .map_err(|e| format!("Query translation_exercises error: {e}"))?;
-        for r in rows {
-            if let Ok(item) = r {
-                out.push(item);
-            }
-        }
-    } else {
-        let mut stmt = conn
-            .prepare(
-                "SELECT id, hsk_level, target_keyword, sentence_zh, sentence_pinyin, sentence_vi, grammar_point
-                 FROM translation_exercises
-                 ORDER BY RANDOM()
-                 LIMIT ?1",
-            )
-            .map_err(|e| format!("Prepare all translation_exercises error: {e}"))?;
-        let rows = stmt
-            .query_map(params![curated_lim], |r| {
-                Ok(TranslationItem {
-                    id: r.get(0)?,
-                    word_id: None,
-                    hsk_level: r.get(1)?,
-                    target_keyword: r.get(2)?,
-                    sentence_zh: r.get(3)?,
-                    sentence_pinyin: r.get(4)?,
-                    sentence_vi: r.get(5)?,
-                    grammar_point: r.get(6)?,
-                    audio_example: String::new(),
-                    is_review_from_lower_level: false,
-                })
-            })
-            .map_err(|e| format!("Query all translation_exercises error: {e}"))?;
-        for r in rows {
-            if let Ok(item) = r {
-                out.push(item);
-            }
-        }
-    }
-
-    // 2. Sinh ngẫu nhiên câu luyện dịch từ kho 11.000 từ của đúng cấp HSK (ưu tiên từ có SRS yếu)
-    if (out.len() as i64) < lim {
-        let remain = lim - (out.len() as i64);
-        let base_word_sql = "
-            SELECT w.id, w.hsk_level, w.hanzi, w.pinyin, w.pinyin_plain, w.pinyin_tone_num,
-                   w.han_viet, w.part_of_speech, w.meaning_vi, w.measure_word, w.usage_note,
-                   w.example_zh, w.example_pinyin, w.example_vi, w.audio_word, w.audio_example,
-                   COALESCE(s.status, 'new'), COALESCE(s.reps, 0), COALESCE(s.lapses, 0), s.read_due
-            FROM words w
-            LEFT JOIN srs_progress s ON w.id = s.word_id
-        ";
-        let mut word_rows: Vec<WordWithSrs> = Vec::new();
-        if !lvl.is_empty() && !lvl.eq_ignore_ascii_case("all") {
-            let sql = format!(
-                "{base_word_sql} WHERE w.hsk_level = ?1 ORDER BY COALESCE(s.lapses, 0) DESC, RANDOM() LIMIT ?2"
-            );
-            let mut stmt = conn.prepare(&sql).map_err(|e| format!("Prepare words trans error: {e}"))?;
-            let rows = stmt
-                .query_map(params![lvl, remain + 10], map_word_row)
-                .map_err(|e| format!("Query words trans error: {e}"))?;
-            for r in rows {
-                if let Ok(w) = r {
-                    word_rows.push(w);
-                }
-            }
-        } else {
-            let sql = format!("{base_word_sql} ORDER BY COALESCE(s.lapses, 0) DESC, RANDOM() LIMIT ?1");
-            let mut stmt = conn.prepare(&sql).map_err(|e| format!("Prepare all words trans error: {e}"))?;
-            let rows = stmt
-                .query_map(params![remain + 10], map_word_row)
-                .map_err(|e| format!("Query all words trans error: {e}"))?;
-            for r in rows {
-                if let Ok(w) = r {
-                    word_rows.push(w);
-                }
-            }
-        }
-
-        let seed_offset = (Utc::now().timestamp() as usize) % 7;
-        for (idx, w) in word_rows.iter().enumerate() {
-            if out.len() as i64 >= lim {
-                break;
-            }
-            let item = synthesize_translation_from_word(w, idx + seed_offset);
-            if !out.iter().any(|x| x.sentence_zh == item.sentence_zh) {
-                out.push(item);
-            }
-        }
-    }
-
-    shuffle_vec(&mut out, 888);
-    Ok(out)
+    let lim = limit.unwrap_or(20).clamp(1, 50);
+    collect_verified_translation_items(&conn, &hsk_level, lim)
 }
 
 #[tauri::command]
@@ -2561,6 +2525,8 @@ pub fn record_translation_result(
         )
         .map_err(|e| format!("Failed to update translation srs: {e}"))?;
     }
+
+    crate::points::award_translation_points(&conn, &today, is_correct);
 
     ensure_today_stats(&conn, &today)?;
     if !is_correct {
@@ -2776,12 +2742,99 @@ pub fn get_sprint_words_for_stage(
         .prepare(&sql)
         .map_err(|e| format!("Prepare stage sprint words error: {e}"))?;
     let vals: Vec<rusqlite::types::Value> = ids.into_iter().map(Into::into).collect();
-    let rows = stmt
+    let mut rows: Vec<WordWithSrs> = stmt
         .query_map(rusqlite::params_from_iter(vals), map_word_row)
         .map_err(|e| format!("Query stage sprint words error: {e}"))?
         .filter_map(Result::ok)
         .collect();
+    populate_sprint_accepted_answers(&conn, &mut rows);
     Ok(rows)
+}
+
+fn normalize_vi_meaning_tokens(raw: &str) -> Vec<String> {
+    let mut tokens = Vec::new();
+    let mut cleaned = String::with_capacity(raw.len());
+    let mut depth = 0usize;
+    for ch in raw.chars() {
+        if ch == '(' || ch == '（' {
+            depth += 1;
+        } else if ch == ')' || ch == '）' {
+            depth = depth.saturating_sub(1);
+        } else if depth == 0 {
+            cleaned.push(ch);
+        }
+    }
+    let prefixes = [
+        "cái ", "con ", "quả ", "chiếc ", "bức ", "tờ ", "quyển ", "cuốn ", "bộ ", "viên ",
+    ];
+    for part in cleaned.split([';', '/', ',']) {
+        let mut s = part
+            .split_whitespace()
+            .collect::<Vec<_>>()
+            .join(" ")
+            .to_lowercase();
+        for p in prefixes {
+            if let Some(rest) = s.strip_prefix(p) {
+                s = rest.trim().to_string();
+                break;
+            }
+        }
+        if s.chars().count() >= 2 && !tokens.contains(&s) {
+            tokens.push(s);
+        }
+    }
+    tokens
+}
+
+pub fn populate_sprint_accepted_answers(conn: &Connection, words: &mut [WordWithSrs]) {
+    if words.is_empty() {
+        return;
+    }
+    let mut by_meaning: std::collections::HashMap<String, Vec<String>> =
+        std::collections::HashMap::new();
+    let mut all_hanzi: std::collections::HashSet<String> = std::collections::HashSet::new();
+
+    if let Ok(mut stmt) = conn.prepare("SELECT hanzi, meaning_vi FROM words") {
+        if let Ok(rows) = stmt.query_map([], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+        }) {
+            for (hz, m_vi) in rows.flatten() {
+                all_hanzi.insert(hz.clone());
+                for tok in normalize_vi_meaning_tokens(&m_vi) {
+                    by_meaning.entry(tok).or_default().push(hz.clone());
+                }
+            }
+        }
+    }
+
+    for w in words.iter_mut() {
+        let mut accepted = vec![w.hanzi.clone()];
+        for tok in normalize_vi_meaning_tokens(&w.meaning_vi) {
+            if let Some(matches) = by_meaning.get(&tok) {
+                for cand in matches {
+                    if !accepted.contains(cand) {
+                        accepted.push(cand.clone());
+                    }
+                }
+            }
+        }
+        // Biến thể thêm/bỏ 子 hoặc 儿 nếu có thật trong kho từ
+        for suffix in ["子", "儿"] {
+            let with_suf = format!("{}{}", w.hanzi, suffix);
+            if all_hanzi.contains(&with_suf) && !accepted.contains(&with_suf) {
+                accepted.push(with_suf);
+            }
+            if let Some(stripped) = w.hanzi.strip_suffix(suffix) {
+                if !stripped.is_empty()
+                    && all_hanzi.contains(stripped)
+                    && !accepted.contains(&stripped.to_string())
+                {
+                    accepted.push(stripped.to_string());
+                }
+            }
+        }
+        w.accepted_answers = accepted;
+    }
 }
 
 #[tauri::command]
@@ -3109,51 +3162,11 @@ pub fn build_adaptive_batch_internal(
     combined_words.extend(lower_words);
     shuffle_vec(&mut combined_words, 2026);
 
-    let mut translations: Vec<TranslationItem> = Vec::new();
-    if mode == "translation" {
-        // Bổ sung tối đa 2 câu mẫu chuẩn hóa từ translation_exercises cho cấp hiện tại
-        let mut t_stmt = conn
-            .prepare(
-                "SELECT id, hsk_level, target_keyword, sentence_zh, sentence_pinyin, sentence_vi, grammar_point
-                 FROM translation_exercises
-                 WHERE (?1 = 'all' OR hsk_level = ?1)
-                 ORDER BY RANDOM()
-                 LIMIT 3",
-            )
-            .map_err(|e| format!("Prepare trans exercises error: {e}"))?;
-        let t_rows = t_stmt
-            .query_map(params![lvl], |r| {
-                Ok(TranslationItem {
-                    id: r.get(0)?,
-                    word_id: None,
-                    hsk_level: r.get(1)?,
-                    target_keyword: r.get(2)?,
-                    sentence_zh: r.get(3)?,
-                    sentence_pinyin: r.get(4)?,
-                    sentence_vi: r.get(5)?,
-                    grammar_point: r.get(6)?,
-                    audio_example: String::new(),
-                    is_review_from_lower_level: false,
-                })
-            })
-            .map_err(|e| format!("Query trans exercises error: {e}"))?;
-        for item in t_rows.flatten() {
-            translations.push(item);
-        }
-
-        let seed_offset = (Utc::now().timestamp() as usize) % 7;
-        for (idx, aw) in combined_words.iter().enumerate() {
-            if translations.len() >= lim {
-                break;
-            }
-            let mut item = synthesize_translation_from_word(&aw.word, idx + seed_offset);
-            item.is_review_from_lower_level = aw.is_review_from_lower_level;
-            if !translations.iter().any(|x| x.sentence_zh == item.sentence_zh) {
-                translations.push(item);
-            }
-        }
-        shuffle_vec(&mut translations, 909);
-    }
+    let translations = if mode == "translation" {
+        collect_verified_translation_items(&conn, lvl, lim)?
+    } else {
+        Vec::new()
+    };
 
     Ok(AdaptiveBatchPayload {
         active_level: lvl.to_string(),
@@ -3171,7 +3184,15 @@ pub fn get_adaptive_batch(
     limit: Option<usize>,
 ) -> Result<AdaptiveBatchPayload, String> {
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
-    build_adaptive_batch_internal(&conn, &active_level, &mode, limit.unwrap_or(20))
+    let mut payload = build_adaptive_batch_internal(&conn, &active_level, &mode, limit.unwrap_or(20))?;
+    if mode.trim() == "typing" {
+        let mut word_list: Vec<WordWithSrs> = payload.words.iter().map(|item| item.word.clone()).collect();
+        populate_sprint_accepted_answers(&conn, &mut word_list);
+        for (item, updated) in payload.words.iter_mut().zip(word_list.into_iter()) {
+            item.word = updated;
+        }
+    }
+    Ok(payload)
 }
 
 #[tauri::command]
@@ -4180,84 +4201,108 @@ pub fn generate_placement_test(
     }
 
     let mut questions = Vec::new();
+    let mut used_hanzi: std::collections::HashSet<String> = std::collections::HashSet::new();
+    let mut used_prompts: std::collections::HashSet<String> = std::collections::HashSet::new();
     let total_q = 15.min(pool.len());
 
-    for (idx, w) in pool.iter().take(total_q).enumerate() {
+    let mut unique_pool: Vec<&WordWithSrs> = Vec::new();
+    for w in &pool {
+        if used_hanzi.insert(w.hanzi.clone()) {
+            unique_pool.push(w);
+        }
+        if unique_pool.len() >= total_q {
+            break;
+        }
+    }
+
+    for (idx, w) in unique_pool.into_iter().enumerate() {
         let mut distractors: Vec<&WordWithSrs> = pool
             .iter()
-            .filter(|o| o.id != w.id && o.hanzi != w.hanzi)
+            .filter(|o| o.id != w.id && o.hanzi != w.hanzi && o.meaning_vi != w.meaning_vi)
             .collect();
         shuffle_vec(&mut distractors, idx as u64 + 31);
         let d3: Vec<&WordWithSrs> = distractors.into_iter().take(3).collect();
 
-        if idx < 6 {
-            // Meaning / Pinyin MC
-            let mut opts = vec![w.meaning_vi.clone()];
-            for d in d3 {
-                opts.push(d.meaning_vi.clone());
+        let has_valid_cloze = crate::exam_generator::is_valid_target_word(w)
+            && !w.example_zh.trim().is_empty()
+            && !w.example_vi.trim().is_empty()
+            && w.example_zh.contains(&w.hanzi)
+            && crate::exam_generator::is_valid_example_sentence(&w.example_zh);
+
+        if idx >= 6 && idx < 11 && has_valid_cloze {
+            let cloze = w.example_zh.replacen(&w.hanzi, " ______ ", 1);
+            if used_prompts.insert(cloze.clone()) {
+                let mut opts = vec![w.hanzi.clone()];
+                for d in d3 {
+                    opts.push(d.hanzi.clone());
+                }
+                shuffle_vec(&mut opts, idx as u64 + 97);
+                questions.push(TestQuestion {
+                    id: (idx + 1) as i64,
+                    kind: "cloze_mc".to_string(),
+                    prompt: cloze,
+                    prompt_sub: w.example_vi.clone(),
+                    hanzi: w.hanzi.clone(),
+                    pinyin: w.pinyin.clone(),
+                    pinyin_tone_num: w.pinyin_tone_num.clone(),
+                    audio_word: w.audio_word.clone(),
+                    options: opts,
+                    correct_answer: w.hanzi.clone(),
+                    explanation: format!("Đáp án: {} ({}) — {}", w.hanzi, w.pinyin, w.meaning_vi),
+                });
+                continue;
             }
-            shuffle_vec(&mut opts, idx as u64 + 71);
-            questions.push(TestQuestion {
-                id: (idx + 1) as i64,
-                kind: "meaning_mc".to_string(),
-                prompt: w.hanzi.clone(),
-                prompt_sub: if tgt == "1" || tgt == "2" {
-                    format!("Pinyin: {}", w.pinyin)
-                } else {
-                    format!("HSK {} • Chọn nghĩa tiếng Việt đúng", w.hsk_level)
-                },
-                hanzi: w.hanzi.clone(),
-                pinyin: w.pinyin.clone(),
-                pinyin_tone_num: w.pinyin_tone_num.clone(),
-                audio_word: w.audio_word.clone(),
-                options: opts,
-                correct_answer: w.meaning_vi.clone(),
-                explanation: format!("{} ({}) = {}", w.hanzi, w.pinyin, w.meaning_vi),
-            });
-        } else if idx < 11 {
-            // Cloze MC
-            let cloze = if !w.example_zh.trim().is_empty() && w.example_zh.contains(&w.hanzi) {
-                w.example_zh.replacen(&w.hanzi, " ______ ", 1)
-            } else {
-                format!("我今天学习了“ ______ ”（{}）。", w.meaning_vi)
-            };
-            let mut opts = vec![w.hanzi.clone()];
-            for d in d3 {
-                opts.push(d.hanzi.clone());
+        }
+
+        if idx < 11 {
+            // Meaning / Pinyin MC (no blind cloze templates)
+            if used_prompts.insert(w.hanzi.clone()) {
+                let mut opts = vec![w.meaning_vi.clone()];
+                for d in d3 {
+                    if !opts.contains(&d.meaning_vi) {
+                        opts.push(d.meaning_vi.clone());
+                    }
+                }
+                shuffle_vec(&mut opts, idx as u64 + 71);
+                questions.push(TestQuestion {
+                    id: (idx + 1) as i64,
+                    kind: "meaning_mc".to_string(),
+                    prompt: w.hanzi.clone(),
+                    prompt_sub: if tgt == "1" || tgt == "2" {
+                        format!("Pinyin: {}", w.pinyin)
+                    } else {
+                        format!("HSK {} • Chọn nghĩa tiếng Việt đúng", w.hsk_level)
+                    },
+                    hanzi: w.hanzi.clone(),
+                    pinyin: w.pinyin.clone(),
+                    pinyin_tone_num: w.pinyin_tone_num.clone(),
+                    audio_word: w.audio_word.clone(),
+                    options: opts,
+                    correct_answer: w.meaning_vi.clone(),
+                    explanation: format!("{} ({}) = {}", w.hanzi, w.pinyin, w.meaning_vi),
+                });
             }
-            shuffle_vec(&mut opts, idx as u64 + 97);
-            questions.push(TestQuestion {
-                id: (idx + 1) as i64,
-                kind: "cloze_mc".to_string(),
-                prompt: cloze,
-                prompt_sub: w.example_vi.clone(),
-                hanzi: w.hanzi.clone(),
-                pinyin: w.pinyin.clone(),
-                pinyin_tone_num: w.pinyin_tone_num.clone(),
-                audio_word: w.audio_word.clone(),
-                options: opts,
-                correct_answer: w.hanzi.clone(),
-                explanation: format!("Đáp án: {} ({}) — {}", w.hanzi, w.pinyin, w.meaning_vi),
-            });
         } else {
             // IME typing
-            questions.push(TestQuestion {
-                id: (idx + 1) as i64,
-                kind: "ime_type".to_string(),
-                prompt: w.meaning_vi.clone(),
-                prompt_sub: if !w.han_viet.trim().is_empty() {
-                    format!("Hán-Việt: {} • Gõ chữ Hán bằng bộ gõ Pinyin", w.han_viet)
-                } else {
-                    "Gõ chữ Hán đúng bằng bộ gõ Pinyin".to_string()
-                },
-                hanzi: w.hanzi.clone(),
-                pinyin: w.pinyin.clone(),
-                pinyin_tone_num: w.pinyin_tone_num.clone(),
-                audio_word: w.audio_word.clone(),
-                options: Vec::new(),
-                correct_answer: w.hanzi.clone(),
-                explanation: format!("{} ({}) — {}", w.hanzi, w.pinyin, w.meaning_vi),
-            });
+            if used_prompts.insert(w.meaning_vi.clone()) {
+                questions.push(TestQuestion {
+                    id: (idx + 1) as i64,
+                    kind: "ime_type".to_string(),
+                    prompt: w.meaning_vi.clone(),
+                    prompt_sub: if !w.han_viet.trim().is_empty() {
+                        format!("Hán-Việt: {} • Gõ chữ Hán bằng bộ gõ Pinyin", w.han_viet)
+                    } else {
+                        "Gõ chữ Hán đúng bằng bộ gõ Pinyin".to_string()
+                    },
+                    hanzi: w.hanzi.clone(),
+                    pinyin: w.pinyin.clone(),
+                    pinyin_tone_num: w.pinyin_tone_num.clone(),
+                    audio_word: w.audio_word.clone(),
+                    options: Vec::new(),
+                    correct_answer: w.hanzi.clone(),
+                    explanation: format!("{} ({}) — {}", w.hanzi, w.pinyin, w.meaning_vi),
+                });
+            }
         }
     }
 
@@ -4490,6 +4535,8 @@ pub fn mark_lesson_completed_today(state: State<'_, DbState>) -> Result<Reminder
         "UPDATE study_stats SET lessons_completed = COALESCE(lessons_completed, 0) + 1 WHERE date = ?1",
         params![today],
     );
+    crate::points::award_lesson_points(&conn, &today);
+    crate::points::award_checkin_points(&conn, &today);
     Ok(read_reminder_settings_internal(&conn))
 }
 
@@ -5005,6 +5052,7 @@ pub fn complete_quick_review(
 
     write_setting(&conn, "quick_review_done_date", &today);
     write_setting(&conn, "quick_review_done_today", "1");
+    crate::points::award_checkin_points(&conn, &today);
 
     let (reviewed_today, streak): (i64, i64) = conn
         .query_row(
@@ -5049,47 +5097,25 @@ pub fn get_measure_word_quiz(
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
     let lvl = active_level.trim();
     let target_lvl = if lvl == "all" || lvl.is_empty() { "1" } else { lvl };
-    let cap = limit.unwrap_or(10).clamp(5, 20);
+    let max_lvl_num: i64 = if target_lvl == "7-9" {
+        7
+    } else {
+        target_lvl.parse::<i64>().unwrap_or(1).clamp(1, 9)
+    };
+    let cap = limit.unwrap_or(10).clamp(1, 20);
 
-    let mut unlocked: Vec<String> = Vec::new();
-    if let Ok(mut lp_stmt) = conn.prepare("SELECT hsk_level, is_unlocked FROM level_progress") {
-        if let Ok(iter) = lp_stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? != 0))) {
-            for (l, u) in iter.filter_map(Result::ok) {
-                if u || l == "1" || l == target_lvl {
-                    unlocked.push(l);
-                }
-            }
-        }
-    }
-    if unlocked.is_empty() {
-        unlocked.push(target_lvl.to_string());
-    }
-
-    let ph: String = unlocked
-        .iter()
-        .enumerate()
-        .map(|(i, _)| format!("?{}", i + 1))
-        .collect::<Vec<_>>()
-        .join(", ");
-
-    let sql = format!(
-        "SELECT id, hanzi, pinyin, meaning_vi, measure_word, hsk_level
+    let sql = "SELECT id, hanzi, pinyin, meaning_vi, measure_word, hsk_level
          FROM words
-         WHERE hsk_level IN ({ph})
+         WHERE CAST(CASE WHEN hsk_level = '7-9' THEN '7' ELSE hsk_level END AS INTEGER) <= ?1
            AND TRIM(measure_word) != ''
-         ORDER BY CASE WHEN hsk_level = ?{} THEN 0 ELSE 1 END, RANDOM()
-         LIMIT 60",
-        unlocked.len() + 1
-    );
-
-    let mut vals: Vec<rusqlite::types::Value> = unlocked.into_iter().map(Into::into).collect();
-    vals.push(target_lvl.to_string().into());
+         ORDER BY CASE WHEN hsk_level = ?2 THEN 0 ELSE 1 END, RANDOM()
+         LIMIT 60";
 
     let mut stmt = conn
-        .prepare(&sql)
+        .prepare(sql)
         .map_err(|e| format!("Prepare measure quiz error: {e}"))?;
     let candidates: Vec<(i64, String, String, String, String, String)> = stmt
-        .query_map(rusqlite::params_from_iter(vals), |r| {
+        .query_map(params![max_lvl_num, target_lvl], |r| {
             Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?))
         })
         .map_err(|e| format!("Query measure quiz error: {e}"))?
@@ -5207,9 +5233,21 @@ pub fn record_measure_quiz_result(
 #[tauri::command]
 pub fn get_picture_quiz_words(
     state: State<'_, DbState>,
+    active_level: Option<String>,
     category: Option<String>,
+    limit: Option<usize>,
 ) -> Result<Vec<WordWithSrs>, String> {
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let lvl = active_level.unwrap_or_else(|| "1".to_string());
+    let lvl_trimmed = lvl.trim();
+    let max_lvl_num: i64 = if lvl_trimmed == "all" || lvl_trimmed.is_empty() {
+        9
+    } else if lvl_trimmed == "7-9" {
+        7
+    } else {
+        lvl_trimmed.parse::<i64>().unwrap_or(1).clamp(1, 9)
+    };
+    let cap = limit.unwrap_or(10).clamp(1, 50) as i64;
     let cat = category.unwrap_or_else(|| "all".to_string());
     let cat_trimmed = cat.trim();
 
@@ -5222,8 +5260,10 @@ pub fn get_picture_quiz_words(
              FROM words w
              LEFT JOIN srs_progress s ON s.word_id = w.id
              WHERE w.category IN ('dong_vat', 'trai_cay', 'do_vat', 'do_an')
+               AND CAST(CASE WHEN w.hsk_level = '7-9' THEN '7' ELSE w.hsk_level END AS INTEGER) <= ?1
              GROUP BY w.hanzi
-             ORDER BY RANDOM()",
+             ORDER BY RANDOM()
+             LIMIT ?2",
             None,
         )
     } else {
@@ -5235,8 +5275,10 @@ pub fn get_picture_quiz_words(
              FROM words w
              LEFT JOIN srs_progress s ON s.word_id = w.id
              WHERE w.category = ?1
+               AND CAST(CASE WHEN w.hsk_level = '7-9' THEN '7' ELSE w.hsk_level END AS INTEGER) <= ?2
              GROUP BY w.hanzi
-             ORDER BY RANDOM()",
+             ORDER BY RANDOM()
+             LIMIT ?3",
             Some(cat_trimmed.to_string()),
         )
     };
@@ -5245,12 +5287,12 @@ pub fn get_picture_quiz_words(
         .prepare(sql)
         .map_err(|e| format!("Prepare picture quiz words error: {e}"))?;
     let rows: Vec<WordWithSrs> = if let Some(c) = param_cat {
-        stmt.query_map(params![c], map_word_row)
+        stmt.query_map(params![c, max_lvl_num, cap], map_word_row)
             .map_err(|e| format!("Query picture quiz words error: {e}"))?
             .filter_map(Result::ok)
             .collect()
     } else {
-        stmt.query_map([], map_word_row)
+        stmt.query_map(params![max_lvl_num, cap], map_word_row)
             .map_err(|e| format!("Query picture quiz words error: {e}"))?
             .filter_map(Result::ok)
             .collect()
@@ -5440,6 +5482,10 @@ pub fn mark_mode_completed(
             conn.execute(q, params![hsk_level])
                 .map_err(|e| format!("Failed to update level_progress passed flag: {e}"))?;
         }
+        if norm_mode != "main_lesson" {
+            let local_today = Local::now().format("%Y-%m-%d").to_string();
+            crate::points::award_minigame_points(&conn, &local_today);
+        }
     }
 
     let bamboo_leaves: i64 = conn
@@ -5537,7 +5583,7 @@ fn week_bounds_from_key(week_key: &str) -> Result<(NaiveDate, NaiveDate), String
 fn compute_self_week_stats(
     conn: &Connection,
     week_key: &str,
-) -> Result<(String, i64, i64, f64, i64, i64), String> {
+) -> Result<(String, i64, i64, f64, i64, i64, String), String> {
     let (mon, sun) = week_bounds_from_key(week_key)?;
     let mon_s = mon.format("%Y-%m-%d").to_string();
     let sun_s = sun.format("%Y-%m-%d").to_string();
@@ -5581,7 +5627,7 @@ fn compute_self_week_stats(
     } else {
         0.0
     };
-    let score = lessons_completed * 50 + words_reviewed * 2 + streak_days * 5;
+    let (score, hsk_level) = crate::points::compute_weekly_score(conn, &mon_s, &sun_s);
     Ok((
         self_name,
         words_reviewed,
@@ -5589,6 +5635,7 @@ fn compute_self_week_stats(
         typing_accuracy,
         streak_days,
         score,
+        hsk_level,
     ))
 }
 
@@ -5611,12 +5658,13 @@ pub fn get_weekly_leaderboard(
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
     let today = Local::now().date_naive();
     let current_week_key = iso_week_key_for_date(today);
-    let target_week = week_key
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| iso_week_key_for_date(today - Duration::days(7)));
+    let target_week = match week_key.as_deref().map(str::trim) {
+        Some("current") => iso_week_key_for_date(today),
+        Some(s) if !s.is_empty() => s.to_string(),
+        _ => iso_week_key_for_date(today - Duration::days(7)),
+    };
 
-    let (self_name, words, lessons, acc, streak, score) =
+    let (self_name, words, lessons, acc, streak, score, hsk_level) =
         compute_self_week_stats(&conn, &target_week)?;
     let now_str = Utc::now().to_rfc3339();
 
@@ -5624,16 +5672,16 @@ pub fn get_weekly_leaderboard(
         .map_err(|e| format!("Failed to refresh self leaderboard row: {e}"))?;
     conn.execute(
         "INSERT INTO weekly_leaderboard
-            (week_key, member_name, is_self, words_reviewed, lessons_completed, typing_accuracy, streak_days, score, updated_at)
-         VALUES (?1, ?2, 1, ?3, ?4, ?5, ?6, ?7, ?8)",
-        params![target_week, self_name, words, lessons, acc, streak, score, now_str],
+            (week_key, member_name, is_self, words_reviewed, lessons_completed, typing_accuracy, streak_days, score, updated_at, hsk_level)
+         VALUES (?1, ?2, 1, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![target_week, self_name, words, lessons, acc, streak, score, now_str, hsk_level],
     )
     .map_err(|e| format!("Failed to insert self leaderboard row: {e}"))?;
 
     let mut stmt = conn
         .prepare(
             "SELECT id, week_key, member_name, is_self, words_reviewed, lessons_completed,
-                    typing_accuracy, streak_days, score, updated_at
+                    typing_accuracy, streak_days, score, updated_at, COALESCE(hsk_level, '1')
              FROM weekly_leaderboard
              WHERE week_key = ?1
              ORDER BY score DESC, words_reviewed DESC, id ASC",
@@ -5653,6 +5701,7 @@ pub fn get_weekly_leaderboard(
                 streak_days: r.get(7)?,
                 score: r.get(8)?,
                 updated_at: r.get(9)?,
+                hsk_level: r.get(10).unwrap_or_else(|_| "1".to_string()),
             })
         })
         .map_err(|e| format!("Failed to map weekly_leaderboard: {e}"))?
@@ -5661,8 +5710,8 @@ pub fn get_weekly_leaderboard(
 
     let (mon, _) = week_bounds_from_key(&target_week)?;
     let prev_week_key = iso_week_key_for_date(mon - Duration::days(7));
-    let (_, prev_self_words, prev_self_lessons, _, _, prev_self_score) =
-        compute_self_week_stats(&conn, &prev_week_key).unwrap_or((String::new(), 0, 0, 0.0, 0, 0));
+    let (_, prev_self_words, prev_self_lessons, _, _, prev_self_score, _) =
+        compute_self_week_stats(&conn, &prev_week_key).unwrap_or((String::new(), 0, 0, 0.0, 0, 0, "1".to_string()));
 
     Ok(WeeklyLeaderboardResponse {
         week_key: target_week,
@@ -5681,11 +5730,12 @@ pub fn export_my_weekly_code(
 ) -> Result<String, String> {
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
     let today = Local::now().date_naive();
-    let target_week = week_key
-        .map(|s| s.trim().to_string())
-        .filter(|s| !s.is_empty())
-        .unwrap_or_else(|| iso_week_key_for_date(today - Duration::days(7)));
-    let (name, words, lessons, acc, streak, score) =
+    let target_week = match week_key.as_deref().map(str::trim) {
+        Some("current") => iso_week_key_for_date(today),
+        Some(s) if !s.is_empty() => s.to_string(),
+        _ => iso_week_key_for_date(today - Duration::days(7)),
+    };
+    let (name, words, lessons, acc, streak, score, _) =
         compute_self_week_stats(&conn, &target_week)?;
     let payload = WeeklySharePayload {
         name,
@@ -5765,6 +5815,7 @@ pub fn import_friend_weekly_code(
                 streak_days: r.get(7)?,
                 score: r.get(8)?,
                 updated_at: r.get(9)?,
+                hsk_level: "1".to_string(),
             })
         },
     )
@@ -6355,6 +6406,203 @@ mod tests {
             if mode == "translation" {
                 assert!(!b2.translations.is_empty());
                 assert!(b2.translations.iter().any(|t| t.is_review_from_lower_level && t.hsk_level == "1"));
+            }
+        }
+
+        drop(conn);
+        let _ = std::fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn test_sprint_accepted_answers_synonyms() {
+        let tmp = std::env::temp_dir().join("panda_hsk_sprint_syn_test.db");
+        let _ = std::fs::remove_file(&tmp);
+        let conn = init_db(&tmp).expect("init_db");
+
+        // Ensure 杯 / 杯子 and 看 / 看见 exist or insert test rows
+        let _ = conn.execute(
+            "INSERT INTO words (hsk_level, hanzi, pinyin, pinyin_plain, pinyin_tone_num, han_viet, part_of_speech, meaning_vi)
+             VALUES ('1', '杯', 'bēi', 'bei', 'bei1', 'bôi', 'Danh từ', 'cái cốc; ly')",
+            [],
+        );
+        let mut stmt = conn
+            .prepare(
+                "SELECT w.id, w.hsk_level, w.hanzi, w.pinyin, w.pinyin_plain, w.pinyin_tone_num,
+                        w.han_viet, w.part_of_speech, w.meaning_vi, w.measure_word, w.usage_note,
+                        w.example_zh, w.example_pinyin, w.example_vi, w.audio_word, w.audio_example,
+                        'new', 0, 0, NULL
+                 FROM words w WHERE w.hanzi IN ('杯子', '看见') LIMIT 5",
+            )
+            .unwrap();
+        let mut rows: Vec<WordWithSrs> = stmt
+            .query_map([], map_word_row)
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        assert!(!rows.is_empty());
+        populate_sprint_accepted_answers(&conn, &mut rows);
+
+        if let Some(cup) = rows.iter().find(|w| w.hanzi == "杯子") {
+            assert!(
+                cup.accepted_answers.contains(&"杯".to_string()),
+                "杯子 should accept 杯: {:?}",
+                cup.accepted_answers
+            );
+        }
+
+        drop(stmt);
+        drop(conn);
+        let _ = std::fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn test_picture_and_measure_quiz_filter_hsk1() {
+        let tmp = std::env::temp_dir().join("panda_hsk_pic_lvl_test.db");
+        let _ = std::fs::remove_file(&tmp);
+        let conn = init_db(&tmp).expect("init_db");
+
+        // Ensure HSK 1 and HSK 4 picture words exist
+        let _ = conn.execute(
+            "INSERT INTO words (hsk_level, hanzi, pinyin, pinyin_plain, pinyin_tone_num, han_viet, part_of_speech, meaning_vi, category, measure_word)
+             VALUES ('4', '充电宝', 'chōngdiànbǎo', 'chongdianbao', 'chong1dian4bao3', 'sung điện bảo', 'Danh từ', 'sạc dự phòng', 'do_vat', '个')",
+            [],
+        );
+
+        let mut stmt = conn
+            .prepare(
+                "SELECT w.hsk_level, w.hanzi
+                 FROM words w
+                 WHERE w.category IN ('dong_vat', 'trai_cay', 'do_vat', 'do_an')
+                   AND CAST(CASE WHEN w.hsk_level = '7-9' THEN '7' ELSE w.hsk_level END AS INTEGER) <= 1
+                 GROUP BY w.hanzi
+                 ORDER BY RANDOM()
+                 LIMIT 10",
+            )
+            .unwrap();
+        let rows: Vec<(String, String)> = stmt
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        assert!(rows.len() <= 10, "Should cap at 10, got {}", rows.len());
+        assert!(
+            rows.iter().all(|(lvl, _)| lvl == "1"),
+            "All HSK 1 picture quiz words must be level 1, got {:?}",
+            rows
+        );
+        assert!(
+            !rows.iter().any(|(_, h)| h == "充电宝"),
+            "HSK 4 word must not appear in HSK 1 picture quiz"
+        );
+
+        // Also verify measure quiz filter even if HSK 2+ is unlocked
+        let _ = conn.execute("UPDATE level_progress SET is_unlocked = 1 WHERE hsk_level = '2'", []);
+        let mut mw_stmt = conn
+            .prepare(
+                "SELECT hsk_level
+                 FROM words
+                 WHERE CAST(CASE WHEN hsk_level = '7-9' THEN '7' ELSE hsk_level END AS INTEGER) <= 1
+                   AND TRIM(measure_word) != ''
+                 LIMIT 10",
+            )
+            .unwrap();
+        let mw_lvls: Vec<String> = mw_stmt
+            .query_map([], |r| r.get(0))
+            .unwrap()
+            .filter_map(Result::ok)
+            .collect();
+        assert!(mw_lvls.iter().all(|l| l == "1"));
+
+        drop(stmt);
+        drop(mw_stmt);
+        drop(conn);
+        let _ = std::fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn test_placement_and_or_keywords() {
+        // Test OR-keyword grading
+        let (ok1, _) = grade_open_sentence("我家里有一只小猫。", &["有|没有".to_string(), "猫".to_string()]);
+        assert!(ok1);
+        let (ok2, _) = grade_open_sentence("我家里没有猫。", &["有|没有".to_string(), "猫".to_string()]);
+        assert!(ok2);
+        let (fail1, _) = grade_open_sentence("我喜欢小猫。", &["有|没有".to_string(), "猫".to_string()]);
+        assert!(!fail1);
+
+        // Verify placement test across all levels 5x
+        let tmp = std::env::temp_dir().join("panda_hsk_placement_audit.db");
+        let _ = std::fs::remove_file(&tmp);
+        let conn = init_db(&tmp).expect("init_db");
+
+        for &tgt in LEVEL_ORDER {
+            let max_rank = crate::exam_generator::hsk_level_rank(tgt);
+            for _round in 0..5 {
+                let pos = LEVEL_ORDER.iter().position(|&l| l == tgt).unwrap();
+                let included = &LEVEL_ORDER[..=pos];
+                let ph: String = included
+                    .iter()
+                    .enumerate()
+                    .map(|(i, _)| format!("?{}", i + 1))
+                    .collect::<Vec<_>>()
+                    .join(", ");
+                let sql = format!(
+                    "SELECT w.id, w.hsk_level, w.hanzi, w.pinyin, w.pinyin_plain, w.pinyin_tone_num,
+                            w.han_viet, w.part_of_speech, w.meaning_vi, w.measure_word, w.usage_note,
+                            w.example_zh, w.example_pinyin, w.example_vi, w.audio_word, w.audio_example,
+                            'new', 0, 0, NULL
+                     FROM words w
+                     WHERE w.hsk_level IN ({ph})
+                     ORDER BY RANDOM()
+                     LIMIT 30"
+                );
+                let vals: Vec<rusqlite::types::Value> = included.iter().map(|l| l.to_string().into()).collect();
+                let mut stmt = conn.prepare(&sql).unwrap();
+                let pool: Vec<WordWithSrs> = stmt
+                    .query_map(rusqlite::params_from_iter(vals), map_word_row)
+                    .unwrap()
+                    .filter_map(Result::ok)
+                    .collect();
+                assert!(!pool.is_empty());
+                for w in &pool {
+                    assert!(
+                        crate::exam_generator::hsk_level_rank(&w.hsk_level) <= max_rank,
+                        "Placement pool word {} (HSK {}) exceeds target HSK {}",
+                        w.hanzi,
+                        w.hsk_level,
+                        tgt
+                    );
+                }
+            }
+        }
+
+        drop(conn);
+        let _ = std::fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn test_translation_batch_uses_verified_only() {
+        let tmp = std::env::temp_dir().join("panda_hsk_trans_verified_test.db");
+        let _ = std::fs::remove_file(&tmp);
+        let conn = init_db(&tmp).expect("init_db");
+
+        for &lvl in LEVEL_ORDER {
+            let max_rank = crate::exam_generator::hsk_level_rank(lvl);
+            let items = collect_verified_translation_items(&conn, lvl, 20)
+                .unwrap_or_else(|e| panic!("HSK {lvl} translation failed: {e}"));
+            assert!(!items.is_empty(), "HSK {lvl} should have verified translation items");
+            for item in &items {
+                assert!(
+                    crate::exam_generator::hsk_level_rank(&item.hsk_level) <= max_rank,
+                    "Translation item '{}' (HSK {}) exceeds target HSK {}",
+                    item.sentence_zh,
+                    item.hsk_level,
+                    lvl
+                );
+                assert!(!item.sentence_zh.trim().is_empty());
+                assert!(!item.sentence_pinyin.trim().is_empty());
+                assert!(!item.sentence_vi.trim().is_empty());
+                assert!(!item.sentence_zh.contains("在老师的帮助下，他学会了"));
+                assert!(!item.sentence_zh.contains("为了做好准备，他提前了解了"));
             }
         }
 

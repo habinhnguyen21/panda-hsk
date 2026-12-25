@@ -1,0 +1,33 @@
+{
+  "0.1.2": {
+    "date": "25/12/2026",
+    "title": "Nâng cấp kho đề thi HSK 1–9, chống cày điểm & tối ưu mini-game",
+    "items": [
+      "Mở rộng kho đề Thi lên cấp: 24 bài đọc hiểu (120 câu) và 80 câu tình huống tự nhiên cho HSK 1–9, sửa thứ tự Phần I/II ở Test 3 và nút Tạo đề mới",
+      "Làm sạch câu Luyện dịch Trung ↔ Việt: ưu tiên hội thoại thật và câu ví dụ đã kiểm duyệt, loại bỏ câu ghép máy móc",
+      "Nâng cấp Đua tốc độ 60s chấp nhận từ đồng nghĩa (杯/杯子, 看/看见...) kèm gợi ý từ loại & số chữ",
+      "Lọc chặt Nhìn hình đoán chữ và Phản xạ 10 giây đúng cấp đang học, giới hạn 10 câu/lượt",
+      "Áp dụng bảng điểm Bảng vàng thi đua chống cày theo trần ngày, hệ số trình độ HSK 1–9 và bảng giải thích cách tính điểm"
+    ]
+  },
+  "0.1.1": {
+    "date": "25/12/2026",
+    "title": "Bản cập nhật tối ưu trải nghiệm & chuẩn hóa đề thi",
+    "items": [
+      "Chuẩn hóa đề thi lên cấp theo cấu trúc HSK 3.0 (Nghe · Đọc · Viết), đánh số lại 1→N và loại bỏ câu vô nghĩa",
+      "Thêm giải thích chi tiết sau khi nộp bài và lịch sử xem lại 10 đề thi gần nhất",
+      "Tinh gọn màn hình Tổng quan và tách riêng mục Thi lên cấp",
+      "Mở miễn phí toàn bộ 8 giao diện pastel và bỏ điểm lá tre",
+      "Nâng cấp Bảng vàng thi đua (Top 3 chăm chỉ & Top 3 cần cố gắng) đồng bộ tự động",
+      "Thêm popup Điểm danh ngày và thông báo nhắc học hằng ngày"
+    ]
+  },
+  "0.1.0": {
+    "date": "24/12/2026",
+    "title": "Phiên bản đầu tiên",
+    "items": [
+      "Ra mắt Panda HSK 3.0 với lộ trình HSK 1–6 và không gian cao cấp HSK 7–9",
+      "Học theo lô 5 từ, luyện gõ Pinyin IME, luyện dịch và đọc hội thoại tương tác"
+    ]
+  }
+}
