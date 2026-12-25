@@ -162,6 +162,16 @@ pub struct ExamQuestion {
     pub required_keywords: Vec<String>,
     pub sample_answer_zh: String,
     pub explanation_vi: String,
+    #[serde(default)]
+    pub translation_vi: String,
+    #[serde(default)]
+    pub error_highlight: String,
+    #[serde(default)]
+    pub corrected_zh: String,
+    #[serde(default)]
+    pub corrected_pinyin: String,
+    #[serde(default)]
+    pub grammar_tip: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -187,6 +197,16 @@ pub struct ExamQuestionResult {
     pub correct_answer: String,
     pub sample_answer_zh: String,
     pub explanation_vi: String,
+    #[serde(default)]
+    pub translation_vi: String,
+    #[serde(default)]
+    pub error_highlight: String,
+    #[serde(default)]
+    pub corrected_zh: String,
+    #[serde(default)]
+    pub corrected_pinyin: String,
+    #[serde(default)]
+    pub grammar_tip: String,
     pub is_correct: bool,
     pub feedback: String,
 }
@@ -612,8 +632,44 @@ pub struct RecentExamAttempt {
     pub score_percent: f64,
     pub correct_count: i64,
     pub total_questions: i64,
+    #[serde(default)]
+    pub duration_sec: i32,
     pub passed: bool,
     pub created_at: String,
+    #[serde(default)]
+    pub has_detail: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExamAttemptQuestionSnapshot {
+    pub question_id: i64,
+    pub order_index: i32,
+    pub part_code: String,
+    pub prompt_zh: String,
+    pub prompt_pinyin: String,
+    pub prompt_vi: String,
+    pub user_answer: String,
+    pub correct_answer: String,
+    pub sample_answer_zh: String,
+    pub is_correct: bool,
+    pub feedback: String,
+    pub explanation_vi: String,
+    #[serde(default)]
+    pub translation_vi: String,
+    #[serde(default)]
+    pub error_highlight: String,
+    #[serde(default)]
+    pub corrected_zh: String,
+    #[serde(default)]
+    pub corrected_pinyin: String,
+    #[serde(default)]
+    pub grammar_tip: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct ExamAttemptDetail {
+    pub attempt: RecentExamAttempt,
+    pub items: Vec<ExamAttemptQuestionSnapshot>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -621,4 +677,67 @@ pub struct VocabHubCounts {
     pub words_count: i64,
     pub measure_words_count: i64,
     pub confusable_pairs_count: i64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct TtsScriptTurn {
+    #[serde(default)]
+    pub speaker: String,
+    #[serde(default)]
+    pub text_zh: String,
+    #[serde(default)]
+    pub pause_ms: i32,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct ExamRubric {
+    #[serde(default)]
+    pub min_chars: usize,
+    #[serde(default)]
+    pub max_chars: usize,
+    #[serde(default)]
+    pub criteria: Vec<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Hsk30MockQuestion {
+    pub id: i64,
+    pub hsk_level: String,
+    pub part_code: String,
+    pub order_index: i32,
+    pub skill: String,
+    pub difficulty: String,
+    pub topic_tag: String,
+    pub prompt_zh: String,
+    pub prompt_pinyin: String,
+    pub prompt_vi: String,
+    pub tts_script: Vec<TtsScriptTurn>,
+    pub options: Vec<String>,
+    pub options_pinyin: Vec<String>,
+    pub required_keywords: Vec<String>,
+    pub sample_answer_zh: String,
+    pub explanation_vi: String,
+    pub rubric: ExamRubric,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct Hsk30MockExamPayload {
+    pub hsk_level: String,
+    pub passages: Vec<ExamPassage>,
+    pub questions: Vec<Hsk30MockQuestion>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct LeaderboardSyncPayload {
+    pub api_url: String,
+    pub group_code: String,
+    pub user_id: String,
+    pub week_key: String,
+    pub current_week_key: String,
+    pub member_name: String,
+    pub words_reviewed: i64,
+    pub lessons_completed: i64,
+    pub typing_accuracy: f64,
+    pub streak_days: i64,
+    pub score: i64,
 }

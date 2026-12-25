@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Check, Lock, Palette, Sparkles, X } from 'lucide-react';
-import { applyPandaTheme, unlockPandaTheme } from '../api/tauri';
+import { Check, Palette, Sparkles, X } from 'lucide-react';
+import { applyPandaTheme } from '../api/tauri';
 import type { PandaProfile } from '../types';
 import { PandaLogo } from './PandaLogo';
 
@@ -129,7 +129,6 @@ export const PandaShopModal: React.FC<PandaShopModalProps> = ({
   isOpen,
   onClose,
   profile,
-  devMode = false,
   onProfileUpdated,
 }) => {
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -141,12 +140,8 @@ export const PandaShopModal: React.FC<PandaShopModalProps> = ({
     setErrorMsg(null);
     setBusyId(theme.id);
     try {
-      const unlocked = profile.unlocked_themes.includes(theme.id);
-      if (!unlocked) {
-        const next = await unlockPandaTheme(theme.id, devMode);
-        onProfileUpdated(next);
-      } else if (profile.active_theme !== theme.id) {
-        const next = await applyPandaTheme(theme.id, devMode);
+      if (profile.active_theme !== theme.id) {
+        const next = await applyPandaTheme(theme.id, true);
         onProfileUpdated(next);
       }
     } catch (err) {
@@ -162,24 +157,21 @@ export const PandaShopModal: React.FC<PandaShopModalProps> = ({
         {/* Header */}
         <div className="px-5 py-3.5 bg-[#FBF4E9] border-b border-[#EDE2D3] flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="hidden sm:block w-52 shrink-0">
-              <PandaLogo bambooLeaves={profile.bamboo_leaves} />
+            <div className="hidden sm:block w-48 shrink-0">
+              <PandaLogo />
             </div>
             <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-extrabold text-[#3E322C] flex items-center gap-2">
                 <Palette className="w-5 h-5 text-[#E85D75] shrink-0" />
-                <span className="truncate">Bộ sưu tập Hình nền & Giao diện</span>
+                <span className="truncate">Chọn giao diện (8 chủ đề)</span>
               </h2>
               <p className="text-xs font-semibold text-[#7C6E66]">
-                Mở khóa các bảng màu dịu mắt bằng lá tre tích lũy khi học
+                Chọn bảng màu dịu mắt yêu thích để áp dụng ngay lập tức
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <div className="px-3 py-1.5 rounded-full bg-[#D8F3DC] border border-[#A7DFB2] text-xs font-extrabold text-[#1B4332]">
-              Hiện có: {profile.bamboo_leaves} lá tre
-            </div>
             <button
               type="button"
               onClick={onClose}
@@ -192,12 +184,10 @@ export const PandaShopModal: React.FC<PandaShopModalProps> = ({
 
         {/* Body */}
         <div className="p-5 overflow-y-auto space-y-4">
-          <div className="rounded-2xl bg-[#FFF9D6]/80 border border-[#EED874] px-4 py-2.5 text-xs font-bold text-[#6B5000] flex items-center gap-2">
-            <Sparkles className="w-4 h-4 shrink-0 text-[#D97706]" />
+          <div className="rounded-2xl bg-[#EAF7EC] border border-[#A7DFB2] px-4 py-2.5 text-xs font-bold text-[#1B4332] flex items-center gap-2">
+            <Sparkles className="w-4 h-4 shrink-0 text-[#2E9E5B]" />
             <span>
-              {devMode
-                ? 'Chế độ xem trước đang bật: Bạn có thể bấm dùng thử MIỄN PHÍ toàn bộ 8 giao diện!'
-                : 'Kiếm lá tre: Học từ (+2), Đạt mục tiêu ngày (+15), Gõ đúng (+2, Combo x5 thêm +5), Đậu Test 1/2/3 (+30/+40/+80).'}
+              Tất cả 8 chủ đề giao diện đều được mở khóa miễn phí — bấm vào bất kỳ chủ đề nào để áp dụng ngay!
             </span>
           </div>
 
@@ -209,9 +199,7 @@ export const PandaShopModal: React.FC<PandaShopModalProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {THEMES.map((theme) => {
-              const unlocked = profile.unlocked_themes.includes(theme.id);
               const isActive = profile.active_theme === theme.id;
-              const canAfford = devMode || profile.bamboo_leaves >= theme.cost;
 
               return (
                 <div
@@ -272,31 +260,20 @@ export const PandaShopModal: React.FC<PandaShopModalProps> = ({
 
                   <button
                     type="button"
-                    disabled={busyId === theme.id || isActive || (!unlocked && !canAfford)}
+                    disabled={busyId === theme.id || isActive}
                     onClick={() => void handleAction(theme)}
                     className={`px-3 py-1.5 rounded-full border text-xs font-extrabold shrink-0 transition cursor-pointer disabled:cursor-not-allowed ${
                       isActive
                         ? 'bg-[#1B4332] border-[#1B4332] text-white'
-                        : unlocked
-                        ? 'bg-[#CFE8FF] hover:bg-[#B8DCFF] border-[#9CCBFF] text-[#1D4E78]'
-                        : canAfford
-                        ? 'bg-[#FFF3B0] hover:bg-[#FCEB8A] border-[#E5C95C] text-[#5C4E46]'
-                        : 'bg-[#F3EBE1] border-[#DFD2C3] text-[#8C7B70] opacity-75'
+                        : 'bg-[#CFE8FF] hover:bg-[#B8DCFF] border-[#9CCBFF] text-[#1D4E78]'
                     }`}
                   >
                     {isActive ? (
                       <span className="inline-flex items-center gap-1">
                         <Check className="w-3.5 h-3.5" /> Đang dùng
                       </span>
-                    ) : unlocked ? (
-                      'Áp dụng'
-                    ) : devMode ? (
-                      'Dùng thử'
                     ) : (
-                      <span className="inline-flex items-center gap-1">
-                        {!canAfford && <Lock className="w-3 h-3" />}
-                        {theme.cost} lá tre
-                      </span>
+                      'Áp dụng'
                     )}
                   </button>
                 </div>

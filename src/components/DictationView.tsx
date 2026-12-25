@@ -6,7 +6,6 @@ import {
   Eye,
   Headphones,
   RotateCcw,
-  Sparkles,
   Volume2,
 } from 'lucide-react';
 import {
@@ -441,11 +440,6 @@ export const DictationView: React.FC<DictationViewProps> = ({
                   </span>
                 )}
 
-                {graded.accuracy >= 90 && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#D8F3DC] text-xs font-extrabold text-[#1B4332]">
-                    <Sparkles className="w-3.5 h-3.5" /> +3 lá tre 🎋
-                  </span>
-                )}
               </div>
 
               <button

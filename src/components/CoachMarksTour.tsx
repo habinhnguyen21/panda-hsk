@@ -15,8 +15,8 @@ interface TourStep {
 const TOUR_STEPS: TourStep[] = [
   {
     target: 'panda-logo',
-    title: '1. Bé Gấu Trúc & Lá Tre',
-    desc: 'Học tập, gõ đúng và vượt chốt chặng để kiếm lá tre! Bấm vào bé gấu trúc để mở Cửa hàng phụ kiện dễ thương.',
+    title: '1. Bé Gấu Trúc & Chọn Giao Diện',
+    desc: 'Bấm vào bé gấu trúc để mở bảng Chọn giao diện (8 chủ đề) miễn phí và đổi màu nền theo sở thích của bạn.',
   },
   {
     target: 'nav-learn_type',

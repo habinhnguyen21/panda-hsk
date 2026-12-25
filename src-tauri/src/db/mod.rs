@@ -2,6 +2,7 @@ pub mod seed;
 pub mod seed_confusable;
 pub mod seed_dialogues;
 pub mod seed_exam;
+pub mod seed_hsk30;
 pub mod seed_themes;
 pub mod seed_translation;
 
@@ -105,7 +106,12 @@ fn init_content_schema_and_seed(conn: &Connection) -> Result<(), String> {
             correct_answer TEXT NOT NULL DEFAULT '',
             required_keywords_json TEXT NOT NULL DEFAULT '[]',
             sample_answer_zh TEXT NOT NULL DEFAULT '',
-            explanation_vi TEXT NOT NULL DEFAULT ''
+            explanation_vi TEXT NOT NULL DEFAULT '',
+            translation_vi TEXT NOT NULL DEFAULT '',
+            error_highlight TEXT NOT NULL DEFAULT '',
+            corrected_zh TEXT NOT NULL DEFAULT '',
+            corrected_pinyin TEXT NOT NULL DEFAULT '',
+            grammar_tip TEXT NOT NULL DEFAULT ''
         );
 
         CREATE TABLE IF NOT EXISTS translation_exercises (
@@ -226,14 +232,53 @@ fn init_content_schema_and_seed(conn: &Connection) -> Result<(), String> {
     let _ = conn.execute("ALTER TABLE exam_word_banks ADD COLUMN words_pinyin_json TEXT NOT NULL DEFAULT '[]'", []);
     let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN prompt_pinyin TEXT NOT NULL DEFAULT ''", []);
     let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN options_pinyin_json TEXT NOT NULL DEFAULT '[]'", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN translation_vi TEXT NOT NULL DEFAULT ''", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN error_highlight TEXT NOT NULL DEFAULT ''", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN corrected_zh TEXT NOT NULL DEFAULT ''", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN corrected_pinyin TEXT NOT NULL DEFAULT ''", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN grammar_tip TEXT NOT NULL DEFAULT ''", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN skill TEXT NOT NULL DEFAULT 'reading'", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN difficulty TEXT NOT NULL DEFAULT 'medium'", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN topic_tag TEXT NOT NULL DEFAULT 'chung'", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN tts_script_json TEXT NOT NULL DEFAULT '[]'", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN rubric_json TEXT NOT NULL DEFAULT '{}'", []);
+    let _ = conn.execute("ALTER TABLE exam_questions ADD COLUMN status TEXT NOT NULL DEFAULT 'approved'", []);
+    let _ = conn.execute("ALTER TABLE exam_passages ADD COLUMN skill TEXT NOT NULL DEFAULT 'reading'", []);
+    let _ = conn.execute("ALTER TABLE exam_passages ADD COLUMN difficulty TEXT NOT NULL DEFAULT 'medium'", []);
+    let _ = conn.execute("ALTER TABLE exam_passages ADD COLUMN topic_tag TEXT NOT NULL DEFAULT 'chung'", []);
+    let _ = conn.execute("ALTER TABLE exam_passages ADD COLUMN status TEXT NOT NULL DEFAULT 'approved'", []);
+    let _ = conn.execute("ALTER TABLE dialogues ADD COLUMN difficulty TEXT NOT NULL DEFAULT 'easy'", []);
+    let _ = conn.execute("ALTER TABLE dialogues ADD COLUMN tts_speed REAL NOT NULL DEFAULT 1.0", []);
+    let _ = conn.execute("ALTER TABLE dialogues ADD COLUMN status TEXT NOT NULL DEFAULT 'approved'", []);
+    let _ = conn.execute_batch(
+        "
+        CREATE TABLE IF NOT EXISTS exam_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id TEXT NOT NULL DEFAULT 'default',
+            hsk_level TEXT NOT NULL,
+            exam_session_id TEXT NOT NULL,
+            question_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_exam_q_filter
+            ON exam_questions(hsk_level, skill, part_code, difficulty, status);
+        CREATE INDEX IF NOT EXISTS idx_exam_history_user_lvl
+            ON exam_history(user_id, hsk_level, created_at);
+        ",
+    );
     let _ = conn.execute("ALTER TABLE words ADD COLUMN category TEXT NOT NULL DEFAULT 'chung'", []);
 
+    let _ = conn.execute(
+        "DELETE FROM exam_questions WHERE test_number IN (1, 2, 3) AND (prompt_zh LIKE '%我每天都会认真%' OR prompt_zh LIKE '%在老师的帮助%')",
+        [],
+    );
     seed::seed_initial_data(conn)?;
     seed_exam::seed_hsk3_exam(conn)?;
     seed_translation::seed_translation_exercises(conn)?;
     seed_confusable::seed_confusable_pairs(conn)?;
     seed_themes::seed_themed_words(conn)?;
     seed_dialogues::seed_dialogues_if_empty(conn)?;
+    seed_hsk30::seed_hsk30_bundle(conn)?;
     Ok(())
 }
 
@@ -306,7 +351,8 @@ fn init_user_schema(conn: &Connection) -> Result<(), String> {
             correct_count INTEGER NOT NULL,
             duration_sec INTEGER NOT NULL,
             passed INTEGER NOT NULL,
-            created_at TEXT NOT NULL
+            created_at TEXT NOT NULL,
+            detail_json TEXT
         );
 
         CREATE TABLE IF NOT EXISTS exam_attempts (
@@ -318,7 +364,8 @@ fn init_user_schema(conn: &Connection) -> Result<(), String> {
             total_questions INTEGER NOT NULL,
             duration_sec INTEGER NOT NULL,
             passed INTEGER NOT NULL,
-            created_at TEXT NOT NULL
+            created_at TEXT NOT NULL,
+            detail_json TEXT
         );
 
         CREATE TABLE IF NOT EXISTS app_settings (
@@ -411,6 +458,7 @@ fn init_user_schema(conn: &Connection) -> Result<(), String> {
     let _ = conn.execute("ALTER TABLE level_progress ADD COLUMN measure_quiz_passed INTEGER NOT NULL DEFAULT 0", []);
     let _ = conn.execute("ALTER TABLE level_progress ADD COLUMN picture_quiz_passed INTEGER NOT NULL DEFAULT 0", []);
     let _ = conn.execute("ALTER TABLE level_progress ADD COLUMN test3_ready_notified INTEGER NOT NULL DEFAULT 0", []);
+    let _ = conn.execute("ALTER TABLE exam_attempts ADD COLUMN detail_json TEXT", []);
     let _ = conn.execute("ALTER TABLE user_profile ADD COLUMN is_vip_oanh INTEGER NOT NULL DEFAULT 0", []);
     let _ = conn.execute("ALTER TABLE user_profile ADD COLUMN vip_gift_claimed INTEGER NOT NULL DEFAULT 0", []);
     let _ = conn.execute("ALTER TABLE user_profile ADD COLUMN birthday_shown_year INTEGER NOT NULL DEFAULT 0", []);

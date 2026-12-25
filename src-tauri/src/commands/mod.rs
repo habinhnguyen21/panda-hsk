@@ -3,9 +3,10 @@ use crate::db::DbState;
 use crate::models::{
     AdaptiveBatchPayload, AdaptiveWordItem, AudioCacheInfo, AudioImportResult, AudioLevelStat,
     AudioPayload, CharacterFamilyResponse, ConfusableItem, ConfusablePair, ConfusableQuickQuiz,
-    DailyQuestState, DialogueItem, DialogueLine, ExamAnswerInput, ExamBundleInput, ExamImportResult, ExamPassage, ExamQuestion,
-    ExamQuestionResult, ExamSubmitResponse, ExamTestPayload, ExamWordBank, ImportResult,
-    ImportWordInput, LessonSummary, LevelProgressState, LevelRoadmap, MarkModeCompletedResponse, MeasureQuizQuestion, MeasureWord, PandaProfile,
+    DailyQuestState, DialogueItem, DialogueLine, ExamAnswerInput, ExamAttemptDetail,
+    ExamAttemptQuestionSnapshot, ExamBundleInput, ExamImportResult, ExamPassage, ExamQuestion,
+    ExamQuestionResult, ExamRubric, ExamSubmitResponse, ExamTestPayload, ExamWordBank,
+    Hsk30MockExamPayload, Hsk30MockQuestion, ImportResult, ImportWordInput, LeaderboardSyncPayload, LessonSummary, LevelProgressState, LevelRoadmap, MarkModeCompletedResponse, MeasureQuizQuestion, MeasureWord, PandaProfile,
     PlacementSubmitResponse, QuickReviewCompleteResponse, QuickReviewSession, ReminderSettings,
     ReminderTriggerResult, RoadmapSummary, SprintBestRecord, SprintSaveResponse,
     StudyHeatmapResponse, StudyStats, HeatmapDay,
@@ -441,22 +442,8 @@ pub fn get_measure_words(
     Ok(out)
 }
 
-fn award_bamboo_leaves(conn: &Connection, amount: i64) {
-    if amount <= 0 {
-        return;
-    }
-    let _ = conn.execute(
-        "INSERT OR IGNORE INTO panda_profile (id, bamboo_leaves, total_earned, active_theme, unlocked_themes_json)
-         VALUES (1, 0, 0, 'cream', '[\"cream\"]')",
-        [],
-    );
-    let _ = conn.execute(
-        "UPDATE panda_profile
-         SET bamboo_leaves = bamboo_leaves + ?1,
-             total_earned = total_earned + ?1
-         WHERE id = 1",
-        params![amount],
-    );
+fn award_bamboo_leaves(_conn: &Connection, _amount: i64) {
+    // Hệ thống điểm lá tre đã được gỡ bỏ theo yêu cầu thiết kế mới.
 }
 
 fn record_word_error(conn: &Connection, word_id: i64, source: &str) {
@@ -1626,7 +1613,8 @@ pub fn get_exam_test(
             "SELECT id, hsk_level, test_number, part_code, order_index,
                     passage_id, word_bank_id, image_path,
                     prompt_zh, prompt_pinyin, prompt_vi, options_json, options_pinyin_json,
-                    required_keywords_json, sample_answer_zh, explanation_vi
+                    required_keywords_json, sample_answer_zh, explanation_vi,
+                    translation_vi, error_highlight, corrected_zh, corrected_pinyin, grammar_tip
              FROM exam_questions
              WHERE hsk_level = ?1 AND test_number = ?2
              ORDER BY order_index ASC, id ASC",
@@ -1655,6 +1643,11 @@ pub fn get_exam_test(
                 required_keywords: serde_json::from_str(&req_kw_str).unwrap_or_default(),
                 sample_answer_zh: r.get(14)?,
                 explanation_vi: r.get(15)?,
+                translation_vi: r.get(16).unwrap_or_default(),
+                error_highlight: r.get(17).unwrap_or_default(),
+                corrected_zh: r.get(18).unwrap_or_default(),
+                corrected_pinyin: r.get(19).unwrap_or_default(),
+                grammar_tip: r.get(20).unwrap_or_default(),
             })
         })
         .map_err(|e| format!("Query exam_questions error: {e}"))?
@@ -1730,24 +1723,50 @@ pub fn submit_exam_attempt(
 
     let mut stmt = conn
         .prepare(
-            "SELECT id, part_code, order_index, prompt_zh, correct_answer, required_keywords_json, sample_answer_zh, explanation_vi
+            "SELECT id, part_code, order_index, prompt_zh, prompt_pinyin, prompt_vi,
+                    correct_answer, required_keywords_json,
+                    sample_answer_zh, explanation_vi, translation_vi, error_highlight,
+                    corrected_zh, corrected_pinyin, grammar_tip
              FROM exam_questions
              WHERE hsk_level = ?1 AND test_number = ?2
              ORDER BY order_index ASC, id ASC",
         )
         .map_err(|e| format!("Prepare grade error: {e}"))?;
 
-    let rows: Vec<(i64, String, i32, String, String, String, String, String)> = stmt
+    let rows: Vec<(
+        i64,
+        String,
+        i32,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+    )> = stmt
         .query_map(params![lvl, test_number], |r| {
             Ok((
                 r.get(0)?,
                 r.get(1)?,
                 r.get(2)?,
                 r.get(3)?,
-                r.get(4)?,
-                r.get(5)?,
+                r.get(4).unwrap_or_default(),
+                r.get(5).unwrap_or_default(),
                 r.get(6)?,
                 r.get(7)?,
+                r.get(8)?,
+                r.get(9)?,
+                r.get(10).unwrap_or_default(),
+                r.get(11).unwrap_or_default(),
+                r.get(12).unwrap_or_default(),
+                r.get(13).unwrap_or_default(),
+                r.get(14).unwrap_or_default(),
             ))
         })
         .map_err(|e| format!("Query grade error: {e}"))?
@@ -1757,8 +1776,26 @@ pub fn submit_exam_attempt(
     let total_questions = rows.len() as i32;
     let mut correct_count = 0i32;
     let mut results = Vec::with_capacity(rows.len());
+    let mut snapshots = Vec::with_capacity(rows.len());
 
-    for (qid, part_code, order_index, prompt_zh, correct_answer, req_kw_json, sample_answer_zh, explanation_vi) in rows {
+    for (
+        qid,
+        part_code,
+        order_index,
+        prompt_zh,
+        prompt_pinyin,
+        prompt_vi,
+        correct_answer,
+        req_kw_json,
+        sample_answer_zh,
+        explanation_vi,
+        translation_vi,
+        error_highlight,
+        corrected_zh,
+        corrected_pinyin,
+        grammar_tip,
+    ) in rows
+    {
         let user_ans = answer_map.get(&qid).cloned().unwrap_or_default();
         let req_kw: Vec<String> = serde_json::from_str(&req_kw_json).unwrap_or_default();
 
@@ -1770,8 +1807,39 @@ pub fn submit_exam_attempt(
             let ok = !norm_user.is_empty() && norm_user == norm_corr;
             let fb = if ok {
                 "Chính xác".to_string()
+            } else if norm_user.is_empty() {
+                format!("Bạn chưa trả lời câu này. Đáp án đúng: {norm_corr}")
             } else {
-                format!("Đáp án đúng: {norm_corr}")
+                match part_code.as_str() {
+                    "reading_tf" => format!(
+                        "Bạn chọn \"{norm_user}\", nhưng đối chiếu đoạn văn thì đáp án đúng là \"{norm_corr}\"."
+                    ),
+                    "grammar_error" => format!(
+                        "Bạn chọn \"{norm_user}\" (câu này đúng ngữ pháp). Câu sai ngữ pháp thực sự là \"{norm_corr}\"."
+                    ),
+                    "fill_blank" => {
+                        let user_word_info = conn
+                            .query_row(
+                                "SELECT pinyin, meaning_vi FROM words WHERE hanzi = ?1 LIMIT 1",
+                                params![norm_user],
+                                |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)),
+                            )
+                            .ok();
+                        if let Some((u_py, u_vi)) = user_word_info {
+                            format!(
+                                "Bạn điền \"{norm_user}\" ({u_py} — {u_vi}), nhưng ngữ cảnh câu cần từ \"{norm_corr}\"."
+                            )
+                        } else {
+                            format!(
+                                "Bạn điền \"{norm_user}\", nhưng ngữ cảnh câu cần từ \"{norm_corr}\"."
+                            )
+                        }
+                    }
+                    "sentence_order" => format!(
+                        "Thứ tự bạn xếp ({norm_user}) chưa đúng trật tự ngữ pháp tiếng Trung. Thứ tự đúng: {norm_corr}."
+                    ),
+                    _ => format!("Đáp án đúng: {norm_corr}"),
+                }
             };
             (ok, fb)
         };
@@ -1814,6 +1882,26 @@ pub fn submit_exam_attempt(
             }
         }
 
+        snapshots.push(ExamAttemptQuestionSnapshot {
+            question_id: qid,
+            order_index,
+            part_code: part_code.clone(),
+            prompt_zh: prompt_zh.clone(),
+            prompt_pinyin,
+            prompt_vi,
+            user_answer: user_ans.clone(),
+            correct_answer: correct_answer.clone(),
+            sample_answer_zh: sample_answer_zh.clone(),
+            is_correct,
+            feedback: feedback.clone(),
+            explanation_vi: explanation_vi.clone(),
+            translation_vi: translation_vi.clone(),
+            error_highlight: error_highlight.clone(),
+            corrected_zh: corrected_zh.clone(),
+            corrected_pinyin: corrected_pinyin.clone(),
+            grammar_tip: grammar_tip.clone(),
+        });
+
         results.push(ExamQuestionResult {
             question_id: qid,
             order_index,
@@ -1821,6 +1909,11 @@ pub fn submit_exam_attempt(
             correct_answer,
             sample_answer_zh,
             explanation_vi,
+            translation_vi,
+            error_highlight,
+            corrected_zh,
+            corrected_pinyin,
+            grammar_tip,
             is_correct,
             feedback,
         });
@@ -1835,13 +1928,22 @@ pub fn submit_exam_attempt(
     };
     let passed = score_percent >= threshold;
     let now_iso = Utc::now().to_rfc3339();
+    let detail_json = serde_json::to_string(&snapshots).ok();
 
     conn.execute(
-        "INSERT INTO exam_attempts (hsk_level, test_number, score_percent, correct_count, total_questions, duration_sec, passed, created_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
-        params![lvl, test_number, score_percent, correct_count, total_questions, duration_sec, if passed { 1 } else { 0 }, now_iso],
+        "INSERT INTO exam_attempts (hsk_level, test_number, score_percent, correct_count, total_questions, duration_sec, passed, created_at, detail_json)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+        params![lvl, test_number, score_percent, correct_count, total_questions, duration_sec, if passed { 1 } else { 0 }, now_iso, detail_json],
     )
     .map_err(|e| format!("Failed to save exam_attempts: {e}"))?;
+
+    let _ = conn.execute(
+        "UPDATE exam_attempts
+         SET detail_json = NULL
+         WHERE detail_json IS NOT NULL
+           AND id NOT IN (SELECT id FROM exam_attempts ORDER BY id DESC LIMIT 10)",
+        [],
+    );
 
     let col_score = match test_number {
         1 => "test1_best_score",
@@ -1910,6 +2012,110 @@ pub fn submit_exam_attempt(
         results,
         progress,
     })
+}
+
+fn ensure_leaderboard_device_id(conn: &Connection) -> String {
+    if let Ok(existing) = conn.query_row(
+        "SELECT value FROM app_settings WHERE key = 'leaderboard_device_id'",
+        [],
+        |r| r.get::<_, String>(0),
+    ) {
+        if !existing.trim().is_empty() {
+            return existing;
+        }
+    }
+    let nanos = Utc::now().timestamp_nanos_opt().unwrap_or(123456789) as u64;
+    let pid = std::process::id() as u64;
+    let mixed = nanos ^ (pid << 21) ^ 0x517cc1b727220a95;
+    let new_id = format!("panda-{:016x}", mixed);
+    let _ = conn.execute(
+        "INSERT INTO app_settings (key, value) VALUES ('leaderboard_device_id', ?1)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        params![new_id],
+    );
+    new_id
+}
+
+#[tauri::command]
+pub fn get_leaderboard_sync_payload(
+    state: State<'_, DbState>,
+    week_key: Option<String>,
+) -> Result<LeaderboardSyncPayload, String> {
+    let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let today = Local::now().date_naive();
+    let current_week_key = iso_week_key_for_date(today);
+    let target_week = week_key
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| iso_week_key_for_date(today - Duration::days(7)));
+
+    let user_id = ensure_leaderboard_device_id(&conn);
+    let api_url: String = conn
+        .query_row(
+            "SELECT value FROM app_settings WHERE key = 'leaderboard_api_url'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or_default();
+    let group_code: String = conn
+        .query_row(
+            "SELECT value FROM app_settings WHERE key = 'leaderboard_group_code'",
+            [],
+            |r| r.get(0),
+        )
+        .unwrap_or_else(|_| "global".to_string());
+
+    let (member_name, words_reviewed, lessons_completed, typing_accuracy, streak_days, score) =
+        compute_self_week_stats(&conn, &target_week)?;
+
+    Ok(LeaderboardSyncPayload {
+        api_url: api_url.trim().to_string(),
+        group_code: if group_code.trim().is_empty() {
+            "global".to_string()
+        } else {
+            group_code.trim().to_string()
+        },
+        user_id,
+        week_key: target_week,
+        current_week_key,
+        member_name,
+        words_reviewed,
+        lessons_completed,
+        typing_accuracy,
+        streak_days,
+        score,
+    })
+}
+
+#[tauri::command]
+pub fn set_leaderboard_cloud_config(
+    state: State<'_, DbState>,
+    api_url: String,
+    group_code: String,
+) -> Result<(), String> {
+    let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let clean_url = api_url.trim().trim_end_matches('/').to_string();
+    let clean_group = {
+        let g = group_code.trim();
+        if g.is_empty() {
+            "global".to_string()
+        } else {
+            g.to_string()
+        }
+    };
+    conn.execute(
+        "INSERT INTO app_settings (key, value) VALUES ('leaderboard_api_url', ?1)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        params![clean_url],
+    )
+    .map_err(|e| format!("Failed to save leaderboard_api_url: {e}"))?;
+    conn.execute(
+        "INSERT INTO app_settings (key, value) VALUES ('leaderboard_group_code', ?1)
+         ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        params![clean_group],
+    )
+    .map_err(|e| format!("Failed to save leaderboard_group_code: {e}"))?;
+    Ok(())
 }
 
 #[tauri::command]
@@ -3410,11 +3616,21 @@ fn read_panda_profile_internal(conn: &Connection) -> Result<PandaProfile, String
             } else {
                 "cream".to_string()
             };
+            let all_themes = vec![
+                "cream".to_string(),
+                "matcha".to_string(),
+                "sakura".to_string(),
+                "sky".to_string(),
+                "sunny".to_string(),
+                "lavender".to_string(),
+                "peach_sunset".to_string(),
+                "gold".to_string(),
+            ];
             Ok(PandaProfile {
                 bamboo_leaves: r.get(0)?,
                 total_earned: r.get(1)?,
                 active_theme,
-                unlocked_themes,
+                unlocked_themes: all_themes,
                 streak_freezes: r.get(4)?,
             })
         },
@@ -3424,14 +3640,9 @@ fn read_panda_profile_internal(conn: &Connection) -> Result<PandaProfile, String
 
 fn theme_cost(theme_id: &str) -> Option<i64> {
     match theme_id {
-        "cream" => Some(0),
-        "matcha" => Some(50),
-        "sakura" => Some(80),
-        "sky" => Some(120),
-        "sunny" => Some(180),
-        "lavender" => Some(250),
-        "peach_sunset" => Some(350),
-        "gold" => Some(500),
+        "cream" | "matcha" | "sakura" | "sky" | "sunny" | "lavender" | "peach_sunset" | "gold" => {
+            Some(0)
+        }
         _ => None,
     }
 }
@@ -3446,34 +3657,14 @@ pub fn get_panda_profile(state: State<'_, DbState>) -> Result<PandaProfile, Stri
 pub fn unlock_panda_theme(
     state: State<'_, DbState>,
     theme_id: String,
-    free_preview: Option<bool>,
+    _free_preview: Option<bool>,
 ) -> Result<PandaProfile, String> {
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
     let id = theme_id.trim();
-    let cost = theme_cost(id).ok_or_else(|| format!("Giao diện không hợp lệ: {id}"))?;
-    let mut profile = read_panda_profile_internal(&conn)?;
-    let is_free_preview = free_preview.unwrap_or(false);
-
-    if !profile.unlocked_themes.iter().any(|x| x == id) {
-        if !is_free_preview {
-            if profile.bamboo_leaves < cost {
-                return Err(format!(
-                    "Chưa đủ lá tre (cần {cost} lá tre, hiện có {} lá)",
-                    profile.bamboo_leaves
-                ));
-            }
-            profile.bamboo_leaves -= cost;
-        }
-        profile.unlocked_themes.push(id.to_string());
-        let unlocked_json =
-            serde_json::to_string(&profile.unlocked_themes).unwrap_or_else(|_| "[\"cream\"]".to_string());
-        conn.execute(
-            "UPDATE panda_profile SET bamboo_leaves = ?1, unlocked_themes_json = ?2 WHERE id = 1",
-            params![profile.bamboo_leaves, unlocked_json],
-        )
-        .map_err(|e| format!("Failed to unlock theme: {e}"))?;
+    if theme_cost(id).is_none() {
+        return Err(format!("Giao diện không hợp lệ: {id}"));
     }
-
+    let _ = read_panda_profile_internal(&conn)?;
     conn.execute(
         "UPDATE panda_profile SET active_theme = ?1 WHERE id = 1",
         params![id],
@@ -3487,18 +3678,14 @@ pub fn unlock_panda_theme(
 pub fn apply_panda_theme(
     state: State<'_, DbState>,
     theme_id: String,
-    free_preview: Option<bool>,
+    _free_preview: Option<bool>,
 ) -> Result<PandaProfile, String> {
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
     let id = theme_id.trim();
     if theme_cost(id).is_none() {
         return Err(format!("Giao diện không hợp lệ: {id}"));
     }
-    let profile = read_panda_profile_internal(&conn)?;
-    let is_free_preview = free_preview.unwrap_or(false);
-    if !is_free_preview && !profile.unlocked_themes.iter().any(|x| x == id) {
-        return Err("Bạn chưa mở khóa giao diện này".to_string());
-    }
+    let _ = read_panda_profile_internal(&conn)?;
     conn.execute(
         "UPDATE panda_profile SET active_theme = ?1 WHERE id = 1",
         params![id],
@@ -5237,14 +5424,6 @@ pub fn mark_mode_completed(
             params![quest.date],
         )
         .map_err(|e| format!("Failed to claim daily_quests reward: {e}"))?;
-        conn.execute(
-            "UPDATE panda_profile
-             SET bamboo_leaves = bamboo_leaves + 30,
-                 total_earned = total_earned + 30
-             WHERE id = 1",
-            [],
-        )
-        .map_err(|e| format!("Failed to grant daily quest leaves: {e}"))?;
         quest.reward_claimed = true;
         reward_just_claimed = true;
     }
@@ -5646,11 +5825,11 @@ pub fn get_recent_exam_attempts(
     limit: Option<usize>,
 ) -> Result<Vec<RecentExamAttempt>, String> {
     let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
-    let lim = limit.unwrap_or(3).min(20) as i64;
+    let lim = limit.unwrap_or(3).min(50) as i64;
     let out = if let Some(lvl) = hsk_level.filter(|s| !s.trim().is_empty()) {
         let mut stmt = conn
             .prepare(
-                "SELECT id, hsk_level, test_number, score_percent, correct_count, total_questions, passed, created_at
+                "SELECT id, hsk_level, test_number, score_percent, correct_count, total_questions, duration_sec, passed, created_at, (detail_json IS NOT NULL)
                  FROM exam_attempts
                  WHERE hsk_level = ?1
                  ORDER BY id DESC
@@ -5665,8 +5844,10 @@ pub fn get_recent_exam_attempts(
                 score_percent: r.get(3)?,
                 correct_count: r.get(4)?,
                 total_questions: r.get(5)?,
-                passed: r.get::<_, i64>(6)? != 0,
-                created_at: r.get(7)?,
+                duration_sec: r.get(6).unwrap_or(0),
+                passed: r.get::<_, i64>(7)? != 0,
+                created_at: r.get(8)?,
+                has_detail: r.get::<_, i64>(9).unwrap_or(0) != 0,
             })
         })
         .map_err(|e| format!("Failed to query exam_attempts: {e}"))?
@@ -5675,7 +5856,7 @@ pub fn get_recent_exam_attempts(
     } else {
         let mut stmt = conn
             .prepare(
-                "SELECT id, hsk_level, test_number, score_percent, correct_count, total_questions, passed, created_at
+                "SELECT id, hsk_level, test_number, score_percent, correct_count, total_questions, duration_sec, passed, created_at, (detail_json IS NOT NULL)
                  FROM exam_attempts
                  ORDER BY id DESC
                  LIMIT ?1",
@@ -5689,8 +5870,10 @@ pub fn get_recent_exam_attempts(
                 score_percent: r.get(3)?,
                 correct_count: r.get(4)?,
                 total_questions: r.get(5)?,
-                passed: r.get::<_, i64>(6)? != 0,
-                created_at: r.get(7)?,
+                duration_sec: r.get(6).unwrap_or(0),
+                passed: r.get::<_, i64>(7)? != 0,
+                created_at: r.get(8)?,
+                has_detail: r.get::<_, i64>(9).unwrap_or(0) != 0,
             })
         })
         .map_err(|e| format!("Failed to query exam_attempts: {e}"))?
@@ -5698,6 +5881,417 @@ pub fn get_recent_exam_attempts(
         .collect()
     };
     Ok(out)
+}
+
+#[tauri::command]
+pub fn get_exam_history(
+    state: State<'_, DbState>,
+    limit: Option<usize>,
+) -> Result<Vec<RecentExamAttempt>, String> {
+    let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let lim = limit.unwrap_or(20).min(100) as i64;
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, hsk_level, test_number, score_percent, correct_count, total_questions, duration_sec, passed, created_at, (detail_json IS NOT NULL)
+             FROM exam_attempts
+             ORDER BY id DESC
+             LIMIT ?1",
+        )
+        .map_err(|e| format!("Failed to prepare exam_history: {e}"))?;
+    let out: Vec<RecentExamAttempt> = stmt
+        .query_map(params![lim], |r| {
+            Ok(RecentExamAttempt {
+                id: r.get(0)?,
+                hsk_level: r.get(1)?,
+                test_number: r.get(2)?,
+                score_percent: r.get(3)?,
+                correct_count: r.get(4)?,
+                total_questions: r.get(5)?,
+                duration_sec: r.get(6).unwrap_or(0),
+                passed: r.get::<_, i64>(7)? != 0,
+                created_at: r.get(8)?,
+                has_detail: r.get::<_, i64>(9).unwrap_or(0) != 0,
+            })
+        })
+        .map_err(|e| format!("Failed to query exam_history: {e}"))?
+        .filter_map(Result::ok)
+        .collect();
+    Ok(out)
+}
+
+#[tauri::command]
+pub fn get_exam_attempt_detail(
+    state: State<'_, DbState>,
+    attempt_id: i64,
+) -> Result<ExamAttemptDetail, String> {
+    let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let (attempt, detail_opt): (RecentExamAttempt, Option<String>) = conn
+        .query_row(
+            "SELECT id, hsk_level, test_number, score_percent, correct_count, total_questions, duration_sec, passed, created_at, detail_json
+             FROM exam_attempts
+             WHERE id = ?1",
+            params![attempt_id],
+            |r| {
+                let detail_json: Option<String> = r.get(9)?;
+                Ok((
+                    RecentExamAttempt {
+                        id: r.get(0)?,
+                        hsk_level: r.get(1)?,
+                        test_number: r.get(2)?,
+                        score_percent: r.get(3)?,
+                        correct_count: r.get(4)?,
+                        total_questions: r.get(5)?,
+                        duration_sec: r.get(6).unwrap_or(0),
+                        passed: r.get::<_, i64>(7)? != 0,
+                        created_at: r.get(8)?,
+                        has_detail: detail_json.is_some(),
+                    },
+                    detail_json,
+                ))
+            },
+        )
+        .map_err(|e| format!("Không tìm thấy lượt thi #{attempt_id}: {e}"))?;
+
+    let items: Vec<ExamAttemptQuestionSnapshot> = detail_opt
+        .as_deref()
+        .and_then(|s| serde_json::from_str(s).ok())
+        .unwrap_or_default();
+
+    Ok(ExamAttemptDetail { attempt, items })
+}
+
+#[tauri::command]
+pub fn get_hsk30_mock_exam(
+    state: State<'_, DbState>,
+    hsk_level: String,
+) -> Result<Hsk30MockExamPayload, String> {
+    let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let lvl = hsk_level.trim();
+
+    let mut p_stmt = conn
+        .prepare(
+            "SELECT id, title, content_zh, content_pinyin, content_vi
+             FROM exam_passages
+             WHERE hsk_level = ?1 AND COALESCE(topic_tag, 'chung') != 'dynamic' AND COALESCE(status, 'approved') = 'approved'
+             ORDER BY id ASC",
+        )
+        .map_err(|e| format!("Prepare HSK30 passages error: {e}"))?;
+    let passages: Vec<ExamPassage> = p_stmt
+        .query_map(params![lvl], |r| {
+            Ok(ExamPassage {
+                id: r.get(0)?,
+                title: r.get(1)?,
+                content_zh: r.get(2)?,
+                content_pinyin: r.get(3)?,
+                content_vi: r.get(4)?,
+            })
+        })
+        .map_err(|e| format!("Query HSK30 passages error: {e}"))?
+        .filter_map(Result::ok)
+        .collect();
+
+    let mut q_stmt = conn
+        .prepare(
+            "SELECT id, hsk_level, part_code, order_index,
+                    COALESCE(skill, 'reading'), COALESCE(difficulty, 'medium'), COALESCE(topic_tag, 'chung'),
+                    prompt_zh, prompt_pinyin, prompt_vi,
+                    COALESCE(tts_script_json, '[]'), options_json, options_pinyin_json,
+                    required_keywords_json, sample_answer_zh, explanation_vi, COALESCE(rubric_json, '{}')
+             FROM exam_questions
+             WHERE hsk_level = ?1 AND test_number = 99 AND COALESCE(status, 'approved') = 'approved'
+             ORDER BY order_index ASC, id ASC",
+        )
+        .map_err(|e| format!("Prepare HSK30 questions error: {e}"))?;
+
+    let questions: Vec<Hsk30MockQuestion> = q_stmt
+        .query_map(params![lvl], |r| {
+            let tts_str: String = r.get(10)?;
+            let opts_str: String = r.get(11)?;
+            let opts_py_str: String = r.get(12)?;
+            let req_kw_str: String = r.get(13)?;
+            let rubric_str: String = r.get(16)?;
+            Ok(Hsk30MockQuestion {
+                id: r.get(0)?,
+                hsk_level: r.get(1)?,
+                part_code: r.get(2)?,
+                order_index: r.get(3)?,
+                skill: r.get(4)?,
+                difficulty: r.get(5)?,
+                topic_tag: r.get(6)?,
+                prompt_zh: r.get(7)?,
+                prompt_pinyin: r.get(8)?,
+                prompt_vi: r.get(9)?,
+                tts_script: serde_json::from_str(&tts_str).unwrap_or_default(),
+                options: serde_json::from_str(&opts_str).unwrap_or_default(),
+                options_pinyin: serde_json::from_str(&opts_py_str).unwrap_or_default(),
+                required_keywords: serde_json::from_str(&req_kw_str).unwrap_or_default(),
+                sample_answer_zh: r.get(14)?,
+                explanation_vi: r.get(15)?,
+                rubric: serde_json::from_str(&rubric_str).unwrap_or_default(),
+            })
+        })
+        .map_err(|e| format!("Query HSK30 questions error: {e}"))?
+        .filter_map(Result::ok)
+        .collect();
+
+    if questions.is_empty() {
+        return Err(format!("Chưa có đề thi thử chuẩn HSK 3.0 (4 kỹ năng) cho HSK {lvl}."));
+    }
+
+    let session_id = format!("hsk30_{}_{}", lvl, Utc::now().timestamp());
+    for q in &questions {
+        let _ = conn.execute(
+            "INSERT INTO exam_history (user_id, hsk_level, exam_session_id, question_id) VALUES ('default', ?1, ?2, ?3)",
+            params![lvl, session_id, q.id],
+        );
+    }
+
+    Ok(Hsk30MockExamPayload {
+        hsk_level: lvl.to_string(),
+        passages,
+        questions,
+    })
+}
+
+fn grade_hsk30_subjective(
+    answer: &str,
+    required_keywords: &[String],
+    rubric: &ExamRubric,
+    sample_answer_zh: &str,
+) -> (bool, String) {
+    let clean = answer.trim();
+    if clean.is_empty() {
+        return (
+            false,
+            format!("Bạn chưa trả lời câu này. Câu mẫu chuẩn: {sample_answer_zh}"),
+        );
+    }
+    let cjk_count = clean
+        .chars()
+        .filter(|c| ('\u{4e00}'..='\u{9fff}').contains(c))
+        .count();
+    let min_req = rubric.min_chars.max(4);
+    if cjk_count < min_req {
+        return (
+            false,
+            format!(
+                "Bài viết hiện có {cjk_count} chữ Hán, chưa đạt mức tối thiểu {min_req} chữ theo tiêu chí chấm."
+            ),
+        );
+    }
+    let missing: Vec<&str> = required_keywords
+        .iter()
+        .filter(|kw| !clean.contains(kw.as_str()))
+        .map(|s| s.as_str())
+        .collect();
+    if !missing.is_empty() {
+        return (
+            false,
+            format!("Thiếu từ khóa/cấu trúc bắt buộc: {}", missing.join(", ")),
+        );
+    }
+    (
+        true,
+        format!("Đạt yêu cầu ({cjk_count} chữ Hán, đủ từ khóa). Đối chiếu câu mẫu để hoàn thiện diễn đạt."),
+    )
+}
+
+#[tauri::command]
+pub fn submit_hsk30_mock_exam(
+    state: State<'_, DbState>,
+    hsk_level: String,
+    answers: Vec<ExamAnswerInput>,
+    duration_sec: i32,
+) -> Result<ExamSubmitResponse, String> {
+    let conn = state.0.lock().map_err(|_| "Database lock poisoned".to_string())?;
+    let lvl = hsk_level.trim();
+
+    let answer_map: std::collections::HashMap<i64, String> = answers
+        .into_iter()
+        .map(|a| (a.question_id, a.answer))
+        .collect();
+
+    let mut stmt = conn
+        .prepare(
+            "SELECT id, part_code, order_index, COALESCE(skill, 'reading'),
+                    prompt_zh, prompt_pinyin, prompt_vi,
+                    correct_answer, required_keywords_json, sample_answer_zh,
+                    explanation_vi, COALESCE(rubric_json, '{}')
+             FROM exam_questions
+             WHERE hsk_level = ?1 AND test_number = 99 AND COALESCE(status, 'approved') = 'approved'
+             ORDER BY order_index ASC, id ASC",
+        )
+        .map_err(|e| format!("Prepare HSK30 grade error: {e}"))?;
+
+    let rows: Vec<(
+        i64,
+        String,
+        i32,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+        String,
+    )> = stmt
+        .query_map(params![lvl], |r| {
+            Ok((
+                r.get(0)?,
+                r.get(1)?,
+                r.get(2)?,
+                r.get(3)?,
+                r.get(4)?,
+                r.get(5).unwrap_or_default(),
+                r.get(6).unwrap_or_default(),
+                r.get(7)?,
+                r.get(8)?,
+                r.get(9)?,
+                r.get(10)?,
+                r.get(11)?,
+            ))
+        })
+        .map_err(|e| format!("Query HSK30 grade error: {e}"))?
+        .filter_map(Result::ok)
+        .collect();
+
+    let total_questions = rows.len() as i32;
+    let mut correct_count = 0i32;
+    let mut results = Vec::with_capacity(rows.len());
+    let mut snapshots = Vec::with_capacity(rows.len());
+
+    for (
+        qid,
+        part_code,
+        order_index,
+        skill,
+        prompt_zh,
+        prompt_pinyin,
+        prompt_vi,
+        correct_answer,
+        req_kw_json,
+        sample_answer_zh,
+        explanation_vi,
+        rubric_str,
+    ) in rows
+    {
+        let user_ans = answer_map.get(&qid).cloned().unwrap_or_default();
+        let req_kw: Vec<String> = serde_json::from_str(&req_kw_json).unwrap_or_default();
+        let rubric: ExamRubric = serde_json::from_str(&rubric_str).unwrap_or_default();
+
+        let (is_correct, feedback) = if part_code == "writing_pinyin" {
+            let norm_u: String = user_ans.split_whitespace().collect::<Vec<_>>().join("");
+            let norm_c: String = correct_answer.split_whitespace().collect::<Vec<_>>().join("");
+            let ok = !norm_u.is_empty() && norm_u == norm_c;
+            let fb = if ok {
+                "Chính xác".to_string()
+            } else if norm_u.is_empty() {
+                format!("Bạn chưa điền chữ Hán. Đáp án đúng: {correct_answer}")
+            } else {
+                format!("Bạn điền \"{user_ans}\", đáp án đúng là \"{correct_answer}\".")
+            };
+            (ok, fb)
+        } else if skill == "speaking" || skill == "writing" {
+            grade_hsk30_subjective(&user_ans, &req_kw, &rubric, &sample_answer_zh)
+        } else {
+            let norm_u = user_ans.trim();
+            let norm_c = correct_answer.trim();
+            let ok = !norm_u.is_empty() && norm_u == norm_c;
+            let fb = if ok {
+                "Chính xác".to_string()
+            } else if norm_u.is_empty() {
+                format!("Bạn chưa trả lời câu này. Đáp án đúng: {norm_c}")
+            } else {
+                format!("Bạn chọn \"{norm_u}\", nhưng đáp án đúng là \"{norm_c}\".")
+            };
+            (ok, fb)
+        };
+
+        if is_correct {
+            correct_count += 1;
+        }
+
+        let tip = if !rubric.criteria.is_empty() {
+            format!("Tiêu chí chấm: {}", rubric.criteria.join(" • "))
+        } else {
+            String::new()
+        };
+        let corr_zh = if !sample_answer_zh.is_empty() {
+            sample_answer_zh.clone()
+        } else {
+            correct_answer.clone()
+        };
+
+        snapshots.push(ExamAttemptQuestionSnapshot {
+            question_id: qid,
+            order_index,
+            part_code: part_code.clone(),
+            prompt_zh: prompt_zh.clone(),
+            prompt_pinyin: prompt_pinyin.clone(),
+            prompt_vi: prompt_vi.clone(),
+            user_answer: user_ans.clone(),
+            correct_answer: correct_answer.clone(),
+            sample_answer_zh: sample_answer_zh.clone(),
+            is_correct,
+            feedback: feedback.clone(),
+            explanation_vi: explanation_vi.clone(),
+            translation_vi: prompt_vi,
+            error_highlight: String::new(),
+            corrected_zh: corr_zh.clone(),
+            corrected_pinyin: String::new(),
+            grammar_tip: tip.clone(),
+        });
+
+        results.push(ExamQuestionResult {
+            question_id: qid,
+            order_index,
+            user_answer: user_ans,
+            correct_answer,
+            sample_answer_zh,
+            explanation_vi,
+            translation_vi: String::new(),
+            error_highlight: String::new(),
+            corrected_zh: corr_zh,
+            corrected_pinyin: String::new(),
+            grammar_tip: tip,
+            is_correct,
+            feedback,
+        });
+    }
+
+    let denom = total_questions.max(1) as f64;
+    let score_percent = ((correct_count as f64 / denom) * 1000.0).round() / 10.0;
+    let passed = score_percent >= 80.0;
+    let now_iso = Utc::now().to_rfc3339();
+    let detail_json = serde_json::to_string(&snapshots).ok();
+
+    conn.execute(
+        "INSERT INTO exam_attempts (hsk_level, test_number, score_percent, correct_count, total_questions, duration_sec, passed, created_at, detail_json)
+         VALUES (?1, 99, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
+        params![lvl, score_percent, correct_count, total_questions, duration_sec, if passed { 1 } else { 0 }, now_iso, detail_json],
+    )
+    .map_err(|e| format!("Failed to save HSK30 exam_attempts: {e}"))?;
+
+    let _ = conn.execute(
+        "UPDATE exam_attempts
+         SET detail_json = NULL
+         WHERE detail_json IS NOT NULL
+           AND id NOT IN (SELECT id FROM exam_attempts ORDER BY id DESC LIMIT 10)",
+        [],
+    );
+
+    let progress = read_all_progress(&conn)?;
+    Ok(ExamSubmitResponse {
+        score_percent,
+        correct_count,
+        total_questions,
+        passed,
+        unlocked_next_level: None,
+        results,
+        progress,
+    })
 }
 
 #[tauri::command]

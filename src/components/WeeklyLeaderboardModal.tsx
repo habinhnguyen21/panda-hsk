@@ -1,21 +1,15 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
-  Check,
-  Copy,
   Crown,
-  Plus,
-  Trash2,
+  RefreshCw,
+  Settings2,
   Trophy,
   X,
 } from 'lucide-react';
-import {
-  deleteLeaderboardMember,
-  exportMyWeeklyCode,
-  getWeeklyLeaderboard,
-  importFriendWeeklyCode,
-} from '../api/tauri';
+import { setLeaderboardCloudConfig } from '../api/tauri';
 import type { WeeklyLeaderboardResponse } from '../types';
+import { syncAndFetchCloudLeaderboard } from '../utils/leaderboardCloud';
 
 interface WeeklyLeaderboardModalProps {
   initialWeekKey?: string;
@@ -31,12 +25,11 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
   const [selectedWeek, setSelectedWeek] = useState<'last' | 'current'>('last');
   const [data, setData] = useState<WeeklyLeaderboardResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [friendCode, setFriendCode] = useState('');
-  const [importMsg, setImportMsg] = useState<{
-    type: 'ok' | 'err';
-    text: string;
-  } | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [, setIsCloud] = useState(false);
+  const [cloudUrl, setCloudUrl] = useState('');
+  const [groupCode, setGroupCode] = useState('global');
+  const [showCloudConfig, setShowCloudConfig] = useState(false);
+  const [savingCloud, setSavingCloud] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -47,8 +40,11 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
           : selectedWeek === 'last'
           ? initialWeekKey
           : undefined;
-      const res = await getWeeklyLeaderboard(keyToFetch);
-      setData(res);
+      const res = await syncAndFetchCloudLeaderboard(keyToFetch);
+      setData(res.response);
+      setIsCloud(res.isCloud);
+      setCloudUrl(res.apiUrl);
+      setGroupCode(res.groupCode || 'global');
     } catch (err) {
       console.error('Failed to load weekly leaderboard:', err);
     } finally {
@@ -61,70 +57,55 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedWeek, initialWeekKey]);
 
-  const handleCopyCode = async () => {
+  const handleSaveCloudConfig = async () => {
+    setSavingCloud(true);
     try {
-      const code = await exportMyWeeklyCode(data?.week_key);
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    } catch (err) {
-      setImportMsg({
-        type: 'err',
-        text: `Không thể copy mã: ${String(err)}`,
-      });
-    }
-  };
-
-  const handleImportFriend = async () => {
-    const trimmed = friendCode.trim();
-    if (!trimmed) return;
-    setImportMsg(null);
-    try {
-      const added = await importFriendWeeklyCode(trimmed);
-      setFriendCode('');
-      setImportMsg({
-        type: 'ok',
-        text: `Đã cập nhật điểm tuần ${added.week_key} của ${added.member_name}!`,
-      });
+      await setLeaderboardCloudConfig(cloudUrl, groupCode);
+      setShowCloudConfig(false);
       await loadData();
     } catch (err) {
-      setImportMsg({
-        type: 'err',
-        text: String(err),
-      });
+      console.error('Failed to save cloud config:', err);
+    } finally {
+      setSavingCloud(false);
     }
   };
 
-  const handleDeleteMember = async (id: number) => {
-    try {
-      await deleteLeaderboardMember(id);
-      await loadData();
-    } catch (err) {
-      console.error('Failed to delete member:', err);
-    }
-  };
-
-  const entries = data?.entries ?? [];
-  const topEntry = entries.length > 0 ? entries[0] : null;
-  const bottomEntry = entries.length >= 2 ? entries[entries.length - 1] : null;
-  const selfEntry = entries.find((e) => e.is_self) ?? null;
+  const sorted = [...(data?.entries ?? [])].sort(
+    (a, b) => b.score - a.score || b.words_reviewed - a.words_reviewed
+  );
+  const top3 = sorted.slice(0, 3);
+  const remaining = sorted.slice(3);
+  const bottom3 = remaining.slice(-3).reverse();
+  const selfIndex = sorted.findIndex((e) => e.is_self);
+  const selfEntry = selfIndex >= 0 ? sorted[selfIndex] : null;
+  const selfInTopOrBottom = selfEntry
+    ? top3.some((e) => e.id === selfEntry.id) ||
+      bottom3.some((e) => e.id === selfEntry.id)
+    : false;
 
   return (
     <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-[#2C2018]/45 backdrop-blur-xs">
-      <div className="relative max-w-lg w-full rounded-3xl bg-[#FFFDF9] border-2 border-[#EDE2D3] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative max-w-2xl w-full rounded-3xl bg-[#FFFDF9] border-2 border-[#EDE2D3] shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
         <div className="px-5 py-4 bg-gradient-to-r from-[#FFF3B0]/70 via-[#FFF8EE] to-[#FFD6E0]/50 border-b border-[#EDE2D3] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-2xl bg-[#FFF3B0] border border-[#EED874] flex items-center justify-center">
+            <div className="w-9 h-9 rounded-2xl bg-[#FFF3B0] border border-[#EED874] flex items-center justify-center shrink-0">
               <Trophy className="w-5 h-5 text-[#9A6B00]" />
             </div>
-            <div>
-              <h2 className="text-base font-extrabold text-[#3E322C]">
-                Bảng thi đua tuần {data?.week_key ? `(${data.week_key})` : 'qua'}
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base font-extrabold text-[#3E322C] leading-none">
+                Bảng vàng thi đua
               </h2>
-              <p className="text-[11px] font-bold text-[#7C6E66]">
-                100% offline • Dán mã điểm bạn bè để so tài
-              </p>
+              {import.meta.env.DEV && (
+                <button
+                  type="button"
+                  onClick={() => setShowCloudConfig((v) => !v)}
+                  className="inline-flex items-center gap-0.5 text-[10px] font-extrabold text-[#1E5699] hover:underline cursor-pointer"
+                >
+                  <Settings2 className="w-3 h-3" />
+                  Cấu hình Cloud
+                </button>
+              )}
             </div>
           </div>
 
@@ -164,168 +145,174 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
 
         {/* Body */}
         <div className="p-5 space-y-3.5 overflow-y-auto">
+          {showCloudConfig && (
+            <div className="rounded-2xl bg-[#EAF4FF]/70 border border-[#9CCBFF] p-3 space-y-2 text-xs">
+              <div className="font-extrabold text-[#1D4E78]">
+                Kết nối Cloudflare Workers + D1 (Miễn phí, không cần đăng nhập)
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  value={cloudUrl}
+                  onChange={(e) => setCloudUrl(e.target.value)}
+                  placeholder="https://panda-hsk-leaderboard....workers.dev"
+                  className="sm:col-span-2 px-3 py-1.5 rounded-xl bg-white border border-[#9CCBFF] text-xs font-semibold text-[#3E322C] outline-none"
+                />
+                <input
+                  type="text"
+                  value={groupCode}
+                  onChange={(e) => setGroupCode(e.target.value)}
+                  placeholder="Mã nhóm (global)"
+                  className="px-3 py-1.5 rounded-xl bg-white border border-[#9CCBFF] text-xs font-semibold text-[#3E322C] outline-none"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowCloudConfig(false)}
+                  className="px-3 py-1 rounded-full bg-white border border-[#EDE2D3] text-[11px] font-bold text-[#7C6E66] cursor-pointer"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="button"
+                  disabled={savingCloud}
+                  onClick={() => void handleSaveCloudConfig()}
+                  className="px-3 py-1 rounded-full bg-[#1D4E78] text-white text-[11px] font-extrabold cursor-pointer disabled:opacity-50"
+                >
+                  {savingCloud ? 'Đang lưu...' : 'Lưu & Đồng bộ'}
+                </button>
+              </div>
+            </div>
+          )}
+
           {loading && !data ? (
             <div className="py-8 text-center text-xs font-bold text-[#7C6E66]">
               Đang tổng hợp điểm tuần...
             </div>
           ) : (
             <>
-              {/* 2 Funny Titles or Solo Self-Comparison */}
-              {entries.length >= 2 && topEntry && bottomEntry ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                  <div className="rounded-2xl bg-[#FFF3B0]/70 border border-[#EED874] p-3 space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#8A6200] uppercase">
-                      <Crown className="w-4 h-4 text-[#D97706]" />
-                      Quán quân Chăm chỉ nhất
-                    </div>
-                    <div className="text-xs font-bold text-[#3E322C]">
-                      Tuần này không ai đọ nổi với{' '}
-                      <span className="font-extrabold text-[#9A3412]">
-                        {topEntry.member_name}
-                      </span>
-                      !
-                    </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-stretch">
+                {/* Cột trái: Top 3 chăm chỉ nhất */}
+                <div className="rounded-2xl bg-gradient-to-b from-[#FFF9DB] to-[#F3FAF0] border border-[#EED874] p-4 flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-xs font-extrabold text-[#8A6200] uppercase">
+                    <Crown className="w-4 h-4 text-[#D97706] shrink-0" />
+                    <span>Top 3 chăm chỉ nhất</span>
                   </div>
 
-                  <div className="rounded-2xl bg-[#FFD6E0]/60 border border-[#F6ADC0] p-3 space-y-1">
-                    <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-[#9D174D] uppercase">
-                      <AlertTriangle className="w-4 h-4 text-[#E11D48]" />
-                      Cảnh báo Lười nhất tuần
+                  {top3.length === 0 ? (
+                    <div className="py-6 text-center text-xs font-semibold text-[#7C6E66]">
+                      Chưa có dữ liệu tuần này.
                     </div>
-                    <div className="text-xs font-bold text-[#3E322C]">
-                      Tuần này{' '}
-                      <span className="font-extrabold text-[#9D174D]">
-                        {bottomEntry.member_name}
-                      </span>{' '}
-                      học hơi rén nha — vào học gỡ danh dự đi!
+                  ) : (
+                    <div className="space-y-2">
+                      {top3.map((entry, idx) => (
+                        <div
+                          key={entry.id}
+                          className={`rounded-xl border px-3 py-2.5 flex items-center justify-between gap-2 ${
+                            entry.is_self
+                              ? 'bg-[#D8F3DC]/75 border-[#8AD39B] text-[#1B4332]'
+                              : 'bg-white/90 border-[#EDE2D3] text-[#3E322C]'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <span
+                              className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-extrabold shrink-0 ${
+                                idx === 0
+                                  ? 'bg-[#F5C451] text-[#5C3D00]'
+                                  : idx === 1
+                                    ? 'bg-[#E2E8F0] text-[#334155]'
+                                    : 'bg-[#F4C29F] text-[#5C2D0C]'
+                              }`}
+                            >
+                              {idx + 1}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 min-w-0">
+                                <span className="text-xs font-extrabold truncate">
+                                  {entry.member_name}
+                                </span>
+                                {entry.is_self && (
+                                  <span className="px-1.5 py-0.2 rounded-full bg-[#1B4332] text-white text-[9px] font-extrabold shrink-0">
+                                    Bạn
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[10px] font-semibold text-[#7C6E66]">
+                                {entry.lessons_completed} bài xong
+                              </div>
+                            </div>
+                          </div>
+                          <span className="text-xs font-extrabold text-[#9A6B00] shrink-0 tabular-nums">
+                            {entry.score} đ
+                          </span>
+                        </div>
+                      ))}
                     </div>
-                  </div>
+                  )}
                 </div>
-              ) : selfEntry ? (
-                <div className="rounded-2xl bg-[#FFF3B0]/55 border border-[#EED874] p-3 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <Crown className="w-5 h-5 text-[#D97706] shrink-0" />
-                    <div className="min-w-0">
-                      <div className="text-xs font-extrabold text-[#3E322C]">
-                        Phong độ của {selfEntry.member_name}: {selfEntry.score} điểm
-                      </div>
-                      <div className="text-[11px] font-semibold text-[#7C6E66]">
-                        So với tuần trước ({data?.prev_self_score ?? 0} điểm):{' '}
-                        {selfEntry.score >= (data?.prev_self_score ?? 0)
-                          ? `+${selfEntry.score - (data?.prev_self_score ?? 0)} điểm — Giữ vững phong độ nhé!`
-                          : `${selfEntry.score - (data?.prev_self_score ?? 0)} điểm — Tuần mới bứt phá lại nào!`}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
 
-              {/* Leaderboard Table */}
-              <div className="rounded-2xl border border-[#EDE2D3] bg-white overflow-hidden">
-                <table className="w-full table-fixed text-left border-collapse">
-                  <thead>
-                    <tr className="bg-[#FBF4E9] border-b border-[#EDE2D3] text-[11px] font-extrabold uppercase text-[#7C6E66]">
-                      <th className="py-2 px-3 w-[14%]">Hạng</th>
-                      <th className="py-2 px-3 w-[34%]">Tên</th>
-                      <th className="py-2 px-2 w-[16%] text-center">Bài</th>
-                      <th className="py-2 px-2 w-[16%] text-center">Từ ôn</th>
-                      <th className="py-2 px-3 w-[20%] text-right">Điểm</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#F2E9DD] text-xs font-bold">
-                    {entries.map((entry, idx) => (
-                      <tr
-                        key={entry.id}
-                        className={
-                          entry.is_self
-                            ? 'bg-[#D8F3DC]/35 text-[#1B4332]'
-                            : 'text-[#3E322C] hover:bg-[#FFFBF5]'
-                        }
-                      >
-                        <td className="py-2 px-3">
-                          <span
-                            className={`inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-extrabold ${
-                              idx === 0
-                                ? 'bg-[#FFF3B0] text-[#8A6200] border border-[#EED874]'
-                                : 'bg-[#FBF4E9] text-[#7C6E66]'
+                {/* Cột phải: Top 3 cần cố gắng */}
+                <div className="rounded-2xl bg-gradient-to-b from-[#FFF1F5] to-[#FFF8FA] border border-[#F6ADC0] p-4 flex flex-col gap-3">
+                  <div className="flex items-center gap-2 text-xs font-extrabold text-[#9D174D] uppercase">
+                    <AlertTriangle className="w-4 h-4 text-[#E11D48] shrink-0" />
+                    <span>Top 3 cần cố gắng</span>
+                  </div>
+
+                  {bottom3.length === 0 ? (
+                    <div className="flex-1 flex items-center justify-center py-6 text-center text-xs font-semibold text-[#9D174D]/80 px-2">
+                      Chưa đủ thành viên để xếp Top 3 cần cố gắng
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {bottom3.map((entry) => {
+                        const rank = sorted.findIndex((e) => e.id === entry.id) + 1;
+                        return (
+                          <div
+                            key={entry.id}
+                            className={`rounded-xl border px-3 py-2.5 flex items-center justify-between gap-2 ${
+                              entry.is_self
+                                ? 'bg-[#FFE4EC] border-[#E11D48]/50 text-[#881337]'
+                                : 'bg-white/90 border-[#F8C4D4] text-[#3E322C]'
                             }`}
                           >
-                            #{idx + 1}
-                          </span>
-                        </td>
-                        <td className="py-2 px-3 truncate">
-                          <div className="flex items-center gap-1.5 min-w-0">
-                            <span className="truncate font-extrabold">
-                              {entry.member_name}
-                            </span>
-                            {entry.is_self && (
-                              <span className="px-1.5 py-0.2 rounded-full bg-[#D8F3DC] border border-[#A7DFB2] text-[10px] text-[#1B4332] shrink-0">
-                                Bạn
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="w-6 h-6 rounded-full bg-[#FFE4EC] border border-[#F6ADC0] flex items-center justify-center text-[11px] font-extrabold text-[#9D174D] shrink-0 tabular-nums">
+                                #{rank}
                               </span>
-                            )}
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5 min-w-0">
+                                  <span className="text-xs font-extrabold truncate">
+                                    {entry.member_name}
+                                  </span>
+                                  {entry.is_self && (
+                                    <span className="px-1.5 py-0.2 rounded-full bg-[#9D174D] text-white text-[9px] font-extrabold shrink-0">
+                                      Bạn
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-[10px] font-semibold text-[#9D174D]/80 truncate">
+                                  Vào học thêm bài gỡ danh dự nhé!
+                                </div>
+                              </div>
+                            </div>
+                            <span className="text-xs font-extrabold text-[#9D174D] shrink-0 tabular-nums">
+                              {entry.score} đ
+                            </span>
                           </div>
-                        </td>
-                        <td className="py-2 px-2 text-center">
-                          {entry.lessons_completed}
-                        </td>
-                        <td className="py-2 px-2 text-center">
-                          {entry.words_reviewed}
-                        </td>
-                        <td className="py-2 px-3 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <span className="font-extrabold">{entry.score}</span>
-                            {!entry.is_self && (
-                              <button
-                                type="button"
-                                onClick={() => void handleDeleteMember(entry.id)}
-                                className="p-1 rounded-full hover:bg-[#FFD6E0] text-[#9D174D] cursor-pointer"
-                                title="Xóa thành viên này"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
               </div>
 
-              {/* Import Friend Code */}
-              <div className="rounded-2xl bg-[#FFFBF5] border border-[#EDE2D3] p-3 space-y-2">
-                <div className="text-[11px] font-extrabold text-[#5C4E46]">
-                  Nhập mã điểm tuần từ bạn bè (Zalo / Messenger):
+              {selfEntry && !selfInTopOrBottom && (
+                <div className="rounded-xl bg-[#EAF7EC] border border-[#A7DFB2] px-3.5 py-2 text-center text-xs font-extrabold text-[#1B4332] tabular-nums">
+                  Hạng của bạn: #{selfIndex + 1} · {selfEntry.member_name} ·{' '}
+                  {selfEntry.score} điểm
                 </div>
-                <div className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    value={friendCode}
-                    onChange={(e) => setFriendCode(e.target.value)}
-                    placeholder="Dán mã điểm tuần của bạn bè..."
-                    className="flex-1 min-w-0 px-3 py-1.5 rounded-full bg-white border border-[#EDE2D3] text-xs font-semibold text-[#3E322C] outline-none focus:border-[#A7DFB2]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void handleImportFriend()}
-                    className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#D8F3DC] hover:bg-[#C0ECC6] border border-[#8AD39B] text-xs font-extrabold text-[#1B4332] shrink-0 cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    Thêm
-                  </button>
-                </div>
-                {importMsg && (
-                  <div
-                    className={`text-[11px] font-bold ${
-                      importMsg.type === 'ok'
-                        ? 'text-[#1B4332]'
-                        : 'text-[#C1121F]'
-                    }`}
-                  >
-                    {importMsg.text}
-                  </div>
-                )}
-              </div>
+              )}
             </>
           )}
         </div>
@@ -334,20 +321,12 @@ export const WeeklyLeaderboardModal: React.FC<WeeklyLeaderboardModalProps> = ({
         <div className="px-5 py-3.5 bg-[#FBF4E9]/60 border-t border-[#EDE2D3] flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => void handleCopyCode()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FFF3E3] border border-[#EDE2D3] text-xs font-extrabold text-[#5C4E46] cursor-pointer"
+            disabled={loading}
+            onClick={() => void loadData()}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white hover:bg-[#FFF3E3] border border-[#EDE2D3] text-xs font-extrabold text-[#5C4E46] cursor-pointer disabled:opacity-50"
           >
-            {copied ? (
-              <>
-                <Check className="w-3.5 h-3.5 text-[#2E9E5B]" />
-                Đã copy mã!
-              </>
-            ) : (
-              <>
-                <Copy className="w-3.5 h-3.5" />
-                Copy mã điểm của tôi
-              </>
-            )}
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            {loading ? 'Đang cập nhật...' : 'Làm mới'}
           </button>
 
           <button

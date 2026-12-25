@@ -9,6 +9,7 @@ lerna-debug.log*
 
 # Build & Dependencies
 node_modules/
+.wrangler/
 dist/
 dist-ssr/
 src-tauri/target/

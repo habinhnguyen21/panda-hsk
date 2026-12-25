@@ -3,11 +3,9 @@ import { open, save } from '@tauri-apps/plugin-dialog';
 import { disable as disableAutostart, enable as enableAutostart, isEnabled as isAutostartEnabled } from '@tauri-apps/plugin-autostart';
 import { relaunch } from '@tauri-apps/plugin-process';
 import { check, type Update } from '@tauri-apps/plugin-updater';
-import { Bell, Compass, Download, Edit3, FileText, HardDrive, Heart, RefreshCw, RotateCcw, Sparkles, Trash2, Upload, User, Volume2, X } from 'lucide-react';
+import { Bell, Compass, Download, Edit3, FileText, HardDrive, Heart, RefreshCw, Trash2, Upload, User, Volume2, X } from 'lucide-react';
 import {
   clearAudioCache,
-  devAddBambooLeaves,
-  devResetBambooLeaves,
   exportUserBackup,
   getAudioCacheInfo,
   getMinimizeToTray,
@@ -56,7 +54,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onReplayTour,
   onReplayVipCard,
   onProfileResetForRename,
-  onPandaProfileUpdated,
   onPreviewUnlockModal,
   onPreviewCheckin,
   onPreviewTest3Ready,
@@ -201,34 +198,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     }
   };
 
-  const handleDevAddLeaves = async (amount: number) => {
-    setErrorMsg(null);
-    setBusy(true);
-    try {
-      const next = await devAddBambooLeaves(amount);
-      onPandaProfileUpdated?.(next);
-      setMsg(`Đã cộng +${amount} lá tre để test (hiện có ${next.bamboo_leaves} lá tre).`);
-    } catch (err) {
-      setErrorMsg(`Lỗi cộng lá tre test: ${String(err)}`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleDevResetLeaves = async () => {
-    setErrorMsg(null);
-    setBusy(true);
-    try {
-      const next = await devResetBambooLeaves();
-      onPandaProfileUpdated?.(next);
-      setMsg('Đã đặt lại số lá tre về 0.');
-    } catch (err) {
-      setErrorMsg(`Lỗi đặt lại lá tre: ${String(err)}`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
   const handleClearCache = async (lvl?: string) => {
     setBusy(true);
     try {
@@ -360,7 +329,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               Sao lưu & Khôi phục dữ liệu (user.db)
             </div>
             <div className="text-xs font-semibold text-[#7C6E66]">
-              Tiến độ SRS, lá tre, kỷ lục đua 60s và bài test được tách riêng khỏi kho từ vựng.
+              Tiến độ SRS, kỷ lục đua 60s và bài test được tách riêng khỏi kho từ vựng.
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -451,7 +420,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {confirmRename && (
               <div className="rounded-xl bg-[#FFF9D6]/80 border border-[#EED874] p-3 space-y-2">
                 <div className="text-xs font-bold text-[#5C4E46]">
-                  Bạn muốn đổi tên, ngày sinh hoặc trình độ? Toàn bộ tiến độ học và lá tre vẫn được giữ nguyên.
+                  Bạn muốn đổi tên, ngày sinh hoặc trình độ? Toàn bộ tiến độ học vẫn được giữ nguyên.
                 </div>
                 <div className="flex items-center gap-2">
                   <button
@@ -702,7 +671,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
         )}
 
-        {/* Developer Mode Toggle */}
+        {/* Developer Mode Toggle (chỉ hiển thị trong môi trường DEV) */}
+        {import.meta.env.DEV && (
         <div className="rounded-2xl bg-white border border-[#EDE2D3] p-4 space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div className="min-w-0 flex-1">
@@ -732,26 +702,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {devMode && (
             <div className="pt-2 border-t border-[#EDE2D3] space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void handleDevAddLeaves(200)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFF3B0] hover:bg-[#FCEB8A] border border-[#E5C95C] text-xs font-extrabold text-[#7A5600] cursor-pointer disabled:opacity-50"
-                >
-                  <Sparkles className="w-3.5 h-3.5" />
-                  +200 lá tre (Test)
-                </button>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => void handleDevResetLeaves()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FBF4E9] hover:bg-[#F3EBE1] border border-[#EDE2D3] text-xs font-extrabold text-[#5C4E46] cursor-pointer disabled:opacity-50"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  Đặt lại 0 lá tre
-                </button>
-              </div>
               {onPreviewUnlockModal && (
                 <div className="flex flex-wrap items-center gap-1.5">
                   <button
@@ -813,6 +763,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             </div>
           )}
         </div>
+        )}
 
         {/* Footer Actions */}
         <div className="flex items-center justify-between pt-1">

@@ -9,10 +9,13 @@ import type {
   DailyQuestState,
   DialogueItem,
   ExamAnswerInput,
+  ExamAttemptDetail,
   ExamImportResult,
   ExamSubmitResponse,
   ExamTestPayload,
+  Hsk30MockExamPayload,
   ImportResult,
+  LeaderboardSyncPayload,
   LessonSummary,
   LevelProgressState,
   MarkModeCompletedResponse,
@@ -620,8 +623,51 @@ export async function getRecentExamAttempts(
   });
 }
 
+export async function getExamHistory(limit = 20): Promise<RecentExamAttempt[]> {
+  return invoke<RecentExamAttempt[]>('get_exam_history', { limit });
+}
+
+export async function getExamAttemptDetail(
+  attemptId: number
+): Promise<ExamAttemptDetail> {
+  return invoke<ExamAttemptDetail>('get_exam_attempt_detail', { attemptId });
+}
+
+export async function getHsk30MockExam(
+  hskLevel: string
+): Promise<Hsk30MockExamPayload> {
+  return invoke<Hsk30MockExamPayload>('get_hsk30_mock_exam', { hskLevel });
+}
+
+export async function submitHsk30MockExam(
+  hskLevel: string,
+  answers: ExamAnswerInput[],
+  durationSec: number
+): Promise<ExamSubmitResponse> {
+  return invoke<ExamSubmitResponse>('submit_hsk30_mock_exam', {
+    hskLevel,
+    answers,
+    durationSec,
+  });
+}
+
 export async function markTest3ReadyNotified(hskLevel: string): Promise<void> {
   return invoke<void>('mark_test3_ready_notified', { hskLevel });
+}
+
+export async function getLeaderboardSyncPayload(
+  weekKey?: string
+): Promise<LeaderboardSyncPayload> {
+  return invoke<LeaderboardSyncPayload>('get_leaderboard_sync_payload', {
+    weekKey: weekKey ?? null,
+  });
+}
+
+export async function setLeaderboardCloudConfig(
+  apiUrl: string,
+  groupCode: string
+): Promise<void> {
+  return invoke<void>('set_leaderboard_cloud_config', { apiUrl, groupCode });
 }
 
 export async function getVocabHubCounts(): Promise<VocabHubCounts> {

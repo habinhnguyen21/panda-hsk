@@ -1,0 +1,2562 @@
+{
+  "meta": {
+    "version": "1.0",
+    "standard": "HSK 3.0",
+    "levels": [
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7-9"
+    ],
+    "difficulty_ratio": {
+      "easy": 0.4,
+      "medium": 0.4,
+      "hard": 0.2
+    }
+  },
+  "dialogues": [
+    {
+      "hsk_level": "1",
+      "title_zh": "在学校认识新朋友",
+      "title_vi": "Làm quen bạn mới ở trường",
+      "topic": "Trường học",
+      "difficulty": "easy",
+      "tts_speed": 0.9,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "你好！请问你叫什么名字？",
+          "pinyin": "Nǐ hǎo! Qǐngwèn nǐ jiào shénme míngzi?",
+          "vi": "Chào bạn! Xin hỏi bạn tên là gì?"
+        },
+        {
+          "speaker": "B",
+          "zh": "你好！我叫小明，我是新来的学生。",
+          "pinyin": "Nǐ hǎo! Wǒ jiào Xiǎomíng, wǒ shì xīn lái de xuésheng.",
+          "vi": "Chào bạn! Mình tên là Tiểu Minh, mình là học sinh mới đến."
+        },
+        {
+          "speaker": "A",
+          "zh": "很高兴认识你！你今年几岁了？",
+          "pinyin": "Hěn gāoxìng rènshi nǐ! Nǐ jīnnián jǐ suì le?",
+          "vi": "Rất vui được làm quen với bạn! Năm nay bạn bao nhiêu tuổi?"
+        },
+        {
+          "speaker": "B",
+          "zh": "我今年十岁了。你呢？",
+          "pinyin": "Wǒ jīnnián shí suì le. Nǐ ne?",
+          "vi": "Năm nay mình mười tuổi. Còn bạn?"
+        },
+        {
+          "speaker": "A",
+          "zh": "我十一岁。我们一起去教室吧。",
+          "pinyin": "Wǒ shíyī suì. Wǒmen yìqǐ qù jiàoshì ba.",
+          "vi": "Mình mười một tuổi. Chúng ta cùng đi vào lớp học nhé."
+        },
+        {
+          "speaker": "B",
+          "zh": "好的，谢谢你！",
+          "pinyin": "Hǎo de, xièxie nǐ!",
+          "vi": "Được, cảm ơn bạn!"
+        }
+      ]
+    },
+    {
+      "hsk_level": "1",
+      "title_zh": "今天天气怎么样",
+      "title_vi": "Thời tiết hôm nay thế nào",
+      "topic": "Thời tiết",
+      "difficulty": "medium",
+      "tts_speed": 0.9,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "妈妈，今天外面冷不冷？",
+          "pinyin": "Māma, jīntiān wàimiàn lěng bu lěng?",
+          "vi": "Mẹ ơi, hôm nay bên ngoài có lạnh không ạ?"
+        },
+        {
+          "speaker": "B",
+          "zh": "有点儿冷，早上还下雨了。",
+          "pinyin": "Yǒudiǎnr lěng, zǎoshang hái xià yǔ le.",
+          "vi": "Hơi lạnh, buổi sáng còn mưa nữa."
+        },
+        {
+          "speaker": "A",
+          "zh": "那我穿这件厚衣服，好吗？",
+          "pinyin": "Nà wǒ chuān zhè jiàn hòu yīfu, hǎo ma?",
+          "vi": "Vậy con mặc chiếc áo dày này nhé?"
+        },
+        {
+          "speaker": "B",
+          "zh": "好，别忘了带上雨伞。",
+          "pinyin": "Hǎo, bié wàng le dài shàng yǔsǎn.",
+          "vi": "Được, đừng quên mang theo ô nhé."
+        }
+      ]
+    },
+    {
+      "hsk_level": "2",
+      "title_zh": "去机场坐地铁",
+      "title_vi": "Đi tàu điện ngầm ra sân bay",
+      "topic": "Giao thông",
+      "difficulty": "easy",
+      "tts_speed": 0.95,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "请问，去机场怎么走？",
+          "pinyin": "Qǐngwèn, qù jīchǎng zěnme zǒu?",
+          "vi": "Xin hỏi, đi sân bay đi như thế nào ạ?"
+        },
+        {
+          "speaker": "B",
+          "zh": "你可以坐地铁二号线，很快的。",
+          "pinyin": "Nǐ kěyǐ zuò dìtiě èr hào xiàn, hěn kuài de.",
+          "vi": "Bạn có thể đi tàu điện ngầm tuyến số 2, nhanh lắm."
+        },
+        {
+          "speaker": "A",
+          "zh": "从这里到地铁站远不远？",
+          "pinyin": "Cóng zhèlǐ dào dìtiězhàn yuǎn bu yuǎn?",
+          "vi": "Từ đây đến ga tàu điện ngầm có xa không?"
+        },
+        {
+          "speaker": "B",
+          "zh": "不远，往前走五分钟就到了。",
+          "pinyin": "Bù yuǎn, wǎng qián zǒu wǔ fēnzhōng jiù dào le.",
+          "vi": "Không xa, đi thẳng về phía trước 5 phút là tới."
+        }
+      ]
+    },
+    {
+      "hsk_level": "2",
+      "title_zh": "准备生日礼物",
+      "title_vi": "Chuẩn bị quà sinh nhật",
+      "topic": "Đời sống",
+      "difficulty": "medium",
+      "tts_speed": 0.95,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "明天是姐姐的生日，你买礼物了吗？",
+          "pinyin": "Míngtiān shì jiějie de shēngrì, nǐ mǎi lǐwù le ma?",
+          "vi": "Ngày mai là sinh nhật chị gái, bạn mua quà chưa?"
+        },
+        {
+          "speaker": "B",
+          "zh": "我给她买了一块手表，虽然便宜，但是很好看。",
+          "pinyin": "Wǒ gěi tā mǎi le yí kuài shǒubiǎo, suīrán piányi, dànshì hěn hǎokàn.",
+          "vi": "Mình mua cho chị ấy một chiếc đồng hồ, tuy rẻ nhưng rất đẹp."
+        },
+        {
+          "speaker": "A",
+          "zh": "太好了！晚上我们一起吃晚饭吧。",
+          "pinyin": "Tài hǎo le! Wǎnshang wǒmen yìqǐ chī wǎnfàn ba.",
+          "vi": "Tuyệt quá! Tối nay chúng ta cùng ăn tối nhé."
+        },
+        {
+          "speaker": "B",
+          "zh": "行，我七点到饭店门口等你。",
+          "pinyin": "Xíng, wǒ qī diǎn dào fàndiàn ménkǒu děng nǐ.",
+          "vi": "Được, 7 giờ mình đến cổng nhà hàng đợi bạn."
+        }
+      ]
+    },
+    {
+      "hsk_level": "3",
+      "title_zh": "周末去爬山",
+      "title_vi": "Cuối tuần đi leo núi",
+      "topic": "Giải trí",
+      "difficulty": "medium",
+      "tts_speed": 1.0,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "周末天气不错，我们去爬山怎么样？",
+          "pinyin": "Zhōumò tiānqì búcuò, wǒmen qù páshān zěnmeyàng?",
+          "vi": "Cuối tuần thời tiết khá đẹp, chúng ta đi leo núi thế nào?"
+        },
+        {
+          "speaker": "B",
+          "zh": "好主意！不过山里早晚有点儿凉，记得多穿件衣服。",
+          "pinyin": "Hǎo zhǔyi! Búguò shān lǐ zǎowǎn yǒudiǎnr liáng, jìde duō chuān jiàn yīfu.",
+          "vi": "Ý hay đấy! Nhưng trong núi sáng tối hơi mát, nhớ mặc thêm áo nhé."
+        },
+        {
+          "speaker": "A",
+          "zh": "没问题，我还会带几瓶水和一些水果。",
+          "pinyin": "Méi wèntí, wǒ hái huì dài jǐ píng shuǐ hé yìxiē shuǐguǒ.",
+          "vi": "Không vấn đề gì, mình còn mang theo vài chai nước và ít trái cây."
+        },
+        {
+          "speaker": "B",
+          "zh": "那我们星期六早上八点在地铁口见面。",
+          "pinyin": "Nà wǒmen xīngqīliù zǎoshang bā diǎn zài dìtiěkǒu jiànmiàn.",
+          "vi": "Vậy chúng ta hẹn 8 giờ sáng thứ Bảy ở cửa tàu điện ngầm nhé."
+        }
+      ]
+    },
+    {
+      "hsk_level": "3",
+      "title_zh": "借笔记复习考试",
+      "title_vi": "Mượn vở ghi chép ôn thi",
+      "topic": "Học tập",
+      "difficulty": "medium",
+      "tts_speed": 1.0,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "上节数学课我生病没来，能看看你的笔记吗？",
+          "pinyin": "Shàng jié shùxué kè wǒ shēngbìng méi lái, néng kànkan nǐ de bǐjì ma?",
+          "vi": "Tiết toán trước mình bị ốm không đến được, có thể xem vở ghi của bạn không?"
+        },
+        {
+          "speaker": "B",
+          "zh": "当然可以，拿去吧。有不明白的地方随时问我。",
+          "pinyin": "Dāngrán kěyǐ, ná qù ba. Yǒu bù míngbai de dìfang suíshí wèn wǒ.",
+          "vi": "Đương nhiên được, cầm lấy đi. Có chỗ nào không hiểu cứ hỏi mình bất cứ lúc nào."
+        },
+        {
+          "speaker": "A",
+          "zh": "太谢谢你了，我明天早上就还给你。",
+          "pinyin": "Tài xièxie nǐ le, wǒ míngtiān zǎoshang jiù huán gěi nǐ.",
+          "vi": "Cảm ơn bạn nhiều lắm, sáng mai mình sẽ trả lại cho bạn."
+        }
+      ]
+    },
+    {
+      "hsk_level": "4",
+      "title_zh": "新员工入职安排",
+      "title_vi": "Sắp xếp công việc cho nhân viên mới",
+      "topic": "Công sở",
+      "difficulty": "medium",
+      "tts_speed": 1.0,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "小谢，考虑到你刚进公司，缺少实践经验，我想先安排你去市场部学习。",
+          "pinyin": "Xiǎo Xiè, kǎolǜ dào nǐ gāng jìn gōngsī, quēshǎo shíjiàn jīngyàn, wǒ xiǎng xiān ānpái nǐ qù shìchǎngbù xuéxí.",
+          "vi": "Tiểu Tạ, xét thấy em mới vào công ty, còn thiếu kinh nghiệm thực tế, tôi muốn sắp xếp em sang phòng marketing học việc trước."
+        },
+        {
+          "speaker": "B",
+          "zh": "好的，王经理。我一定认真向同事们请教，尽快熟悉工作内容。",
+          "pinyin": "Hǎo de, Wáng jīnglǐ. Wǒ yídìng rènzhēn xiàng tóngshìmen qǐngjiào, jǐnkuài shúxī gōngzuò nèiróng.",
+          "vi": "Vâng ạ, Giám đốc Vương. Em nhất định sẽ chăm chỉ học hỏi các đồng nghiệp, nhanh chóng làm quen với công việc."
+        },
+        {
+          "speaker": "A",
+          "zh": "明天上午九点，张主管会给你一份详细的工作计划。",
+          "pinyin": "Míngtiān shàngwǔ jiǔ diǎn, Zhāng zhǔguǎn huì gěi nǐ yí fèn xiángxì de gōngzuò jìhuà.",
+          "vi": "9 giờ sáng mai, Trưởng phòng Trương sẽ đưa cho em một bản kế hoạch công việc chi tiết."
+        }
+      ]
+    },
+    {
+      "hsk_level": "4",
+      "title_zh": "报名参加志愿者",
+      "title_vi": "Đăng ký tham gia tình nguyện viên",
+      "topic": "Xã hội",
+      "difficulty": "hard",
+      "tts_speed": 1.0,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "听说下个月的国际马拉松比赛正在招志愿者，你报名了吗？",
+          "pinyin": "Tīngshuō xià gè yuè de guójì mǎlāsōng bǐsài zhèngzài zhāo zhìyuànzhě, nǐ bàomíng le ma?",
+          "vi": "Nghe nói giải marathon quốc tế tháng sau đang tuyển tình nguyện viên, bạn đăng ký chưa?"
+        },
+        {
+          "speaker": "B",
+          "zh": "昨天刚在网上填了申请表，不过听说报名人数很多，竞争挺激烈的。",
+          "pinyin": "Zuótiān gāng zài wǎngshang tián le shēnqǐngbiǎo, búguò tīngshuō bàomíng rénshù hěn duō, jìngzhēng tǐng jīliè de.",
+          "vi": "Hôm qua mình vừa điền đơn đăng ký trên mạng, nhưng nghe nói số người đăng ký rất đông, cạnh tranh khá gay gắt."
+        },
+        {
+          "speaker": "A",
+          "zh": "你外语那么好，又有经验，肯定没问题的！",
+          "pinyin": "Nǐ wàiyǔ nàme hǎo, yòu yǒu jīngyàn, kěndìng méi wèntí de!",
+          "vi": "Ngoại ngữ của bạn tốt thế, lại có kinh nghiệm, chắc chắn không vấn đề gì đâu!"
+        }
+      ]
+    },
+    {
+      "hsk_level": "5",
+      "title_zh": "平衡工作与生活",
+      "title_vi": "Cân bằng giữa công việc và cuộc sống",
+      "topic": "Công sở",
+      "difficulty": "medium",
+      "tts_speed": 1.0,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "最近项目任务这么重，你每天还坚持跑步，是怎么安排时间的？",
+          "pinyin": "Zuìjìn xiàngmù rènwu zhème zhòng, nǐ měitiān hái jiānchí pǎobù, shì zěnme ānpái shíjiān de?",
+          "vi": "Gần đây nhiệm vụ dự án nặng thế, bạn vẫn kiên trì chạy bộ mỗi ngày, bạn sắp xếp thời gian thế nào vậy?"
+        },
+        {
+          "speaker": "B",
+          "zh": "其实只要提高白天的工作效率，晚上就能腾出半小时锻炼。",
+          "pinyin": "Qíshí zhǐyào tígāo báitiān de gōngzuò xiàolǜ, wǎnshang jiù néng téngchū bàn xiǎoshí duànliàn.",
+          "vi": "Thực ra chỉ cần nâng cao hiệu suất làm việc ban ngày, buổi tối sẽ dành ra được nửa tiếng tập luyện."
+        },
+        {
+          "speaker": "A",
+          "zh": "说得对，经常熬夜加班反而容易精力不足。",
+          "pinyin": "Shuō de duì, jīngcháng áoyè jiābān fǎn'ér róngyì jīnglì bùzú.",
+          "vi": "Nói đúng đấy, thường xuyên thức khuya tăng ca ngược lại dễ thiếu tinh lực."
+        },
+        {
+          "speaker": "B",
+          "zh": "是啊，身体健康才是长期保持好状态的基础。",
+          "pinyin": "Shì a, shēntǐ jiànkāng cái shì chángqī bǎochí hǎo zhuàngtài de jīchǔ.",
+          "vi": "Đúng vậy, sức khỏe thể chất mới là nền tảng để duy trì trạng thái tốt lâu dài."
+        }
+      ]
+    },
+    {
+      "hsk_level": "5",
+      "title_zh": "关于阅读习惯的讨论",
+      "title_vi": "Thảo luận về thói quen đọc sách",
+      "topic": "Văn hóa",
+      "difficulty": "hard",
+      "tts_speed": 1.0,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "现在大家都习惯在手机上看短视频，静下心读纸质书的人好像越来越少了。",
+          "pinyin": "Xiànzài dàjiā dōu xíguàn zài shǒujī shàng kàn duǎn shìpín, jìng xià xīn dú zhǐzhì shū de rén hǎoxiàng yuèláiyuè shǎo le.",
+          "vi": "Bây giờ mọi người đều quen xem video ngắn trên điện thoại, người tĩnh tâm đọc sách giấy dường như ngày càng ít."
+        },
+        {
+          "speaker": "B",
+          "zh": "电子阅读确实方便，但深度思考往往需要系统性的长篇阅读。",
+          "pinyin": "Diànzǐ yuèdú quèshí fāngbiàn, dàn shēndù sīkǎo wǎngwǎng xūyào xìtǒngxìng de chángpiān yuèdú.",
+          "vi": "Đọc điện tử quả thực tiện lợi, nhưng tư duy sâu thường đòi hỏi việc đọc dài có hệ thống."
+        },
+        {
+          "speaker": "A",
+          "zh": "没错，我打算每周至少抽出两个晚上专心读完一章书。",
+          "pinyin": "Méicuò, wǒ dǎsuàn měizhōu zhìshǎo chōuchū liǎng gè wǎnshang zhuānxīn dúwán yì zhāng shū.",
+          "vi": "Không sai, tôi dự định mỗi tuần ít nhất dành hai buổi tối tập trung đọc xong một chương sách."
+        },
+        {
+          "speaker": "B",
+          "zh": "这个习惯很值得坚持，慢慢就会看到收获。",
+          "pinyin": "Zhège xíguàn hěn zhídé jiānchí, mànmàn jiù huì kàndào shōuhuò.",
+          "vi": "Thói quen này rất đáng kiên trì, dần dần sẽ thấy thành quả."
+        }
+      ]
+    },
+    {
+      "hsk_level": "6",
+      "title_zh": "人工智能与职场转型",
+      "title_vi": "Trí tuệ nhân tạo và chuyển dịch nghề nghiệp",
+      "topic": "Công nghệ",
+      "difficulty": "medium",
+      "tts_speed": 1.0,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "随着人工智能技术的普及，不少重复性岗位正面临被替代的风险。",
+          "pinyin": "Suízhe réngōng zhìnéng jìshù de pǔjí, bùshǎo chóngfùxìng gǎngwèi zhèng miànlín bèi tìdài de fēngxiǎn.",
+          "vi": "Cùng với sự phổ cập của công nghệ AI, không ít vị trí lặp đi lặp lại đang đối mặt nguy cơ bị thay thế."
+        },
+        {
+          "speaker": "B",
+          "zh": "危机往往与机遇并存。关键在于我们能否把AI转化为提升决策质量的辅助工具。",
+          "pinyin": "Wēijī wǎngwǎng yǔ jīyù bìngcún. Guānjiàn zàiyú wǒmen néngfǒu bǎ AI zhuǎnhuà wéi tíshēng juécè zhìliàng de fǔzhù gōngjù.",
+          "vi": "Nguy cơ thường song hành với cơ hội. Mấu chốt nằm ở việc ta có biến AI thành công cụ hỗ trợ nâng cao chất lượng quyết định hay không."
+        },
+        {
+          "speaker": "A",
+          "zh": "确实，具备跨领域整合能力和同理心的人才依然难以被取代。",
+          "pinyin": "Quèshí, jùbèi kuà lǐngyù zhěnghé nénglì hé tónglǐxīn de réncái yīrán nányǐ bèi qǔdài.",
+          "vi": "Quả thực, nhân tài có năng lực tích hợp liên ngành và sự thấu cảm vẫn khó bị thay thế."
+        },
+        {
+          "speaker": "B",
+          "zh": "因此，终身学习不再是一句口号，而是职场生存的必然选择。",
+          "pinyin": "Yīncǐ, zhōngshēn xuéxí bú zài shì yí jù kǒuhào, ér shì zhíchǎng shēngcún de bìrán xuǎnzé.",
+          "vi": "Vì thế, học tập suốt đời không còn là khẩu hiệu mà là lựa chọn tất yếu để tồn tại nơi công sở."
+        }
+      ]
+    },
+    {
+      "hsk_level": "6",
+      "title_zh": "城市古建筑的保护与活化",
+      "title_vi": "Bảo tồn và tái sinh kiến trúc cổ đô thị",
+      "topic": "Xã hội",
+      "difficulty": "hard",
+      "tts_speed": 1.0,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "有些城市为了商业开发拆除了老街区，实在令人惋惜。",
+          "pinyin": "Yǒuxiē chéngshì wèile shāngyè kāifā chāichú le lǎo jiēqū, shízài lìng rén wǎnxī.",
+          "vi": "Một số thành phố vì phát triển thương mại mà phá dỡ khu phố cổ, thật sự đáng tiếc."
+        },
+        {
+          "speaker": "B",
+          "zh": "其实保护并不意味着封闭。把老院落改造成书店或文化展馆，既留住了历史记忆，又带来了经济活力。",
+          "pinyin": "Qíshí bǎohù bìng bù yìwèizhe fēngbì. Bǎ lǎo yuànluò gǎizào chéng shūdiàn huò wénhuà zhǎnguǎn, jì liúzhù le lìshǐ jìyì, yòu dàilái le jīngjì huólì.",
+          "vi": "Thực ra bảo tồn không đồng nghĩa với đóng kín. Cải tạo sân cổ thành hiệu sách hoặc nhà trưng bày văn hóa vừa giữ được ký ức lịch sử vừa mang lại sức sống kinh tế."
+        }
+      ]
+    },
+    {
+      "hsk_level": "7-9",
+      "title_zh": "气候变化下的低碳供应链转型",
+      "title_vi": "Chuyển đổi chuỗi cung ứng carbon thấp trước biến đổi khí hậu",
+      "topic": "Kinh tế & Môi trường",
+      "difficulty": "hard",
+      "tts_speed": 1.0,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "在碳中和目标的倒逼下，制造企业该如何兼顾短期成本压力与长期减排投入？",
+          "pinyin": "Zài tànzhōnghé mùbiāo de dàobī xià, zhìzào qǐyè gāi rúhé jiāngù duǎnqī chéngběn yālì yǔ chángqī jiǎnpái tóurù?",
+          "vi": "Dưới áp lực mục tiêu trung hòa carbon, doanh nghiệp sản xuất nên cân bằng thế nào giữa áp lực chi phí ngắn hạn và đầu tư giảm phát thải dài hạn?"
+        },
+        {
+          "speaker": "B",
+          "zh": "短期来看，数字化能源管理系统能迅速降低单位能耗；从长远看，绿色供应链已成为进入国际高端市场的准入门槛，而非单纯的额外负担。",
+          "pinyin": "Duǎnqī láikàn, shùzìhuà néngyuán guǎnlǐ xìtǒng néng xùnsù jiàngdī dānwèi nénghào; cóng chángyuǎn kàn, lǜsè gōngyìngliàn yǐ chéngwéi jìnrù guójì gāoduān shìchǎng de zhǔnrù ménkǎn, ér fēi dānchún de éwài fùdān.",
+          "vi": "Về ngắn hạn, hệ thống quản lý năng lượng số hóa giúp giảm nhanh tiêu hao đơn vị; về dài hạn, chuỗi cung ứng xanh đã trở thành ngưỡng cửa gia nhập thị trường quốc tế cao cấp chứ không đơn thuần là gánh nặng phát sinh."
+        }
+      ]
+    },
+    {
+      "hsk_level": "7-9",
+      "title_zh": "学术研究中的跨学科视角",
+      "title_vi": "Góc nhìn liên ngành trong nghiên cứu học thuật",
+      "topic": "Học thuật",
+      "difficulty": "hard",
+      "tts_speed": 1.0,
+      "lines": [
+        {
+          "speaker": "A",
+          "zh": "当代诸多前沿课题往往难以依靠单一学科的理论框架予以充分阐释。",
+          "pinyin": "Dāngdài zhūduō qiányán kètí wǎngwǎng nányǐ yīkào dānyī xuékē de lǐlùn kuàngjià yǔyǐ chōngfèn chǎnshì.",
+          "vi": "Nhiều đề tài tiên phong đương đại thường khó có thể giải thích thấu đáo chỉ bằng khung lý thuyết của một ngành đơn lẻ."
+        },
+        {
+          "speaker": "B",
+          "zh": "诚然如此。例如计算语言学正是将语料库统计模型与认知心理学相结合，才在语义解析领域取得了突破性进展。",
+          "pinyin": "Chéngrán rúcǐ. Lìrú jìsuàn yǔyánxué zhèng shì jiāng yǔliàokù tǒngjì móxíng yǔ rènzhī xīnlǐxué xiāng jiéhé, cái zài yǔyì jiěxī lǐngyù qǔdé le tūpòxìng jìnzhǎn.",
+          "vi": "Đúng là như vậy. Ví dụ ngôn ngữ học tính toán chính nhờ kết hợp mô hình thống kê kho ngữ liệu với tâm lý học nhận thức mới đạt bước tiến đột phá trong phân tích ngữ nghĩa."
+        }
+      ]
+    }
+  ],
+  "exam_passages": [
+    {
+      "hsk_level": "1",
+      "title": "阅读1：星期天的安排",
+      "content_zh": "我星期天不上班，上午在家看书，下午和孩子一起去电影院看电影。晚上妈妈做面条儿，大家都觉得很好吃。",
+      "content_pinyin": "Wǒ xīngqītiān bú shàngbān, shàngwǔ zài jiā kàn shū, xiàwǔ hé háizi yìqǐ qù diànyǐngyuàn kàn diànyǐng. Wǎnshang māma zuò miàntiáor, dàjiā dōu juéde hěn hǎochī.",
+      "content_vi": "Chủ nhật tôi không đi làm, buổi sáng ở nhà đọc sách, buổi chiều cùng con đi rạp chiếu phim xem phim. Buổi tối mẹ nấu mì, mọi người đều thấy rất ngon.",
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "gia_dinh"
+    },
+    {
+      "hsk_level": "1",
+      "title": "阅读2：我的好朋友多多",
+      "content_zh": "我有一只小狗，它叫多多。它今年两岁了，很喜欢吃肉和喝水。多多每天早上和我一起去公园跑步，它也是我的家人。",
+      "content_pinyin": "Wǒ yǒu yì zhī xiǎogǒu, tā jiào Duōduo. Tā jīnnián liǎng suì le, hěn xǐhuan chī ròu hé hē shuǐ. Duōduo měitiān zǎoshang hé wǒ yìqǐ qù gōngyuán pǎobù, tā yě shì wǒ de jiārén.",
+      "content_vi": "Tôi có một chú chó nhỏ, nó tên là Đa Đa. Năm nay nó hai tuổi rồi, rất thích ăn thịt và uống nước. Mỗi sáng Đa Đa cùng tôi đi công viên chạy bộ, nó cũng là người nhà của tôi.",
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "doi_song"
+    },
+    {
+      "hsk_level": "2",
+      "title": "阅读1：哥哥考上大学了",
+      "content_zh": "哥哥学习一直很努力，今年终于考上北京的大学了。家里人都非常高兴，最高兴的就是爷爷，他每天都笑着给邻居讲这件事。",
+      "content_pinyin": "Gēge xuéxí yìzhí hěn nǔlì, jīnnián zhōngyú kǎoshàng Běijīng de dàxué le. Jiālǐ rén dōu fēicháng gāoxìng, zuì gāoxìng de jiù shì yéye, tā měitiān dōu xiào zhe gěi línjū jiǎng zhè jiàn shì.",
+      "content_vi": "Anh trai học tập luôn rất chăm chỉ, năm nay cuối cùng đã thi đỗ đại học ở Bắc Kinh. Người trong nhà đều vô cùng vui mừng, người vui nhất chính là ông nội, ngày nào ông cũng cười nói kể chuyện này cho hàng xóm.",
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "gia_dinh"
+    },
+    {
+      "hsk_level": "2",
+      "title": "阅读2：十八岁生日",
+      "content_zh": "时间过得真快啊！过了今天，妹妹就十八岁了。爸爸买了一个大蛋糕，妈妈做了一桌好菜。在爸爸妈妈眼里，她永远是个小孩儿。",
+      "content_pinyin": "Shíjiān guò de zhēn kuài a! Guò le jīntiān, mèimei jiù shíbā suì le. Bàba mǎi le yí gè dà dàngāo, māma zuò le yì zhuō hǎo cài. Zài bàba māma yǎn lǐ, tā yǒngyuǎn shì gè xiǎoháir.",
+      "content_vi": "Thời gian trôi nhanh thật đấy! Qua hôm nay là em gái tròn 18 tuổi rồi. Bố mua một chiếc bánh kem lớn, mẹ nấu một bàn món ngon. Trong mắt bố mẹ, em ấy mãi mãi là một đứa trẻ.",
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "gia_dinh"
+    },
+    {
+      "hsk_level": "3",
+      "title": "阅读1：兴趣是最好的老师",
+      "content_zh": "如果对一件事情很感兴趣，人们一般会花更多时间学习，也更容易坚持。比如我对照相很感兴趣，为了提高自己的水平，我常常去外边拍照，还会在网上学习不同的拍照方法。",
+      "content_pinyin": "Rúguǒ duì yí jiàn shìqing hěn gǎn xìngqù, rénmen yìbān huì huā gèng duō shíjiān xuéxí, yě gèng róngyì jiānchí. Bǐrú wǒ duì zhàoxiàng hěn gǎn xìngqù, wèile tígāo zìjǐ de shuǐpíng, wǒ chángcháng qù wàibian pāizhào, hái huì zài wǎngshang xuéxí bùtóng de pāizhào fāngfǎ.",
+      "content_vi": "Nếu có hứng thú với một việc gì đó, mọi người thường sẽ dành nhiều thời gian học hơn và cũng dễ kiên trì hơn. Ví dụ tôi rất thích chụp ảnh, để nâng cao trình độ, tôi thường ra ngoài chụp ảnh, còn học các phương pháp chụp ảnh khác nhau trên mạng.",
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "hoc_tap"
+    },
+    {
+      "hsk_level": "3",
+      "title": "阅读2：用不同颜色写黑板",
+      "content_zh": "为了让班里的学生看得更清楚，李老师会用不同颜色的笔在黑板上写字：黄色的是常用的字词和句子，白色的是课文，蓝色的是作业。学生们都很喜欢她的方法。",
+      "content_pinyin": "Wèile ràng bān lǐ de xuésheng kàn de gèng qīngchu, Lǐ lǎoshī huì yòng bùtóng yánsè de bǐ zài hēibǎn shàng xiě zì: huángsè de shì chángyòng de zìcí hé jùzi, báisè de shì kèwén, lánsè de shì zuòyè. Xuéshengmen dōu hěn xǐhuan tā de fāngfǎ.",
+      "content_vi": "Để học sinh trong lớp nhìn rõ hơn, cô giáo Lý dùng phấn màu khác nhau viết lên bảng: màu vàng là từ ngữ và câu thường dùng, màu trắng là bài khóa, màu xanh dương là bài tập. Học sinh đều rất thích cách làm của cô.",
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "hoc_tap"
+    },
+    {
+      "hsk_level": "4",
+      "title": "阅读1：环保菜——海菜花",
+      "content_zh": "海菜花是一种中国才有的水生植物。它对水质的要求非常严格，只要水里有一点儿污染就会受到影响，因此环保部门往往通过它来判断水是否干净，人们也叫它“环保菜”。近几年，随着云南大理加强环境保护，海菜花的数量不断增加。",
+      "content_pinyin": "Hǎicàihuā shì yì zhǒng Zhōngguó cái yǒu de shuǐshēng zhíwù. Tā duì shuǐzhì de yāoqiú fēicháng yángé, zhǐyào shuǐ lǐ yǒu yìdiǎnr wūrǎn jiù huì shòudào yǐngxiǎng, yīncǐ huánbǎo bùmén wǎngwǎng tōngguò tā lái pànduàn shuǐ shìfǒu gānjìng, rénmen yě jiào tā 'huánbǎocài'. Jìn jǐ nián, suízhe Yúnnán Dàlǐ jiāqiáng huánjìng bǎohù, hǎicàihuā de shùliàng búduàn zēngjiā.",
+      "content_vi": "Hải thái hoa là một loài thực vật thủy sinh chỉ có ở Trung Quốc. Nó yêu cầu rất khắt khe về chất lượng nước, chỉ cần trong nước có chút ô nhiễm là bị ảnh hưởng, vì vậy cơ quan bảo vệ môi trường thường dựa vào nó để đánh giá nước có sạch không, người ta còn gọi nó là 'rau môi trường'. Vài năm gần đây, cùng với việc Đại Lý (Vân Nam) tăng cường bảo vệ môi trường, số lượng hải thái hoa không ngừng tăng lên.",
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "moi_truong"
+    },
+    {
+      "hsk_level": "4",
+      "title": "阅读2：入睡快让人羡慕",
+      "content_zh": "根据调查，人们从关上灯到睡着一般需要十到二十分钟。如果经常超过三十分钟还没睡着，就属于入睡困难了。但也有人一躺下就能睡着，能够“秒睡”，这是一件让很多人羡慕的事情。",
+      "content_pinyin": "Gēnjù diàochá, rénmen cóng guān shàng dēng dào shuìzháo yìbān xūyào shí dào èrshí fēnzhōng. Rúguǒ jīngcháng chāoguò sānshí fēnzhōng hái méi shuìzháo, jiù shǔyú rùshuì kùnnan le. Dàn yě yǒu rén yì tǎng xià jiù néng shuìzháo, nénggòu 'miǎoshuì', zhè shì yí jiàn ràng hěn duō rén xiànmù de shìqing.",
+      "content_vi": "Theo khảo sát, mọi người từ lúc tắt đèn đến khi ngủ thiếp đi thường mất 10 đến 20 phút. Nếu thường xuyên quá 30 phút vẫn chưa ngủ được thì thuộc nhóm khó vào giấc. Nhưng cũng có người vừa nằm xuống là ngủ ngay, có thể 'ngủ trong tích tắc', đây là điều khiến rất nhiều người ngưỡng mộ.",
+      "skill": "reading",
+      "difficulty": "hard",
+      "topic_tag": "suc_khoe"
+    },
+    {
+      "hsk_level": "5",
+      "title": "阅读1：慢节奏旅行的意义",
+      "content_zh": "如今越来越多的人不再满足于“打卡式”的匆忙旅游，而是更青睐慢节奏的深度体验。在陌生的城市里，放慢脚步去逛逛当地菜市场、与老街坊聊几句家常，往往比走马观花地拍几十张照片更能触动人心。",
+      "content_pinyin": "Rújīn yuèláiyuè duō de rén bú zài mǎnzú yú 'dǎkǎshì' de cōngmáng lǚyóu, ér shì gèng qīnglài màn jiézòu de shēndù tǐyàn. Zài mòshēng de chéngshì lǐ, fàngmàn jiǎobù qù guàngguang dāngdì càishìchǎng, yǔ lǎo jiēfang liáo jǐ jù jiācháng, wǎngwǎng bǐ zǒumǎguānhuā de pāi jǐshí zhāng zhàopiàn gèng néng chùdòng rénxīn.",
+      "content_vi": "Ngày nay ngày càng nhiều người không còn hài lòng với kiểu du lịch vội vã 'check-in', mà ưa chuộng trải nghiệm sâu với nhịp độ chậm. Ở một thành phố xa lạ, chậm bước ghé chợ địa phương, trò chuyện vài câu đời thường với hàng xóm bản xứ thường chạm đến lòng người hơn nhiều so với việc chụp hàng chục bức ảnh cưỡi ngựa xem hoa.",
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "du_lich"
+    },
+    {
+      "hsk_level": "5",
+      "title": "阅读2：有效沟通与倾听",
+      "content_zh": "很多人以为沟通能力强就是口才好、能说会道，其实不然。真正高明的沟通者首先是一位耐心的倾听者。只有先准确理解对方的真实诉求，再给出有针对性的回应，才不会陷入各说各话的误区。",
+      "content_pinyin": "Hěn duō rén yǐwéi gōutōng nénglì qiáng jiùshì kǒucái hǎo, néngshuōhuìdào, qíshí bùrán. Zhēnzhèng gāomíng de gōutōngzhě shǒuxiān shì yí wèi nàixīn de qīngtīngzhě. Zhǐyǒu xiān zhǔnquè lǐjiě duìfāng de zhēnshí sùqiú, zài gěichū yǒu zhēnduìxìng de huíyìng, cái bú huì xiànrù gèshuōgèhuà de wùqū.",
+      "content_vi": "Nhiều người tưởng năng lực giao tiếp giỏi là khéo ăn nói, thực ra không phải vậy. Người giao tiếp thực sự cao tay trước hết là một người lắng nghe kiên nhẫn. Chỉ khi hiểu chính xác mong muốn thực sự của đối phương rồi mới phản hồi đúng trọng tâm thì mới không rơi vào cảnh ông nói gà bà nói vịt.",
+      "skill": "reading",
+      "difficulty": "hard",
+      "topic_tag": "giao_tiep"
+    },
+    {
+      "hsk_level": "6",
+      "title": "阅读1：数字时代的信息筛选",
+      "content_zh": "在信息爆炸的时代，人们每天接触到的资讯呈几何级数增长，然而认知深度却未必同步提升。算法推荐固然精准迎合了个人偏好，却也容易构筑“信息茧房”，使人长期局限于单一视角。唯有主动跳出舒适区，广泛涉猎不同立场的权威资料，方能保持独立判断力。",
+      "content_pinyin": "Zài xìnxī bàozhà de shídài, rénmen měitiān jiēchù dào de zīxùn chéng jǐhé jíshù zēngzhǎng, rán'ér rènzhī shēndù què wèibì tóngbù tíshēng. Suànfǎ tuījiàn gùrán jīngzhǔn yínghé le gèrén piānhào, què yě róngyì gòuzhù 'xìnxī jiǎnfáng', shǐ rén chángqī júxiàn yú dānyī shìjiǎo. Wéiyǒu zhǔdòng tiàochū shūshìqū, guǎngfàn shèliè bùtóng lìchǎng de quánwēi zīliào, fāng néng bǎochí dúlì pànduànlì.",
+      "content_vi": "Trong thời đại bùng nổ thông tin, lượng tin tức con người tiếp nhận mỗi ngày tăng theo cấp số nhân, nhưng chiều sâu nhận thức chưa chắc tăng tương ứng. Thuật toán gợi ý tuy đáp ứng chuẩn xác sở thích cá nhân nhưng cũng dễ tạo nên 'buồng vang thông tin', khiến người ta bị giới hạn lâu dài trong một góc nhìn đơn nhất. Chỉ có chủ động bước ra khỏi vùng an toàn, tìm đọc rộng rãi tài liệu uy tín từ nhiều lập trường khác nhau mới giữ được khả năng phán đoán độc lập.",
+      "skill": "reading",
+      "difficulty": "hard",
+      "topic_tag": "cong_nghe"
+    },
+    {
+      "hsk_level": "6",
+      "title": "阅读2：节气智慧与现代生活",
+      "content_zh": "二十四节气凝聚了古代农耕文明对自然规律的敏锐观察。尽管现代人已不必完全“靠天吃饭”，但顺应四时更替来调节作息与饮食，依然蕴含着深刻的养生哲学，体现出人与自然和谐共处的智慧。",
+      "content_pinyin": "Èrshísì jiéqì níngjù le gǔdài nónggēng wénmíng duì zìrán guīlǜ de mǐnruì guānchá. Jǐnguǎn xiàndàirén yǐ búbì wánquán 'kào tiān chīfàn', dàn shùnyìng sìshí gēngtì lái tiáojié zuòxī yǔ yǐnshí, yīrán yùnhán zhe shēnkè de yǎngshēng zhéxué, tǐxiàn chū rén yǔ zìrán héxié gòngchǔ de zhìhuì.",
+      "content_vi": "24 tiết khí kết tinh sự quan sát nhạy bén của nền văn minh nông nghiệp cổ đại đối với quy luật tự nhiên. Dù người hiện đại không còn phải hoàn toàn 'trông trời mà ăn', nhưng thuận theo sự luân chuyển bốn mùa để điều chỉnh sinh hoạt và ăn uống vẫn hàm chứa triết lý dưỡng sinh sâu sắc, thể hiện trí tuệ sống hài hòa giữa con người và thiên nhiên.",
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "van_hoa"
+    },
+    {
+      "hsk_level": "7-9",
+      "title": "阅读1：城市更新中的公共空间治理",
+      "content_zh": "高密度都市在推进存量更新的过程中，公共空间的微改造正逐渐取代大拆大建。研究表明，具备高度可达性与多功能弹性的社区口袋公园，不仅能缓解城市热岛效应，更在无形中重塑了邻里互信的社会资本。",
+      "content_pinyin": "Gāo mìdù dūshì zài tuījìn cúnliàng gēngxīn de guòchéng zhōng, gōnggòng kōngjiān de wēi gǎizào zhèng zhújiàn qǔdài dà chāi dà jiàn. Yánjiū biǎomíng, jùbèi gāodù kědáxìng yǔ duō gōngnéng tánxìng de shèqū kǒudài gōngyuán, bùjǐn néng huǎnjiě chéngshì rèdǎo xiàoyìng, gèng zài wúxíng zhōng chóngsù le línlǐ hùxìn de shèhuì zīběn.",
+      "content_vi": "Trong quá trình thúc đẩy chỉnh trang đô thị mật độ cao, việc vi cải tạo không gian công cộng đang dần thay thế cách làm phá bỏ xây mới hàng loạt. Nghiên cứu chỉ ra rằng các công viên bỏ túi cộng đồng có tính tiếp cận cao và đa công năng linh hoạt không chỉ giảm hiệu ứng đảo nhiệt đô thị mà còn âm thầm tái thiết vốn xã hội dựa trên sự tin cậy láng giềng.",
+      "skill": "reading",
+      "difficulty": "hard",
+      "topic_tag": "xa_hoi"
+    },
+    {
+      "hsk_level": "7-9",
+      "title": "阅读2：实验设计中的偏差控制",
+      "content_zh": "在社会科学实证研究中，样本选择偏差往往会削弱研究结论的外部效度。研究者除了采用随机对照试验外，还需结合工具变量法或双重差分模型，以剥离潜在混杂因素的干扰。",
+      "content_pinyin": "Zài shèhuì kēxué shízhèng yánjiū zhōng, yàngběn xuǎnzé piānchā wǎngwǎng huì xuēruò yánjiū jiélùn de wàibù xiàodù. Yánjiūzhě chúle cǎiyòng suíjī duìzhào shìyàn wài, hái xū jiéhé gōngjù biànliàng fǎ huò shuāngchóng chāfēn móxíng, yǐ bōlí qiánzài hùnzá yīnsù de gānrǎo.",
+      "content_vi": "Trong nghiên cứu thực nghiệm khoa học xã hội, sai lệch chọn mẫu thường làm suy yếu giá trị ngoại suy của kết luận. Ngoài thử nghiệm đối chứng ngẫu nhiên, nhà nghiên cứu còn cần kết hợp phương pháp biến công cụ hoặc mô hình sai phân kép nhằm tách bỏ nhiễu từ các yếu tố gây nhiễu tiềm ẩn.",
+      "skill": "reading",
+      "difficulty": "hard",
+      "topic_tag": "hoc_thuat"
+    }
+  ],
+  "exam_questions": [
+    {
+      "hsk_level": "1",
+      "test_number": 2,
+      "part_code": "listening_qa",
+      "order_index": 1,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "thoi_gian",
+      "prompt_zh": "现在几点了？",
+      "prompt_pinyin": "Xiànzài jǐ diǎn le?",
+      "prompt_vi": "Bây giờ là mấy giờ rồi?",
+      "tts_script": [
+        {
+          "speaker": "female",
+          "text_zh": "请问，现在几点了？",
+          "pause_ms": 500
+        }
+      ],
+      "options": [
+        "上午九点",
+        "三块五角",
+        "星期四"
+      ],
+      "options_pinyin": [
+        "Shàngwǔ jiǔ diǎn",
+        "Sān kuài wǔ jiǎo",
+        "Xīngqīsì"
+      ],
+      "correct_answer": "上午九点",
+      "explanation_vi": "Hỏi giờ (几点) → trả lời bằng mốc thời gian '上午九点' (9 giờ sáng)."
+    },
+    {
+      "hsk_level": "1",
+      "test_number": 2,
+      "part_code": "listening_qa",
+      "order_index": 2,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "gia_dinh",
+      "prompt_zh": "你家有几口人？",
+      "prompt_pinyin": "Nǐ jiā yǒu jǐ kǒu rén?",
+      "prompt_vi": "Nhà bạn có mấy người?",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "你家有几口人？",
+          "pause_ms": 500
+        }
+      ],
+      "options": [
+        "五口人",
+        "在学校",
+        "很喜欢"
+      ],
+      "options_pinyin": [
+        "Wǔ kǒu rén",
+        "Zài xuéxiào",
+        "Hěn xǐhuan"
+      ],
+      "correct_answer": "五口人",
+      "explanation_vi": "Hỏi số người trong gia đình (几口人) → trả lời '五口人' (5 người)."
+    },
+    {
+      "hsk_level": "1",
+      "test_number": 2,
+      "part_code": "listening_dialogue",
+      "order_index": 3,
+      "skill": "listening",
+      "difficulty": "medium",
+      "topic_tag": "mua_sam",
+      "prompt_zh": "说话人下午去哪里？",
+      "prompt_pinyin": "Shuōhuàrén xiàwǔ qù nǎlǐ?",
+      "prompt_vi": "Người nói buổi chiều đi đâu?",
+      "tts_script": [
+        {
+          "speaker": "female",
+          "text_zh": "下午我去超市，我想买一些水果。",
+          "pause_ms": 600
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：说话人下午去哪里？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "超市",
+        "医院",
+        "学校"
+      ],
+      "options_pinyin": [
+        "Chāoshì",
+        "Yīyuàn",
+        "Xuéxiào"
+      ],
+      "correct_answer": "超市",
+      "explanation_vi": "Trong câu có nói '下午我去超市' (Buổi chiều tôi đi siêu thị)."
+    },
+    {
+      "hsk_level": "1",
+      "test_number": 2,
+      "part_code": "listening_dialogue",
+      "order_index": 4,
+      "skill": "listening",
+      "difficulty": "hard",
+      "topic_tag": "thoi_gian",
+      "prompt_zh": "他想几点见？",
+      "prompt_pinyin": "Tā xiǎng jǐ diǎn jiàn?",
+      "prompt_vi": "Anh ấy muốn gặp lúc mấy giờ?",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "八点太早了，我们九点半见吧。",
+          "pause_ms": 600
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：他想几点见？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "8:00",
+        "9:00",
+        "9:30"
+      ],
+      "options_pinyin": [
+        "Bā diǎn",
+        "Jiǔ diǎn",
+        "Jiǔ diǎn bàn"
+      ],
+      "correct_answer": "9:30",
+      "explanation_vi": "8 giờ quá sớm, anh ấy đề nghị '九点半见' (9 giờ rưỡi gặp)."
+    },
+    {
+      "hsk_level": "1",
+      "test_number": 2,
+      "part_code": "reading_match",
+      "order_index": 5,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "giao_thong",
+      "prompt_zh": "你怎么回学校？",
+      "prompt_pinyin": "Nǐ zěnme huí xuéxiào?",
+      "prompt_vi": "Bạn về trường bằng cách nào?",
+      "options": [
+        "坐出租车。",
+        "十岁了。",
+        "没关系。"
+      ],
+      "options_pinyin": [
+        "Zuò chūzūchē.",
+        "Shí suì le.",
+        "Méi guānxi."
+      ],
+      "correct_answer": "坐出租车。",
+      "explanation_vi": "Hỏi phương tiện (怎么回) → trả lời '坐出租车' (Đi taxi)."
+    },
+    {
+      "hsk_level": "1",
+      "test_number": 2,
+      "part_code": "fill_blank",
+      "order_index": 6,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "hoc_tap",
+      "prompt_zh": "下课了，同学们（ ）一下吧。",
+      "prompt_pinyin": "Xiàkè le, tóngxuémen ( ) yíxià ba.",
+      "prompt_vi": "Tan học rồi, các bạn học sinh ( ) một chút nhé.",
+      "options": [
+        "休息",
+        "漂亮",
+        "上午"
+      ],
+      "options_pinyin": [
+        "xiūxi",
+        "piàoliang",
+        "shàngwǔ"
+      ],
+      "correct_answer": "休息",
+      "explanation_vi": "Sau động từ cần '休息一下' (nghỉ ngơi một chút)."
+    },
+    {
+      "hsk_level": "1",
+      "test_number": 2,
+      "part_code": "reading_comprehension",
+      "order_index": 7,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "gia_dinh",
+      "prompt_zh": "我姐姐是医生，她工作很忙。★ 姐姐：",
+      "prompt_pinyin": "Wǒ jiějie shì yīshēng, tā gōngzuò hěn máng.",
+      "prompt_vi": "Chị gái tôi là bác sĩ, công việc của chị ấy rất bận.",
+      "options": [
+        "工作忙",
+        "还在读书",
+        "去国外了"
+      ],
+      "options_pinyin": [
+        "Gōngzuò máng",
+        "Hái zài dúshū",
+        "Qù guówài le"
+      ],
+      "correct_answer": "工作忙",
+      "explanation_vi": "Thông tin trực tiếp: '她工作很忙'."
+    },
+    {
+      "hsk_level": "1",
+      "test_number": 2,
+      "part_code": "reading_comprehension",
+      "order_index": 8,
+      "skill": "reading",
+      "difficulty": "hard",
+      "topic_tag": "mua_sam",
+      "prompt_zh": "我觉得第二个杯子很漂亮，买那个吧。★ 他想买哪一个杯子？",
+      "prompt_pinyin": "Wǒ juéde dì-èr gè bēizi hěn piàoliang, mǎi nàge ba.",
+      "prompt_vi": "Tôi thấy chiếc cốc thứ hai rất đẹp, mua cái đó đi.",
+      "options": [
+        "第一个",
+        "第二个",
+        "第三个"
+      ],
+      "options_pinyin": [
+        "Dì-yī gè",
+        "Dì-èr gè",
+        "Dì-sān gè"
+      ],
+      "correct_answer": "第二个",
+      "explanation_vi": "Người nói khen chiếc thứ hai đẹp và quyết định mua cái đó (那个)."
+    },
+    {
+      "hsk_level": "1",
+      "test_number": 2,
+      "part_code": "speaking_repeat",
+      "order_index": 9,
+      "skill": "speaking",
+      "difficulty": "easy",
+      "topic_tag": "chao_hoi",
+      "prompt_zh": "很高兴认识你，我叫李明。",
+      "prompt_pinyin": "Hěn gāoxìng rènshi nǐ, wǒ jiào Lǐ Míng.",
+      "prompt_vi": "Nghe và lặp lại: Rất vui được làm quen với bạn, tôi tên Lý Minh.",
+      "tts_script": [
+        {
+          "speaker": "female",
+          "text_zh": "很高兴认识你，我叫李明。",
+          "pause_ms": 500
+        }
+      ],
+      "required_keywords": [
+        "高兴",
+        "认识",
+        "李明"
+      ],
+      "sample_answer_zh": "很高兴认识你，我叫李明。",
+      "rubric": {
+        "min_chars": 8,
+        "criteria": [
+          "Phát âm rõ thanh 4 ở 高兴/认识",
+          "Đủ từ khóa"
+        ]
+      },
+      "explanation_vi": "Luyện nói câu giao tiếp cơ bản HSK 1."
+    },
+    {
+      "hsk_level": "1",
+      "test_number": 2,
+      "part_code": "speaking_qa",
+      "order_index": 10,
+      "skill": "speaking",
+      "difficulty": "medium",
+      "topic_tag": "gia_dinh",
+      "prompt_zh": "你每天早上几点起床？你早饭吃什么？",
+      "prompt_pinyin": "Nǐ měitiān zǎoshang jǐ diǎn qǐchuáng? Nǐ zǎofàn chī shénme?",
+      "prompt_vi": "Mỗi sáng bạn dậy lúc mấy giờ? Bữa sáng bạn ăn gì?",
+      "required_keywords": [
+        "点",
+        "早饭",
+        "吃"
+      ],
+      "sample_answer_zh": "我每天早上七点起床，早饭吃鸡蛋和喝牛奶。",
+      "rubric": {
+        "min_chars": 12,
+        "criteria": [
+          "Trả lời đúng 2 ý: giờ dậy và món ăn sáng",
+          "Dùng từ vựng HSK 1"
+        ]
+      },
+      "explanation_vi": "Trả lời câu hỏi ngắn về thói quen buổi sáng."
+    },
+    {
+      "hsk_level": "2",
+      "test_number": 1,
+      "part_code": "listening_dialogue",
+      "order_index": 1,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "giao_thong",
+      "prompt_zh": "男的打算怎么去车站？",
+      "prompt_pinyin": "Nán de dǎsuàn zěnme qù chēzhàn?",
+      "prompt_vi": "Người nam định đi đến nhà ga bằng cách nào?",
+      "tts_script": [
+        {
+          "speaker": "female",
+          "text_zh": "外边下雨了，你怎么去车站？",
+          "pause_ms": 400
+        },
+        {
+          "speaker": "male",
+          "text_zh": "坐地铁去，又快又方便。",
+          "pause_ms": 500
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：男的打算怎么去车站？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "坐地铁",
+        "坐火车",
+        "坐公交车"
+      ],
+      "options_pinyin": [
+        "Zuò dìtiě",
+        "Zuò huǒchē",
+        "Zuò gōngjiāochē"
+      ],
+      "correct_answer": "坐地铁",
+      "explanation_vi": "Người nam trả lời '坐地铁去' (Đi bằng tàu điện ngầm)."
+    },
+    {
+      "hsk_level": "2",
+      "test_number": 1,
+      "part_code": "listening_dialogue",
+      "order_index": 2,
+      "skill": "listening",
+      "difficulty": "medium",
+      "topic_tag": "suc_khoe",
+      "prompt_zh": "女的怎么了？",
+      "prompt_pinyin": "Nǚ de zěnme le?",
+      "prompt_vi": "Người nữ bị làm sao?",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "你看起来很累，没吃早饭吗？",
+          "pause_ms": 400
+        },
+        {
+          "speaker": "female",
+          "text_zh": "不是，我昨天看电脑太久，今天眼睛不太舒服。",
+          "pause_ms": 500
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：女的怎么了？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "没吃早饭",
+        "不想学习",
+        "眼睛不舒服"
+      ],
+      "options_pinyin": [
+        "Méi chī zǎofàn",
+        "Bù xiǎng xuéxí",
+        "Yǎnjing bù shūfu"
+      ],
+      "correct_answer": "眼睛不舒服",
+      "explanation_vi": "Người nữ nói '今天眼睛不太舒服' (hôm nay mắt không được khỏe)."
+    },
+    {
+      "hsk_level": "2",
+      "test_number": 1,
+      "part_code": "fill_blank",
+      "order_index": 3,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "giao_thong",
+      "prompt_zh": "新开的电影院离你家不（ ），走路十分钟就到。",
+      "prompt_pinyin": "Xīn kāi de diànyǐngyuàn lí nǐ jiā bù ( ), zǒulù shí fēnzhōng jiù dào.",
+      "prompt_vi": "Rạp chiếu phim mới mở cách nhà bạn không ( ), đi bộ 10 phút là tới.",
+      "options": [
+        "远",
+        "多",
+        "跟"
+      ],
+      "options_pinyin": [
+        "yuǎn",
+        "duō",
+        "gēn"
+      ],
+      "correct_answer": "远",
+      "explanation_vi": "Cấu trúc khoảng cách: 离 + A + 不远 (cách A không xa)."
+    },
+    {
+      "hsk_level": "2",
+      "test_number": 1,
+      "part_code": "fill_blank",
+      "order_index": 4,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "the_thao",
+      "prompt_zh": "他（ ）就爱运动，每天都要跑步。",
+      "prompt_pinyin": "Tā ( ) jiù ài yùndòng, měitiān dōu yào pǎobù.",
+      "prompt_vi": "Anh ấy ( ) đã thích thể thao, ngày nào cũng chạy bộ.",
+      "options": [
+        "从小",
+        "打车",
+        "大楼"
+      ],
+      "options_pinyin": [
+        "cóngxiǎo",
+        "dǎchē",
+        "dàlóu"
+      ],
+      "correct_answer": "从小",
+      "explanation_vi": "Phó từ thời gian '从小' (từ nhỏ) kết hợp với '就' biểu thị thói quen từ nhỏ."
+    },
+    {
+      "hsk_level": "2",
+      "test_number": 1,
+      "part_code": "reading_match",
+      "order_index": 5,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "du_lich",
+      "prompt_zh": "你经常出国旅游吗？",
+      "prompt_pinyin": "Nǐ jīngcháng chūguó lǚyóu ma?",
+      "prompt_vi": "Bạn có thường xuyên đi du lịch nước ngoài không?",
+      "options": [
+        "一年两三次吧。",
+        "记得是360元。",
+        "从早上忙到晚上。"
+      ],
+      "options_pinyin": [
+        "Yì nián liǎng-sān cì ba.",
+        "Jìde shì sānbǎi liùshí yuán.",
+        "Cóng zǎoshang máng dào wǎnshang."
+      ],
+      "correct_answer": "一年两三次吧。",
+      "explanation_vi": "Hỏi tần suất (经常...吗) → trả lời '一年两三次吧' (mỗi năm 2-3 lần)."
+    },
+    {
+      "hsk_level": "2",
+      "test_number": 1,
+      "part_code": "reading_comprehension",
+      "order_index": 6,
+      "skill": "reading",
+      "difficulty": "hard",
+      "topic_tag": "hoc_tap",
+      "prompt_zh": "姐姐，我学中文好长时间了，但汉字还是写得不太好，你可以教教我吗？★ 说话人让姐姐教他：",
+      "prompt_pinyin": "Jiějie, wǒ xué Zhōngwén hǎo cháng shíjiān le, dàn Hànzì háishi xiě de bú tài hǎo, nǐ kěyǐ jiāojiao wǒ ma?",
+      "prompt_vi": "Chị ơi, em học tiếng Trung lâu rồi nhưng chữ Hán vẫn viết chưa đẹp, chị dạy em được không?",
+      "options": [
+        "踢球",
+        "做饭",
+        "写汉字"
+      ],
+      "options_pinyin": [
+        "tī qiú",
+        "zuò fàn",
+        "xiě Hànzì"
+      ],
+      "correct_answer": "写汉字",
+      "explanation_vi": "Người nói nhờ chị dạy viết chữ Hán (汉字还是写得不太好)."
+    },
+    {
+      "hsk_level": "2",
+      "test_number": 1,
+      "part_code": "writing_pinyin",
+      "order_index": 7,
+      "skill": "writing",
+      "difficulty": "easy",
+      "topic_tag": "giao_thong",
+      "prompt_zh": "我还在路上，我的车（huài）了。",
+      "prompt_pinyin": "Wǒ hái zài lùshang, wǒ de chē (huài) le.",
+      "prompt_vi": "Nhìn pinyin viết chữ Hán: Tôi vẫn đang trên đường, xe của tôi bị hỏng rồi.",
+      "options": [],
+      "correct_answer": "坏",
+      "explanation_vi": "huài = 坏 (hỏng)."
+    },
+    {
+      "hsk_level": "2",
+      "test_number": 1,
+      "part_code": "writing_pinyin",
+      "order_index": 8,
+      "skill": "writing",
+      "difficulty": "medium",
+      "topic_tag": "doi_song",
+      "prompt_zh": "儿子，（xǐ）完手再吃苹果吧。",
+      "prompt_pinyin": "Érzi, (xǐ) wán shǒu zài chī píngguǒ ba.",
+      "prompt_vi": "Nhìn pinyin viết chữ Hán: Con trai, rửa tay xong rồi hãy ăn táo nhé.",
+      "options": [],
+      "correct_answer": "洗",
+      "explanation_vi": "xǐ = 洗 (rửa), 洗手 = rửa tay."
+    },
+    {
+      "hsk_level": "2",
+      "test_number": 1,
+      "part_code": "speaking_repeat",
+      "order_index": 9,
+      "skill": "speaking",
+      "difficulty": "easy",
+      "topic_tag": "mua_sam",
+      "prompt_zh": "你可以在网上买火车票。",
+      "prompt_pinyin": "Nǐ kěyǐ zài wǎngshang mǎi huǒchēpiào.",
+      "prompt_vi": "Nghe và lặp lại: Bạn có thể mua vé tàu hỏa trên mạng.",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "你可以在网上买火车票。",
+          "pause_ms": 500
+        }
+      ],
+      "required_keywords": [
+        "网上",
+        "买",
+        "火车票"
+      ],
+      "sample_answer_zh": "你可以在网上买火车票。",
+      "rubric": {
+        "min_chars": 9,
+        "criteria": [
+          "Phát âm rõ 网上 (wǎngshang)",
+          "Đủ cụm 买火车票"
+        ]
+      },
+      "explanation_vi": "Luyện nói câu có giới từ 在网上."
+    },
+    {
+      "hsk_level": "2",
+      "test_number": 1,
+      "part_code": "speaking_qa",
+      "order_index": 10,
+      "skill": "speaking",
+      "difficulty": "hard",
+      "topic_tag": "du_lich",
+      "prompt_zh": "你最喜欢和谁一起去旅游？为什么？",
+      "prompt_pinyin": "Nǐ zuì xǐhuan hé shéi yìqǐ qù lǚyóu? Wèishénme?",
+      "prompt_vi": "Bạn thích đi du lịch cùng ai nhất? Tại sao?",
+      "required_keywords": [
+        "喜欢",
+        "一起",
+        "旅游",
+        "因为"
+      ],
+      "sample_answer_zh": "我最喜欢和家人一起去旅游，因为大家在一起玩非常快乐。",
+      "rubric": {
+        "min_chars": 15,
+        "criteria": [
+          "Có dùng 因为 giải thích lý do",
+          "Đúng trật tự 和 + ai + 一起 + đi đâu"
+        ]
+      },
+      "explanation_vi": "Trả lời câu hỏi mở trình độ HSK 2 có dùng 因为."
+    },
+    {
+      "hsk_level": "3",
+      "test_number": 4,
+      "part_code": "listening_dialogue",
+      "order_index": 1,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "cong_so",
+      "prompt_zh": "张经理现在在做什么？",
+      "prompt_pinyin": "Zhāng jīnglǐ xiànzài zài zuò shénme?",
+      "prompt_vi": "Giám đốc Trương bây giờ đang làm gì?",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "喂，请问张经理在吗？",
+          "pause_ms": 400
+        },
+        {
+          "speaker": "female",
+          "text_zh": "他正在开会，您半个小时以后再打，好吗？",
+          "pause_ms": 500
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：张经理现在在做什么？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "正在开会",
+        "正在休息",
+        "出差去了"
+      ],
+      "options_pinyin": [
+        "Zhèngzài kāihuì",
+        "Zhèngzài xiūxi",
+        "Chūchāi qù le"
+      ],
+      "correct_answer": "正在开会",
+      "explanation_vi": "Người nữ nói '他正在开会' (Ông ấy đang họp)."
+    },
+    {
+      "hsk_level": "3",
+      "test_number": 4,
+      "part_code": "listening_dialogue",
+      "order_index": 2,
+      "skill": "listening",
+      "difficulty": "medium",
+      "topic_tag": "cong_so",
+      "prompt_zh": "女的电脑怎么了？",
+      "prompt_pinyin": "Nǚ de diànnǎo zěnme le?",
+      "prompt_vi": "Máy tính của người nữ bị làm sao?",
+      "tts_script": [
+        {
+          "speaker": "female",
+          "text_zh": "我的电脑突然不能开机了，你能帮我看看吗？",
+          "pause_ms": 400
+        },
+        {
+          "speaker": "male",
+          "text_zh": "好的，先检查一下电源吧。",
+          "pause_ms": 500
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：女的电脑怎么了？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "手表坏了",
+        "书包丢了",
+        "不能开机"
+      ],
+      "options_pinyin": [
+        "Shǒubiǎo huài le",
+        "Shūbāo diū le",
+        "Bù néng kāijī"
+      ],
+      "correct_answer": "不能开机",
+      "explanation_vi": "Người nữ nói rõ '突然不能开机了' (đột nhiên không bật máy được)."
+    },
+    {
+      "hsk_level": "3",
+      "test_number": 4,
+      "part_code": "listening_passage",
+      "order_index": 3,
+      "skill": "listening",
+      "difficulty": "hard",
+      "topic_tag": "hoc_tap",
+      "prompt_zh": "小李想请小海做什么？",
+      "prompt_pinyin": "Xiǎo Lǐ xiǎng qǐng Xiǎo Hǎi zuò shénme?",
+      "prompt_vi": "Tiểu Lý muốn mời Tiểu Hải làm gì?",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "小海刚来中国生活，除了我以外，没什么认识的人。快要到春节了，我想请他来咱们家过节，一起包饺子、看电视。",
+          "pause_ms": 600
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：说话人想请小海做什么？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "去旅游",
+        "来家里过春节",
+        "帮忙搬家"
+      ],
+      "options_pinyin": [
+        "Qù lǚyóu",
+        "Lái jiā lǐ guò Chūnjié",
+        "Bāngmáng bānjiā"
+      ],
+      "correct_answer": "来家里过春节",
+      "explanation_vi": "Đoạn văn nói '想请他来咱们家过节，一起包饺子、看电视'."
+    },
+    {
+      "hsk_level": "3",
+      "test_number": 4,
+      "part_code": "fill_blank",
+      "order_index": 4,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "suc_khoe",
+      "prompt_zh": "我昨天开了一晚上空调，早上起来就（ ）了。",
+      "prompt_pinyin": "Wǒ zuótiān kāi le yì wǎnshang kōngtiáo, zǎoshang qǐlái jiù ( ) le.",
+      "prompt_vi": "Hôm qua tôi bật điều hòa cả đêm, sáng dậy liền bị ( ).",
+      "options": [
+        "感冒",
+        "护照",
+        "迟到"
+      ],
+      "options_pinyin": [
+        "gǎnmào",
+        "hùzhào",
+        "chídào"
+      ],
+      "correct_answer": "感冒",
+      "explanation_vi": "Bật điều hòa cả đêm dễ dẫn đến bị cảm cúm (感冒)."
+    },
+    {
+      "hsk_level": "3",
+      "test_number": 4,
+      "part_code": "fill_blank",
+      "order_index": 5,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "giao_thong",
+      "prompt_zh": "别一边过（ ），一边玩手机，小心路上的车！",
+      "prompt_pinyin": "Bié yìbiān guò ( ), yìbiān wán shǒujī, xiǎoxīn lùshang de chē!",
+      "prompt_vi": "Đừng vừa qua ( ) vừa chơi điện thoại, cẩn thận xe trên đường!",
+      "options": [
+        "马路",
+        "电梯",
+        "医院"
+      ],
+      "options_pinyin": [
+        "mǎlù",
+        "diàntī",
+        "yīyuàn"
+      ],
+      "correct_answer": "马路",
+      "explanation_vi": "Cụm cố định '过马路' (qua đường)."
+    },
+    {
+      "hsk_level": "3",
+      "test_number": 4,
+      "part_code": "reading_comprehension",
+      "order_index": 6,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "doi_song",
+      "prompt_zh": "难过的时候，我会选择出去跑跑步。只要让身体动起来，心里就会舒服很多。★ 他难过时会怎么做？",
+      "prompt_pinyin": "Nánguò de shíhou, wǒ huì xuǎnzé chūqù pǎopǎobù. Zhǐyào ràng shēntǐ dòng qǐlái, xīnlǐ jiù huì shūfu hěn duō.",
+      "prompt_vi": "Lúc buồn tôi chọn ra ngoài chạy bộ. Chỉ cần cơ thể vận động thì trong lòng sẽ thoải mái hơn nhiều.",
+      "options": [
+        "笑一笑",
+        "锻炼身体",
+        "喝几瓶饮料"
+      ],
+      "options_pinyin": [
+        "Xiào yí xiào",
+        "Duànliàn shēntǐ",
+        "Hē jǐ píng yǐnliào"
+      ],
+      "correct_answer": "锻炼身体",
+      "explanation_vi": "Chạy bộ (跑跑步) và vận động cơ thể (让身体动起来) chính là 锻炼身体 (tập thể dục)."
+    },
+    {
+      "hsk_level": "3",
+      "test_number": 4,
+      "part_code": "writing_pinyin",
+      "order_index": 7,
+      "skill": "writing",
+      "difficulty": "easy",
+      "topic_tag": "hoc_tap",
+      "prompt_zh": "小东这次中文考试考了第一，（chéng）绩比上次高十分。",
+      "prompt_pinyin": "Xiǎo Dōng zhè cì Zhōngwén kǎoshì kǎo le dì-yī, (chéng)jì bǐ shàng cì gāo shí fēn.",
+      "prompt_vi": "Điền chữ Hán: Kỳ thi tiếng Trung lần này Tiểu Đông đứng nhất, thành tích cao hơn lần trước 10 điểm.",
+      "options": [],
+      "correct_answer": "成",
+      "explanation_vi": "chéngjì = 成绩 (thành tích)."
+    },
+    {
+      "hsk_level": "3",
+      "test_number": 4,
+      "part_code": "writing_sentence",
+      "order_index": 8,
+      "skill": "writing",
+      "difficulty": "hard",
+      "topic_tag": "gia_dinh",
+      "prompt_zh": "用“结婚”造一个完整的句子。",
+      "prompt_pinyin": "Yòng 'jiéhūn' zào yí gè wánzhěng de jùzi.",
+      "prompt_vi": "Dùng từ '结婚' (kết hôn) đặt một câu hoàn chỉnh.",
+      "required_keywords": [
+        "结婚"
+      ],
+      "sample_answer_zh": "我姐姐和她男朋友打算明年五月结婚。",
+      "rubric": {
+        "min_chars": 8,
+        "criteria": [
+          "Dùng đúng '结婚' (không dùng 结婚+tân ngữ trực tiếp kiểu 结婚他)",
+          "Câu hoàn chỉnh"
+        ]
+      },
+      "explanation_vi": "Lưu ý: '结婚' là động từ ly hợp, nói '跟/和某人结婚', không nói '结婚某人'."
+    },
+    {
+      "hsk_level": "3",
+      "test_number": 4,
+      "part_code": "speaking_repeat",
+      "order_index": 9,
+      "skill": "speaking",
+      "difficulty": "easy",
+      "topic_tag": "doi_song",
+      "prompt_zh": "在大人的帮助下，妹妹终于学会了用筷子吃饭。",
+      "prompt_pinyin": "Zài dàren de bāngzhù xià, mèimei zhōngyú xuéhuì le yòng kuàizi chīfàn.",
+      "prompt_vi": "Nghe và lặp lại: Dưới sự giúp đỡ của người lớn, em gái cuối cùng đã học được cách dùng đũa ăn cơm.",
+      "tts_script": [
+        {
+          "speaker": "female",
+          "text_zh": "在大人的帮助下，妹妹终于学会了用筷子吃饭。",
+          "pause_ms": 500
+        }
+      ],
+      "required_keywords": [
+        "帮助",
+        "终于",
+        "筷子"
+      ],
+      "sample_answer_zh": "在大人的帮助下，妹妹终于学会了用筷子吃饭。",
+      "rubric": {
+        "min_chars": 15,
+        "criteria": [
+          "Đúng cấu trúc 在...的帮助下",
+          "Phát âm rõ 终于/筷子"
+        ]
+      },
+      "explanation_vi": "Luyện nói cấu trúc HSK 3: 在...的帮助下."
+    },
+    {
+      "hsk_level": "3",
+      "test_number": 4,
+      "part_code": "speaking_qa",
+      "order_index": 10,
+      "skill": "speaking",
+      "difficulty": "medium",
+      "topic_tag": "cong_so",
+      "prompt_zh": "你喜欢做什么样的工作？为什么？",
+      "prompt_pinyin": "Nǐ xǐhuan zuò shénmeyàng de gōngzuò? Wèishénme?",
+      "prompt_vi": "Bạn thích làm công việc như thế nào? Tại sao?",
+      "required_keywords": [
+        "喜欢",
+        "工作",
+        "因为"
+      ],
+      "sample_answer_zh": "我喜欢做和中文有关的工作，因为我对中国文化很感兴趣，还能认识很多朋友。",
+      "rubric": {
+        "min_chars": 20,
+        "criteria": [
+          "Nêu rõ loại công việc",
+          "Có giải thích lý do bằng 因为 hoặc 所以"
+        ]
+      },
+      "explanation_vi": "Đề mẫu Nói HSK 3 Phần 3 (回答问题)."
+    },
+    {
+      "hsk_level": "4",
+      "test_number": 1,
+      "part_code": "listening_dialogue",
+      "order_index": 1,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "hoc_tap",
+      "prompt_zh": "男的为什么让女的别担心？",
+      "prompt_pinyin": "Nán de wèishénme ràng nǚ de bié dānxīn?",
+      "prompt_vi": "Tại sao người nam bảo người nữ đừng lo lắng?",
+      "tts_script": [
+        {
+          "speaker": "female",
+          "text_zh": "明天就要面试了，我感觉自己还没准备好。",
+          "pause_ms": 400
+        },
+        {
+          "speaker": "male",
+          "text_zh": "别担心，表现得自信点儿，你肯定能行。",
+          "pause_ms": 500
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：男的认为女的应该怎么表现？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "自信一点儿",
+        "多写几份简历",
+        "提前去公司",
+        "穿正式的衣服"
+      ],
+      "options_pinyin": [
+        "Zìxìn yìdiǎnr",
+        "Duō xiě jǐ fèn jiǎnlì",
+        "Tíqián qù gōngsī",
+        "Chuān zhèngshì de yīfu"
+      ],
+      "correct_answer": "自信一点儿",
+      "explanation_vi": "Người nam khuyên '表现得自信点儿' (thể hiện tự tin hơn một chút)."
+    },
+    {
+      "hsk_level": "4",
+      "test_number": 1,
+      "part_code": "listening_passage",
+      "order_index": 2,
+      "skill": "listening",
+      "difficulty": "medium",
+      "topic_tag": "du_lich",
+      "prompt_zh": "关于那座山，可以知道什么？",
+      "prompt_pinyin": "Guānyú nà zuò shān, kěyǐ zhīdào shénme?",
+      "prompt_vi": "Về ngọn núi đó, có thể biết điều gì?",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "我的家乡有一座山，小时候我经常和朋友们去山上玩。长大后，尽管我去过很多地方，但那座山一直是我心中最美好的回忆。",
+          "pause_ms": 600
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：关于那座山，可以知道什么？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "有很多树",
+        "路非常难走",
+        "带给他美好回忆",
+        "现在是著名景点"
+      ],
+      "options_pinyin": [
+        "Yǒu hěn duō shù",
+        "Lù fēicháng nán zǒu",
+        "Dài gěi tā měihǎo huíyì",
+        "Xiànzài shì zhùmíng jǐngdiǎn"
+      ],
+      "correct_answer": "带给他美好回忆",
+      "explanation_vi": "Câu cuối khẳng định '那座山一直是我心中最美好的回忆'."
+    },
+    {
+      "hsk_level": "4",
+      "test_number": 1,
+      "part_code": "fill_blank",
+      "order_index": 3,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "giao_thong",
+      "prompt_zh": "从一月一日起，我市六十岁以上的老年人可以（ ）乘坐公共汽车。",
+      "prompt_pinyin": "Cóng yī yuè yī rì qǐ, wǒ shì liùshí suì yǐshàng de lǎoniánrén kěyǐ ( ) chéngzuò gōnggòng qìchē.",
+      "prompt_vi": "Từ ngày 1/1, người cao tuổi trên 60 tuổi ở thành phố có thể đi xe buýt ( ).",
+      "options": [
+        "免费",
+        "打扰",
+        "实在",
+        "也许"
+      ],
+      "options_pinyin": [
+        "miǎnfèi",
+        "dǎrǎo",
+        "shízài",
+        "yěxǔ"
+      ],
+      "correct_answer": "免费",
+      "explanation_vi": "Chính sách ưu đãi người cao tuổi: 免费乘坐 (đi miễn phí)."
+    },
+    {
+      "hsk_level": "4",
+      "test_number": 1,
+      "part_code": "fill_blank",
+      "order_index": 4,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "cong_so",
+      "prompt_zh": "如果你当时没那么粗心，（ ）结果会完全不一样。",
+      "prompt_pinyin": "Rúguǒ nǐ dāngshí méi nàme cūxīn, ( ) jiéguǒ huì wánquán bù yíyàng.",
+      "prompt_vi": "Nếu lúc đó bạn không bất cẩn như vậy, ( ) kết quả đã hoàn toàn khác.",
+      "options": [
+        "也许",
+        "之间",
+        "街道",
+        "到底"
+      ],
+      "options_pinyin": [
+        "yěxǔ",
+        "zhījiān",
+        "jiēdào",
+        "dàodǐ"
+      ],
+      "correct_answer": "也许",
+      "explanation_vi": "Mệnh đề giả định '如果...，也许...' (Nếu..., có lẽ...)."
+    },
+    {
+      "hsk_level": "4",
+      "test_number": 1,
+      "part_code": "reading_comprehension",
+      "order_index": 5,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "hoc_tap",
+      "prompt_zh": "记课堂笔记不仅可以加强我们对知识内容的理解，还可以帮我们快速弄清学习的重点，便于期末复习。★ 记课堂笔记的好处是：",
+      "prompt_pinyin": "Jì kètáng bǐjì bùjǐn kěyǐ jiāqiáng wǒmen duì zhīshi nèiróng de lǐjiě, hái kěyǐ bāng wǒmen kuàisù nòngqīng xuéxí de zhòngdiǎn.",
+      "prompt_vi": "Ghi chép bài giảng trên lớp không chỉ giúp tăng cường hiểu kiến thức mà còn giúp nắm rõ trọng tâm để ôn thi cuối kỳ.",
+      "options": [
+        "练习汉字",
+        "加强理解",
+        "便于预习",
+        "发现错误"
+      ],
+      "options_pinyin": [
+        "Liànxí Hànzì",
+        "Jiāqiáng lǐjiě",
+        "Biànyú yùxí",
+        "Fāxiàn cuòwù"
+      ],
+      "correct_answer": "加强理解",
+      "explanation_vi": "Trong đoạn nêu rõ '加强我们对知识内容的理解' (tăng cường hiểu nội dung kiến thức)."
+    },
+    {
+      "hsk_level": "4",
+      "test_number": 1,
+      "part_code": "reading_comprehension",
+      "order_index": 6,
+      "skill": "reading",
+      "difficulty": "hard",
+      "topic_tag": "du_lich",
+      "prompt_zh": "申请签证时，首先需要在线上填写申请表，接着选择线下办理时间，然后去使馆交材料并支付费用。★ 申请签证的第一步是：",
+      "prompt_pinyin": "Shēnqǐng qiānzhèng shí, shǒuxiān xūyào zài xiànshàng tiánxiě shēnqǐngbiǎo.",
+      "prompt_vi": "Khi xin visa, đầu tiên cần điền đơn trực tuyến, sau đó chọn lịch nộp trực tiếp rồi đến đại sứ quán nộp hồ sơ và đóng phí.",
+      "options": [
+        "体检",
+        "答题",
+        "交费",
+        "填写申请表"
+      ],
+      "options_pinyin": [
+        "Tǐjiǎn",
+        "Dátí",
+        "Jiāofèi",
+        "Tiánxiě shēnqǐngbiǎo"
+      ],
+      "correct_answer": "填写申请表",
+      "explanation_vi": "Từ khóa trình tự '首先需要在线上填写申请表' (đầu tiên cần điền đơn đăng ký trực tuyến)."
+    },
+    {
+      "hsk_level": "4",
+      "test_number": 1,
+      "part_code": "writing_sentence",
+      "order_index": 7,
+      "skill": "writing",
+      "difficulty": "easy",
+      "topic_tag": "mua_sam",
+      "prompt_zh": "用词语“结账”写一个完整的句子。",
+      "prompt_pinyin": "Yòng cíyǔ 'jiézhàng' xiě yí gè wánzhěng de jùzi.",
+      "prompt_vi": "Dùng từ '结账' (thanh toán) viết một câu hoàn chỉnh.",
+      "required_keywords": [
+        "结账"
+      ],
+      "sample_answer_zh": "吃完饭以后，服务员过来帮我们结账。",
+      "rubric": {
+        "min_chars": 8,
+        "criteria": [
+          "Dùng đúng ngữ cảnh nhà hàng/mua sắm",
+          "Câu hoàn chỉnh"
+        ]
+      },
+      "explanation_vi": "结账 là động từ ly hợp dùng khi thanh toán hóa đơn."
+    },
+    {
+      "hsk_level": "4",
+      "test_number": 1,
+      "part_code": "writing_essay",
+      "order_index": 8,
+      "skill": "writing",
+      "difficulty": "hard",
+      "topic_tag": "du_lich",
+      "prompt_zh": "请写一篇不少于80字的短文，介绍一下你最难忘的一次旅行。",
+      "prompt_pinyin": "Qǐng xiě yì piān bù shǎoyú bāshí zì de duǎnwén, jièshào yíxià nǐ zuì nánwàng de yí cì lǚxíng.",
+      "prompt_vi": "Hãy viết một đoạn văn ngắn ít nhất 80 chữ giới thiệu về một chuyến du lịch khó quên nhất của bạn.",
+      "required_keywords": [
+        "旅行",
+        "难忘"
+      ],
+      "sample_answer_zh": "去年夏天，我和好朋友一起去了云南大理旅行，那是我最难忘的一次经历。那里的空气非常新鲜，蓝天白云特别漂亮。我们每天骑着自行车看风景，还品尝了许多当地的特色小吃。这次旅行不仅让我放松了心情，也加深了我们之间的友谊。",
+      "rubric": {
+        "min_chars": 80,
+        "criteria": [
+          "Đủ tối thiểu 80 chữ Hán",
+          "Nêu được thời gian/địa điểm, hoạt động và cảm nhận",
+          "Ngữ pháp mạch lạc"
+        ]
+      },
+      "explanation_vi": "Đề chuẩn HSK 4 Phần 2 Viết đoạn văn ≥ 80 chữ."
+    },
+    {
+      "hsk_level": "4",
+      "test_number": 1,
+      "part_code": "speaking_retell",
+      "order_index": 9,
+      "skill": "speaking",
+      "difficulty": "medium",
+      "topic_tag": "doi_song",
+      "prompt_zh": "请听下面一段话，然后用自己的话复述大意。",
+      "prompt_pinyin": "Qǐng tīng xiàmiàn yí duàn huà, ránhòu yòng zìjǐ de huà fùshù dàyì.",
+      "prompt_vi": "Nghe đoạn văn sau và thuật lại ý chính bằng lời của bạn.",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "小张平时很喜欢喝咖啡，每天早上都要买一杯。最近医生建议他少喝咖啡，多喝白开水，这样对身体更好。于是他决定慢慢改掉这个习惯。",
+          "pause_ms": 600
+        }
+      ],
+      "required_keywords": [
+        "咖啡",
+        "医生",
+        "建议",
+        "习惯"
+      ],
+      "sample_answer_zh": "小张以前每天早上都喝咖啡，后来医生建议他多喝白开水对身体更好，所以他决定改掉这个习惯。",
+      "rubric": {
+        "min_chars": 25,
+        "criteria": [
+          "Nêu đủ 3 ý: thói quen cũ, lời khuyên bác sĩ, quyết định thay đổi"
+        ]
+      },
+      "explanation_vi": "Bài luyện HSK 4 Speaking Phần 1 (听后复述)."
+    },
+    {
+      "hsk_level": "4",
+      "test_number": 1,
+      "part_code": "speaking_qa",
+      "order_index": 10,
+      "skill": "speaking",
+      "difficulty": "medium",
+      "topic_tag": "cong_so",
+      "prompt_zh": "刚到一个新公司工作时，为了使自己更快适应环境，你会怎么做？",
+      "prompt_pinyin": "Gāng dào yí gè xīn gōngsī gōngzuò shí, wèile shǐ zìjǐ gèng kuài shìyìng huánjìng, nǐ huì zěnme zuò?",
+      "prompt_vi": "Khi mới vào làm ở một công ty mới, để bản thân thích nghi nhanh hơn với môi trường, bạn sẽ làm thế nào?",
+      "required_keywords": [
+        "新公司",
+        "适应",
+        "同事"
+      ],
+      "sample_answer_zh": "刚到一个新公司时，我会主动和同事们打招呼，多向有经验的前辈请教工作方法，还会认真学习公司的规定，这样就能更快地适应新环境。",
+      "rubric": {
+        "min_chars": 30,
+        "criteria": [
+          "Nêu được ít nhất 2 hành động cụ thể",
+          "Dùng từ vựng HSK 4 (主动, 适应, 经验...)"
+        ]
+      },
+      "explanation_vi": "Đề mẫu Nói HSK 4 Phần 3 (回答问题)."
+    },
+    {
+      "hsk_level": "5",
+      "test_number": 99,
+      "part_code": "listening_dialogue",
+      "order_index": 1,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "cong_so",
+      "prompt_zh": "女的为什么看起来很高兴？",
+      "prompt_pinyin": "Nǚ de wèishénme kàn qǐlái hěn gāoxìng?",
+      "prompt_vi": "Tại sao người nữ trông có vẻ rất vui?",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "你今天心情不错啊，遇到什么好事了？",
+          "pause_ms": 500
+        },
+        {
+          "speaker": "female",
+          "text_zh": "我负责的那个项目终于顺利通过验收了！",
+          "pause_ms": 500
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：女的为什么看起来很高兴？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "负责的项目通过验收了",
+        "刚拿到一笔奖金",
+        "准备去国外旅游"
+      ],
+      "options_pinyin": [
+        "Fùzé de xiàngmù tōngguò yànshōu le",
+        "Gāng nádào yì bǐ jiǎngjīn",
+        "Zhǔnbèi qù guówài lǚyóu"
+      ],
+      "correct_answer": "负责的项目通过验收了",
+      "explanation_vi": "Người nữ nói rõ: '我负责的那个项目终于顺利通过验收了' (Dự án cô ấy phụ trách cuối cùng đã được nghiệm thu suôn sẻ)."
+    },
+    {
+      "hsk_level": "5",
+      "test_number": 99,
+      "part_code": "listening_dialogue",
+      "order_index": 2,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "doi_song",
+      "prompt_zh": "关于那家新开的餐厅，男的觉得怎么样？",
+      "prompt_pinyin": "Guānyú nà jiā xīnkāi de cāntīng, nán de juéde zěnmeyàng?",
+      "prompt_vi": "Người nam thấy nhà hàng mới mở đó thế nào?",
+      "tts_script": [
+        {
+          "speaker": "female",
+          "text_zh": "路口新开的那家川菜馆，你去尝过没有？",
+          "pause_ms": 500
+        },
+        {
+          "speaker": "male",
+          "text_zh": "去过一次，味道确实地道，就是周末排队时间太长了。",
+          "pause_ms": 500
+        },
+        {
+          "speaker": "narrator",
+          "text_zh": "问：关于那家餐厅，男的觉得怎么样？",
+          "pause_ms": 400
+        }
+      ],
+      "options": [
+        "味道正宗但等位久",
+        "价格太贵且服务差",
+        "位置太偏不好找"
+      ],
+      "options_pinyin": [
+        "Wèidào zhèngzōng dàn děngwèi jiǔ",
+        "Jiàgé tài guì qiě fúwù chà",
+        "Wèizhi tài piān bù hǎo zhǎo"
+      ],
+      "correct_answer": "味道正宗但等位久",
+      "explanation_vi": "Người nam nhận xét '味道确实地道' (hương vị chuẩn) và '周末排队时间太长了' (cuối tuần xếp hàng quá lâu)."
+    },
+    {
+      "hsk_level": "5",
+      "test_number": 99,
+      "part_code": "listening_qa",
+      "order_index": 3,
+      "skill": "listening",
+      "difficulty": "medium",
+      "topic_tag": "hoc_tap",
+      "prompt_zh": "这段话主要建议我们怎么做？",
+      "prompt_pinyin": "Zhè duàn huà zhǔyào jiànyì wǒmen zěnme zuò?",
+      "prompt_vi": "Đoạn nói này chủ yếu khuyên chúng ta làm gì?",
+      "tts_script": [
+        {
+          "speaker": "narrator",
+          "text_zh": "记笔记时不要把老师的话一字不漏地抄下来，而应该用自己的话提炼核心观点，这样复习时效率才高。",
+          "pause_ms": 500
+        }
+      ],
+      "options": [
+        "提炼重点而非机械抄写",
+        "尽可能背诵整本教材",
+        "用录音代替课堂笔记"
+      ],
+      "options_pinyin": [
+        "Tíliàn zhòngdiǎn ér fēi jīxiè chāoxiě",
+        "Jǐn kěnéng bèisòng zhěng běn jiàocái",
+        "Yòng lùyīn dàitì kètáng bǐjì"
+      ],
+      "correct_answer": "提炼重点而非机械抄写",
+      "explanation_vi": "Đoạn băng nhấn mạnh '不要一字不漏地抄下来，而应该提炼核心观点' (không chép từng chữ mà nên chắt lọc ý chính)."
+    },
+    {
+      "hsk_level": "5",
+      "test_number": 99,
+      "part_code": "reading_mc",
+      "order_index": 4,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "du_lich",
+      "prompt_zh": "根据“慢节奏旅行的意义”，作者更推崇哪种旅行方式？",
+      "prompt_pinyin": "Gēnjù 'Màn jiézòu lǚxíng de yìyì', zuòzhě gèng tuīchóng nǎ zhǒng lǚxíng fāngshì?",
+      "prompt_vi": "Theo bài đọc 1, tác giả đề cao cách du lịch nào hơn?",
+      "options": [
+        "放慢脚步体验当地生活",
+        "一天内逛完所有著名景点",
+        "只拍照片发朋友圈"
+      ],
+      "options_pinyin": [
+        "Fàngmàn jiǎobù tǐyàn dāngdì shēnghuó",
+        "Yì tiān nèi guàngwán suǒyǒu zhùmíng jǐngdiǎn",
+        "Zhǐ pāi zhàopiàn fā péngyouquān"
+      ],
+      "correct_answer": "放慢脚步体验当地生活",
+      "explanation_vi": "Bài đọc nêu rõ: tác giả ưa chuộng '慢节奏的深度体验', ghé chợ địa phương và trò chuyện với người dân."
+    },
+    {
+      "hsk_level": "5",
+      "test_number": 99,
+      "part_code": "fill_blank",
+      "order_index": 5,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "cong_so",
+      "prompt_zh": "面对突如其来的困难，他始终保持着（ ）的态度。",
+      "prompt_pinyin": "Miànduì tūrúqílái de kùnnan, tā shǐzhōng bǎochí zhe ( ) de tàidù.",
+      "prompt_vi": "Đối mặt với khó khăn bất ngờ, anh ấy luôn giữ thái độ ( ).",
+      "options": [
+        "冷静",
+        "热闹",
+        "模糊"
+      ],
+      "options_pinyin": [
+        "lěngjìng",
+        "rènao",
+        "móhu"
+      ],
+      "correct_answer": "冷静",
+      "explanation_vi": "Trước khó khăn cần giữ thái độ '冷静' (bình tĩnh); '热闹' (náo nhiệt) và '模糊' (mơ hồ) không hợp ngữ cảnh."
+    },
+    {
+      "hsk_level": "5",
+      "test_number": 99,
+      "part_code": "fill_blank",
+      "order_index": 6,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "moi_truong",
+      "prompt_zh": "这项政策（ ）在保护城市绿地，改善居民生活环境。",
+      "prompt_pinyin": "Zhè xiàng zhèngcè ( ) zài bǎohù chéngshì lǜdì, gǎishàn jūmín shēnghuó huánjìng.",
+      "prompt_vi": "Chính sách này ( ) bảo vệ mảng xanh đô thị, cải thiện môi trường sống.",
+      "options": [
+        "旨",
+        "靠",
+        "凭"
+      ],
+      "options_pinyin": [
+        "zhǐ",
+        "kào",
+        "píng"
+      ],
+      "correct_answer": "旨",
+      "explanation_vi": "Cấu trúc trang trọng HSK 5: '旨在……' mang nghĩa 'nhằm mục đích...'."
+    },
+    {
+      "hsk_level": "5",
+      "test_number": 99,
+      "part_code": "reading_mc",
+      "order_index": 7,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "giao_tiep",
+      "prompt_zh": "根据“有效沟通与倾听”，避免沟通误区的关键是什么？",
+      "prompt_pinyin": "Gēnjù 'Yǒuxiào gōutōng yǔ qīngtīng', bìmiǎn gōutōng wùqū de guānjiàn shì shénme?",
+      "prompt_vi": "Theo bài đọc 2, chìa khóa tránh hiểu lầm khi giao tiếp là gì?",
+      "options": [
+        "先耐心倾听并理解对方诉求",
+        "语速要快、表达要犀利",
+        "尽量避免发表不同意见"
+      ],
+      "options_pinyin": [
+        "Xiān nàixīn qīngtīng bìng lǐjiě duìfāng sùqiú",
+        "Yǔsù yào kuài, biǎodá yào xīlì",
+        "Jǐnliàng bìmiǎn fābiǎo bùtóng yìjiàn"
+      ],
+      "correct_answer": "先耐心倾听并理解对方诉求",
+      "explanation_vi": "Đoạn văn chỉ rõ: '只有先准确理解对方的真实诉求，再给出有针对性的回应' mới tránh hiểu lầm."
+    },
+    {
+      "hsk_level": "5",
+      "test_number": 99,
+      "part_code": "speaking_qa",
+      "order_index": 8,
+      "skill": "speaking",
+      "difficulty": "medium",
+      "topic_tag": "van_hoa",
+      "prompt_zh": "请谈谈你更喜欢阅读纸质书还是电子书，并说明理由。",
+      "prompt_pinyin": "Qǐng tántan nǐ gèng xǐhuan yuèdú zhǐzhì shū háishi diànzǐ shū, bìng shuōmíng lǐyóu.",
+      "prompt_vi": "Hãy nói bạn thích đọc sách giấy hay sách điện tử hơn và nêu lý do (gõ câu trả lời tiếng Trung).",
+      "required_keywords": [
+        "因为"
+      ],
+      "sample_answer_zh": "我更喜欢阅读纸质书，因为翻书的感觉让我更容易集中注意力，而且对眼睛也更友好。",
+      "explanation_vi": "Cần nêu rõ lựa chọn và dùng '因为 / 所以' hoặc '不仅……而且……' giải thích lý do thuyết phục.",
+      "rubric": {
+        "min_chars": 15,
+        "max_chars": 150,
+        "criteria": [
+          "Nêu rõ lựa chọn",
+          "Có lý do hợp lý với 因为",
+          "Câu hoàn chỉnh"
+        ]
+      }
+    },
+    {
+      "hsk_level": "5",
+      "test_number": 99,
+      "part_code": "writing_sentence",
+      "order_index": 9,
+      "skill": "writing",
+      "difficulty": "hard",
+      "topic_tag": "hoc_tap",
+      "prompt_zh": "请用“与其……不如……”和“效率”写一个完整的句子。",
+      "prompt_pinyin": "Qǐng yòng 'yǔqí... bùrú...' hé 'xiàolǜ' xiě yí gè wánzhěng de jùzi.",
+      "prompt_vi": "Hãy dùng cấu trúc '与其……不如……' và từ '效率' viết một câu hoàn chỉnh.",
+      "required_keywords": [
+        "与其",
+        "不如",
+        "效率"
+      ],
+      "sample_answer_zh": "与其熬夜低效地背单词，不如每天早起半小时提高学习效率。",
+      "explanation_vi": "Cấu trúc '与其 A，不如 B' nghĩa là 'thà làm B còn hơn A', kết hợp tự nhiên với '效率' (hiệu suất).",
+      "rubric": {
+        "min_chars": 14,
+        "max_chars": 100,
+        "criteria": [
+          "Đủ từ khóa 与其, 不如, 效率",
+          "Vế sau nêu lựa chọn tích cực hơn"
+        ]
+      }
+    },
+    {
+      "hsk_level": "5",
+      "test_number": 99,
+      "part_code": "writing_paragraph",
+      "order_index": 10,
+      "skill": "writing",
+      "difficulty": "hard",
+      "topic_tag": "cong_so",
+      "prompt_zh": "结合“坚持、习惯、收获”三个词，写一段不少于40字的短文。",
+      "prompt_pinyin": "Jiéhé 'jiānchí, xíguàn, shōuhuò' sān gè cí, xiě yí duàn bù shǎo yú 40 zì de duǎnwén.",
+      "prompt_vi": "Kết hợp 3 từ '坚持、习惯、收获' viết một đoạn văn ngắn tối thiểu 40 chữ Hán.",
+      "required_keywords": [
+        "坚持",
+        "习惯",
+        "收获"
+      ],
+      "sample_answer_zh": "养成一个好习惯并不容易，但只要每天坚持付出一点点努力，时间久了就会看到意想不到的收获。比如坚持每天用汉语写日记，我的表达能力明显提高了。",
+      "explanation_vi": "Đoạn văn cần có mạch liên kết rõ ràng giữa việc rèn thói quen (习惯), kiên trì (坚持) và kết quả gặt hái (收获).",
+      "rubric": {
+        "min_chars": 40,
+        "max_chars": 250,
+        "criteria": [
+          "Tối thiểu 40 chữ Hán",
+          "Đủ 3 từ khóa 坚持, 习惯, 收获",
+          "Logic mạch lạc"
+        ]
+      }
+    },
+    {
+      "hsk_level": "6",
+      "test_number": 99,
+      "part_code": "listening_dialogue",
+      "order_index": 1,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "cong_nghe",
+      "prompt_zh": "说话人对人工智能持什么态度？",
+      "prompt_pinyin": "Shuōhuàrén duì réngōng zhìnéng chí shénme tàidù?",
+      "prompt_vi": "Người nói giữ thái độ gì đối với trí tuệ nhân tạo?",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "人工智能虽然会取代部分重复劳动，但只要善加利用，它就能成为提升决策质量的得力助手。",
+          "pause_ms": 500
+        }
+      ],
+      "options": [
+        "理性看待并善加利用",
+        "完全排斥与抵制",
+        "认为它能替代所有人类"
+      ],
+      "options_pinyin": [
+        "Lǐxìng kàndài bìng shànjiā lìyòng",
+        "Wánquán páichì yǔ dǐzhì",
+        "Rènwéi tā néng tìdài suǒyǒu rénlèi"
+      ],
+      "correct_answer": "理性看待并善加利用",
+      "explanation_vi": "Người nói khẳng định '只要善加利用，它就能成为得力助手' (chỉ cần khéo sử dụng sẽ là trợ thủ đắc lực)."
+    },
+    {
+      "hsk_level": "6",
+      "test_number": 99,
+      "part_code": "listening_qa",
+      "order_index": 2,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "xa_hoi",
+      "prompt_zh": "这段话谈论的核心问题是什么？",
+      "prompt_pinyin": "Zhè duàn huà tánlùn de héxīn wèntí shì shénme?",
+      "prompt_vi": "Vấn đề cốt lõi được nói đến trong đoạn băng là gì?",
+      "tts_script": [
+        {
+          "speaker": "female",
+          "text_zh": "对老街区的保护不能只是圈起来封闭管理，而应该通过功能置换，让传统建筑重新融入市民的日常生活。",
+          "pause_ms": 500
+        }
+      ],
+      "options": [
+        "古建筑的活化利用",
+        "新建大型商业广场",
+        "限制游客进入老城区"
+      ],
+      "options_pinyin": [
+        "Gǔ jiànzhù de huóhuà lìyòng",
+        "Xīnjiàn dàxíng shāngyè guǎngchǎng",
+        "Xiànzhì yóukè jìnrù lǎo chéngqū"
+      ],
+      "correct_answer": "古建筑的活化利用",
+      "explanation_vi": "Đoạn văn nhấn mạnh '通过功能置换，让传统建筑重新融入日常生活' (tái sinh công năng kiến trúc cổ)."
+    },
+    {
+      "hsk_level": "6",
+      "test_number": 99,
+      "part_code": "listening_qa",
+      "order_index": 3,
+      "skill": "listening",
+      "difficulty": "medium",
+      "topic_tag": "kinh_te",
+      "prompt_zh": "为什么说“盲目跟风创业”风险很大？",
+      "prompt_pinyin": "Wèishénme shuō 'mángmù gēnfēng chuàngyè' fēngxiǎn hěn dà?",
+      "prompt_vi": "Tại sao nói khởi nghiệp chạy theo phong trào mù quáng có rủi ro lớn?",
+      "tts_script": [
+        {
+          "speaker": "narrator",
+          "text_zh": "看到某个行业热门就盲目跟风，往往忽视了自身的资源禀赋与市场饱和度，最终很容易陷入同质化竞争的困境。",
+          "pause_ms": 500
+        }
+      ],
+      "options": [
+        "缺乏自身优势且面临同质化竞争",
+        "政府不允许跨行业投资",
+        "热门行业绝对没有利润"
+      ],
+      "options_pinyin": [
+        "Quēfá zìshēn yōushì qiě miànlín tóngzhìhuà jìngzhēng",
+        "Zhèngfǔ bù yǔnxǔ kuà hángyè tóuzī",
+        "Rèmén hángyè juéduì méiyǒu lìrùn"
+      ],
+      "correct_answer": "缺乏自身优势且面临同质化竞争",
+      "explanation_vi": "Băng nêu 2 nguyên nhân: '忽视自身的资源禀赋' (bỏ qua nguồn lực bản thân) và '陷入同质化竞争' (cạnh tranh đồng chất)."
+    },
+    {
+      "hsk_level": "6",
+      "test_number": 99,
+      "part_code": "fill_blank",
+      "order_index": 4,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "van_hoa",
+      "prompt_zh": "这座博物馆的展品（ ）了近百年来当地工业发展的缩影。",
+      "prompt_pinyin": "Zhè zuò bówùguǎn de zhǎnpǐn ( ) le jìn bǎi nián lái dāngdì gōngyè fāzhǎn de suōyǐng.",
+      "prompt_vi": "Hiện vật của bảo tàng này ( ) hình ảnh thu nhỏ của sự phát triển công nghiệp địa phương gần trăm năm qua.",
+      "options": [
+        "浓缩",
+        "解散",
+        "弥补"
+      ],
+      "options_pinyin": [
+        "nóngsuō",
+        "jiěsàn",
+        "míbǔ"
+      ],
+      "correct_answer": "浓缩",
+      "explanation_vi": "'浓缩了……的缩影' là kết hợp chuẩn HSK 6 mang nghĩa 'cô đọng hình ảnh thu nhỏ của...'."
+    },
+    {
+      "hsk_level": "6",
+      "test_number": 99,
+      "part_code": "fill_blank",
+      "order_index": 5,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "cong_nghe",
+      "prompt_zh": "面对海量资讯，我们必须学会去伪存真，切忌（ ）。",
+      "prompt_pinyin": "Miànduì hǎiliàng zīxùn, wǒmen bìxū xuéhuì qù wěi cún zhēn, qièjì ( ).",
+      "prompt_vi": "Trước biển thông tin, chúng ta phải biết gạn đục khơi trong, tuyệt đối tránh ( ).",
+      "options": [
+        "人云亦云",
+        "一丝不苟",
+        "循序渐进"
+      ],
+      "options_pinyin": [
+        "rényúnyìyún",
+        "yìsībùgǒu",
+        "xúnxùjiànjìn"
+      ],
+      "correct_answer": "人云亦云",
+      "explanation_vi": "Thành ngữ '人云亦云' (ai nói sao nói vậy, a dua thiếu chính kiến) đối lập với '去伪存真' (bỏ giả giữ thật)."
+    },
+    {
+      "hsk_level": "6",
+      "test_number": 99,
+      "part_code": "reading_mc",
+      "order_index": 6,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "cong_nghe",
+      "prompt_zh": "根据“数字时代的信息筛选”，什么原因导致人容易陷入“信息茧房”？",
+      "prompt_pinyin": "Gēnjù 'Shùzì shídài de xìnxī shāixuǎn', shénme yuányīn dǎozhì rén róngyì xiànrù 'xìnxī jiǎnfáng'?",
+      "prompt_vi": "Theo bài đọc 1, nguyên nhân nào khiến con người dễ rơi vào 'buồng vang thông tin'?",
+      "options": [
+        "算法推荐迎合了个人既有偏好",
+        "纸质书籍印刷成本过高",
+        "人们完全拒绝使用互联网"
+      ],
+      "options_pinyin": [
+        "Suànfǎ tuījiàn yínghé le gèrén jìyǒu piānhào",
+        "Zhǐzhì shūjí yìnshuā chéngběn guò gāo",
+        "Rénmen wánquán jùjué shǐyòng hùliánwǎng"
+      ],
+      "correct_answer": "算法推荐迎合了个人既有偏好",
+      "explanation_vi": "Bài đọc nêu rõ: '算法推荐固然精准迎合了个人偏好，却也容易构筑信息茧房'."
+    },
+    {
+      "hsk_level": "6",
+      "test_number": 99,
+      "part_code": "reading_mc",
+      "order_index": 7,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "van_hoa",
+      "prompt_zh": "根据“节气智慧与现代生活”，二十四节气对现代人有何启示？",
+      "prompt_pinyin": "Gēnjù 'Jiéqì zhìhuì yǔ xiàndài shēnghuó', èrshísì jiéqì duì xiàndài rén yǒu hé qǐshì?",
+      "prompt_vi": "Theo bài đọc 2, 24 tiết khí mang lại gợi ý gì cho người hiện đại?",
+      "options": [
+        "顺应自然节律调节作息与饮食",
+        "必须彻底回归古代农耕生活",
+        "完全不需要关注气候变化"
+      ],
+      "options_pinyin": [
+        "Shùnyìng zìrán jiélǜ tiáojié zuòxī yǔ yǐnshí",
+        "Bìxū chèdǐ huíguī gǔdài nónggēng shēnghuó",
+        "Wánquán bù xūyào guānzhù qìhòu biànhuà"
+      ],
+      "correct_answer": "顺应自然节律调节作息与饮食",
+      "explanation_vi": "Bài đọc khẳng định: '顺应四时更替来调节作息与饮食，依然蕴含着深刻的养生哲学'."
+    },
+    {
+      "hsk_level": "6",
+      "test_number": 99,
+      "part_code": "speaking_qa",
+      "order_index": 8,
+      "skill": "speaking",
+      "difficulty": "medium",
+      "topic_tag": "cong_nghe",
+      "prompt_zh": "面对AI时代，你认为大学生应该重点培养哪些核心竞争力？",
+      "prompt_pinyin": "Miànduì AI shídài, nǐ rènwéi dàxuéshēng yīnggāi zhòngdiǎn péiyǎng nǎxiē héxīn jìngzhēnglì?",
+      "prompt_vi": "Trước thời đại AI, theo bạn sinh viên nên tập trung rèn luyện năng lực cốt lõi nào?",
+      "required_keywords": [
+        "能力"
+      ],
+      "sample_answer_zh": "在人工智能时代，大学生应当着重培养独立思考能力、跨学科整合能力以及解决复杂问题的创造力。",
+      "explanation_vi": "Cần nêu ít nhất 2 năng lực cốt lõi (như tư duy phản biện, sáng tạo, giao tiếp thấu cảm) và lập luận ngắn gọn.",
+      "rubric": {
+        "min_chars": 20,
+        "max_chars": 180,
+        "criteria": [
+          "Chứa từ khóa 能力",
+          "Lập luận rõ ràng, có từ nối",
+          "Dùng từ trang trọng chuẩn HSK 6"
+        ]
+      }
+    },
+    {
+      "hsk_level": "6",
+      "test_number": 99,
+      "part_code": "writing_sentence",
+      "order_index": 9,
+      "skill": "writing",
+      "difficulty": "hard",
+      "topic_tag": "xa_hoi",
+      "prompt_zh": "请用“固然……但……”和“长远”写一个完整的句子。",
+      "prompt_pinyin": "Qǐng yòng 'gùrán... dàn...' hé 'chángyuǎn' xiě yí gè wánzhěng de jùzi.",
+      "prompt_vi": "Hãy dùng cấu trúc '固然……但……' và từ '长远' viết một câu hoàn chỉnh.",
+      "required_keywords": [
+        "固然",
+        "但",
+        "长远"
+      ],
+      "sample_answer_zh": "短期内采取激进措施固然见效快，但从长远来看，建立可持续的制度才是根本之策。",
+      "explanation_vi": "Cặp '固然……但……' dùng để thừa nhận một mặt sự việc rồi chuyển ngoặt sang khía cạnh quan trọng hơn.",
+      "rubric": {
+        "min_chars": 18,
+        "max_chars": 120,
+        "criteria": [
+          "Đủ từ khóa 固然, 但, 长远",
+          "Cấu trúc chuyển ngoặt logic"
+        ]
+      }
+    },
+    {
+      "hsk_level": "6",
+      "test_number": 99,
+      "part_code": "writing_paragraph",
+      "order_index": 10,
+      "skill": "writing",
+      "difficulty": "hard",
+      "topic_tag": "xa_hoi",
+      "prompt_zh": "围绕“终身学习的重要性”，写一段不少于60字的议论短文（需包含“必然”）。",
+      "prompt_pinyin": "Wéirào 'Zhōngshēn xuéxí de zhòngyàoxìng', xiě yí duàn bù shǎo yú 60 zì de yìlùn duǎnwén.",
+      "prompt_vi": "Xoay quanh chủ đề 'Tầm quan trọng của học tập suốt đời', viết đoạn nghị luận tối thiểu 60 chữ Hán (cần có từ '必然').",
+      "required_keywords": [
+        "学习",
+        "必然"
+      ],
+      "sample_answer_zh": "随着知识更新速度不断加快，大学毕业不再意味着学习的终点。无论是应对行业转型，还是追求个人成长，终身学习都已成为当代人保持竞争力的必然选择。唯有持续吸收新知，才能在时代浪潮中立于不败之地。",
+      "explanation_vi": "Đoạn văn nghị luận HSK 6 cần có câu chủ đề, luận cứ thực tế và câu kết cô đọng.",
+      "rubric": {
+        "min_chars": 60,
+        "max_chars": 350,
+        "criteria": [
+          "Tối thiểu 60 chữ Hán",
+          "Đủ từ khóa 学习, 必然",
+          "Lập luận sắc bén, văn phong nghị luận"
+        ]
+      }
+    },
+    {
+      "hsk_level": "7-9",
+      "test_number": 99,
+      "part_code": "listening_tf",
+      "order_index": 1,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "kinh_te",
+      "prompt_zh": "说话人认为绿色供应链只是企业不得不承担的额外财务负担。",
+      "prompt_pinyin": "Shuōhuàrén rènwéi lǜsè gōngyìngliàn zhǐshì qǐyè bùdébù chéngdān de éwài cáiwù fùdān.",
+      "prompt_vi": "Phán đoán Đúng/Sai theo đoạn nghe: Người nói cho rằng chuỗi cung ứng xanh chỉ là gánh nặng tài chính phát sinh.",
+      "tts_script": [
+        {
+          "speaker": "female",
+          "text_zh": "从长远看，绿色供应链已成为进入国际高端市场的准入门槛，而非单纯的额外负担。",
+          "pause_ms": 500
+        }
+      ],
+      "options": [
+        "Đúng (对)",
+        "Sai (错)"
+      ],
+      "options_pinyin": [
+        "Duì",
+        "Cuò"
+      ],
+      "correct_answer": "Sai (错)",
+      "explanation_vi": "Trong băng nói rõ: '已成为准入门槛，而非单纯的额外负担' (là ngưỡng cửa gia nhập chứ KHÔNG phải đơn thuần là gánh nặng phát sinh)."
+    },
+    {
+      "hsk_level": "7-9",
+      "test_number": 99,
+      "part_code": "listening_qa",
+      "order_index": 2,
+      "skill": "listening",
+      "difficulty": "easy",
+      "topic_tag": "hoc_thuat",
+      "prompt_zh": "计算语言学取得突破的关键原因是什么？",
+      "prompt_pinyin": "Jìsuàn yǔyánxué qǔdé tūpò de guānjiàn yuányīn shì shénme?",
+      "prompt_vi": "Nguyên nhân then chốt giúp ngôn ngữ học tính toán đạt đột phá là gì?",
+      "tts_script": [
+        {
+          "speaker": "male",
+          "text_zh": "计算语言学正是将语料库统计模型与认知心理学相结合，才在语义解析领域取得了突破性进展。",
+          "pause_ms": 500
+        }
+      ],
+      "options": [
+        "结合了语料库模型与认知心理学",
+        "完全抛弃了传统语法研究",
+        "只依赖单一学科的理论推演"
+      ],
+      "options_pinyin": [
+        "Jiéhé le yǔliàokù móxíng yǔ rènzhī xīnlǐxué",
+        "Wánquán pāoqì le chuántǒng yǔfǎ yánjiū",
+        "Zhǐ yīlài dānyī xuékē de lǐlùn tuīyǎn"
+      ],
+      "correct_answer": "结合了语料库模型与认知心理学",
+      "explanation_vi": "Băng nêu rõ sự kết hợp liên ngành giữa '语料库统计模型' và '认知心理学'."
+    },
+    {
+      "hsk_level": "7-9",
+      "test_number": 99,
+      "part_code": "reading_mc",
+      "order_index": 3,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "xa_hoi",
+      "prompt_zh": "根据“城市更新中的公共空间治理”，社区口袋公园除了缓解热岛效应外，还有什么作用？",
+      "prompt_pinyin": "Gēnjù yuèdú yī, shèqū kǒudài gōngyuán chúle huǎnjiě rèdǎo xiàoyìng wài, hái yǒu shénme zuòyòng?",
+      "prompt_vi": "Theo bài đọc 1, ngoài giảm hiệu ứng đảo nhiệt, công viên bỏ túi còn tác dụng gì?",
+      "options": [
+        "重塑邻里互信的社会资本",
+        "替代大型工业园区",
+        "大幅提高周边房价"
+      ],
+      "options_pinyin": [
+        "Chóngsù línlǐ hùxìn de shèhuì zīběn",
+        "Tìdài dàxíng gōngyè yuánqū",
+        "Dàfú tígāo zhōubiān fángjià"
+      ],
+      "correct_answer": "重塑邻里互信的社会资本",
+      "explanation_vi": "Câu cuối bài đọc 1 nêu rõ: '更在无形中重塑了邻里互信的社会资本'."
+    },
+    {
+      "hsk_level": "7-9",
+      "test_number": 99,
+      "part_code": "fill_blank",
+      "order_index": 4,
+      "skill": "reading",
+      "difficulty": "easy",
+      "topic_tag": "hoc_thuat",
+      "prompt_zh": "该项实证研究因样本代表性不足，其结论的外部效度难免遭到（ ）。",
+      "prompt_pinyin": "Gāi xiàng shízhèng yánjiū yīn yàngběn dàibiǎoxìng bùzú, qí jiélùn de wàibù xiàodù nánmiǎn zāodào ( ).",
+      "prompt_vi": "Nghiên cứu thực nghiệm này do thiếu tính đại diện của mẫu, giá trị ngoại suy của kết luận khó tránh khỏi bị ( ).",
+      "options": [
+        "质疑",
+        "吹捧",
+        "敷衍"
+      ],
+      "options_pinyin": [
+        "zhìyí",
+        "chuīpěng",
+        "fūyǎn"
+      ],
+      "correct_answer": "质疑",
+      "explanation_vi": "Văn phong học thuật: '遭到质疑' (bị nghi vấn / đặt dấu hỏi)."
+    },
+    {
+      "hsk_level": "7-9",
+      "test_number": 99,
+      "part_code": "reading_mc",
+      "order_index": 5,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "hoc_thuat",
+      "prompt_zh": "根据“实验设计中的偏差控制”，使用工具变量法或双重差分模型的目的是什么？",
+      "prompt_pinyin": "Gēnjù yuèdú èr, shǐyòng gōngjù biànliàng fǎ huò shuāngchóng chāfēn móxíng de mùdì shì shénme?",
+      "prompt_vi": "Theo bài đọc 2, mục đích dùng biến công cụ hoặc mô hình sai phân kép là gì?",
+      "options": [
+        "剥离潜在混杂因素的干扰",
+        "增加样本数量以延长实验周期",
+        "完全取代随机对照试验"
+      ],
+      "options_pinyin": [
+        "Bōlí qiánzài hùnzá yīnsù de gānrǎo",
+        "Zēngjiā yàngběn shùliàng yǐ yáncháng shíyàn zhōuqī",
+        "Wánquán qǔdài suíjī duìzhào shìyàn"
+      ],
+      "correct_answer": "剥离潜在混杂因素的干扰",
+      "explanation_vi": "Bài đọc 2 viết trực tiếp: '以剥离潜在混杂因素的干扰' (nhằm tách bỏ nhiễu từ các yếu tố gây nhiễu tiềm ẩn)."
+    },
+    {
+      "hsk_level": "7-9",
+      "test_number": 99,
+      "part_code": "fill_blank",
+      "order_index": 6,
+      "skill": "reading",
+      "difficulty": "medium",
+      "topic_tag": "kinh_te",
+      "prompt_zh": "在制定跨国合作方案时，各方应当求同存异，切忌（ ）地全盘否定对方诉求。",
+      "prompt_pinyin": "Zài zhìdìng kuàguó hézuò fāng'àn shí, gèfāng yīngdāng qiútóngcúnyì, qièjì ( ) de quánpán fǒudìng duìfāng sùqiú.",
+      "prompt_vi": "Khi xây dựng phương án hợp tác đa quốc gia, các bên nên cầu đồng tồn dị, tránh phủ nhận toàn bộ yêu cầu của đối phương một cách ( ).",
+      "options": [
+        "武断",
+        "谦逊",
+        "审慎"
+      ],
+      "options_pinyin": [
+        "wǔduàn",
+        "qiānxùn",
+        "shěnshèn"
+      ],
+      "correct_answer": "武断",
+      "explanation_vi": "'武断' (võ đoán, độc đoán) phù hợp với hành động '全盘否定' (phủ nhận sạch trơn)."
+    },
+    {
+      "hsk_level": "7-9",
+      "test_number": 99,
+      "part_code": "writing_translation",
+      "order_index": 7,
+      "skill": "writing",
+      "difficulty": "medium",
+      "topic_tag": "kinh_te",
+      "prompt_zh": "【Dịch viết HSK 7–9】请将以下越南语翻译成地道、规范的中文：",
+      "prompt_pinyin": "",
+      "prompt_vi": "\"Chuyển đổi xanh không chỉ là trách nhiệm xã hội của doanh nghiệp, mà còn là động lực cốt lõi nâng cao năng lực cạnh tranh dài hạn.\"",
+      "required_keywords": [
+        "绿色转型",
+        "竞争"
+      ],
+      "sample_answer_zh": "绿色转型不仅是企业的社会责任，更是提升长期竞争力的核心动力。",
+      "explanation_vi": "Dịch thuật chuẩn HSK 7–9 cần dùng đúng thuật ngữ kinh tế: '绿色转型' (chuyển đổi xanh), '社会责任' (trách nhiệm xã hội), '核心动力' (động lực cốt lõi), '长期竞争力' (năng lực cạnh tranh dài hạn).",
+      "rubric": {
+        "min_chars": 20,
+        "max_chars": 120,
+        "criteria": [
+          "Dịch đúng thuật ngữ 绿色转型, 竞争力",
+          "Cấu trúc tăng tiến 不仅……更是……",
+          "Văn phong chính luận chuẩn xác"
+        ]
+      }
+    },
+    {
+      "hsk_level": "7-9",
+      "test_number": 99,
+      "part_code": "speaking_qa",
+      "order_index": 8,
+      "skill": "speaking",
+      "difficulty": "medium",
+      "topic_tag": "xa_hoi",
+      "prompt_zh": "【Phản biện HSK 7–9】有人认为“城市微改造见效太慢，不如大拆大建彻底”，请阐述你的观点。",
+      "prompt_pinyin": "Yǒurén rènwéi 'chéngshì wēi gǎizào jiànxiào tài màn, bùrú dà chāi dà jiàn chèdǐ', qǐng chǎnshù nǐ de guāndiǎn.",
+      "prompt_vi": "Có ý kiến cho rằng 'vi cải tạo đô thị hiệu quả quá chậm, chi bằng phá bỏ xây mới triệt để'. Hãy trình bày quan điểm của bạn.",
+      "required_keywords": [
+        "城市",
+        "改造"
+      ],
+      "sample_answer_zh": "我不完全赞同这种看法。大拆大建固然能在短期内改变城市面貌，但往往伴随着高昂的资源消耗与历史文脉的断裂；相比之下，城市微改造既能保留社区原有的邻里网络，又能以更可持续的方式提升空间品质。",
+      "explanation_vi": "Cần thể hiện tư duy phản biện 2 chiều (nhượng bộ mặt hợp lý của ý kiến đối lập bằng '固然……但……' rồi phản bác bằng luận cứ bền vững).",
+      "rubric": {
+        "min_chars": 35,
+        "max_chars": 300,
+        "criteria": [
+          "Lập trường rõ ràng",
+          "Có nhượng bộ + phản biện",
+          "Từ vựng chuyên sâu chuẩn HSK 7–9"
+        ]
+      }
+    },
+    {
+      "hsk_level": "7-9",
+      "test_number": 99,
+      "part_code": "writing_chart",
+      "order_index": 9,
+      "skill": "writing",
+      "difficulty": "hard",
+      "topic_tag": "kinh_te",
+      "prompt_zh": "【Phân tích số liệu HSK 7–9】某市2021–2025年新能源公交占比分别为32%、45%、58%、74%、88%，同时城区PM2.5年均浓度下降28%。请写一段不少于60字的数据分析。",
+      "prompt_pinyin": "",
+      "prompt_vi": "Tỷ lệ xe buýt năng lượng mới giai đoạn 2021–2025 tăng từ 32% lên 88%, đồng thời nồng độ PM2.5 trung bình năm giảm 28%. Hãy viết đoạn phân tích số liệu tối thiểu 60 chữ Hán.",
+      "required_keywords": [
+        "占比",
+        "下降"
+      ],
+      "sample_answer_zh": "数据显示，2021年至2025年间，该市新能源公交占比呈持续攀升态势，由最初的32%大幅提升至88%，年均增幅显著。与此同时，城区PM2.5年均浓度下降了28%。由此可见，公共交通的绿色化转型对改善城市空气质量起到了积极的推动作用。",
+      "explanation_vi": "Bài phân tích biểu đồ HSK 7–9 gồm 3 bước: nêu xu hướng tổng thể -> trích dẫn số liệu đầu-cuối -> rút ra nhận xét nguyên nhân/tác động.",
+      "rubric": {
+        "min_chars": 60,
+        "max_chars": 350,
+        "criteria": [
+          "Tối thiểu 60 chữ Hán",
+          "Trích dẫn số liệu chính xác",
+          "Có nhận xét xu hướng và kết luận"
+        ]
+      }
+    },
+    {
+      "hsk_level": "7-9",
+      "test_number": 99,
+      "part_code": "writing_essay",
+      "order_index": 10,
+      "skill": "writing",
+      "difficulty": "hard",
+      "topic_tag": "hoc_thuat",
+      "prompt_zh": "【Nghị luận HSK 7–9】围绕“技术理性与人文关怀的平衡”，撰写一段不少于80字的深度论述。",
+      "prompt_pinyin": "",
+      "prompt_vi": "Viết đoạn nghị luận chuyên sâu (tối thiểu 80 chữ Hán) về chủ đề 'Cân bằng giữa lý tính công nghệ và sự quan tâm nhân văn'.",
+      "required_keywords": [
+        "技术",
+        "人文"
+      ],
+      "sample_answer_zh": "技术理性的本质在于追求效率最大化与精准控制，这固然推动了现代社会的飞速运转；然而，若缺乏人文关怀的引导，冰冷的算法便可能放大社会不公或削弱人的主体价值。因此，真正成熟的科技治理应当将“以人为本”嵌入技术设计的底层逻辑，使工具理性服务于人的全面发展，而非凌驾于人类尊严之上。",
+      "explanation_vi": "Bài viết HSK 7–9 đòi hỏi cấu trúc chặt chẽ, sử dụng thành thạo từ nối trang trọng ('固然……然而……', '因此……而非……') và từ vựng trừu tượng chính xác.",
+      "rubric": {
+        "min_chars": 80,
+        "max_chars": 500,
+        "criteria": [
+          "Tối thiểu 80 chữ Hán",
+          "Đủ từ khóa 技术, 人文",
+          "Văn phong học thuật/chính luận HSK 7–9"
+        ]
+      }
+    }
+  ]
+}

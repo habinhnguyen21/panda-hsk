@@ -11,7 +11,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import {
-  devAddBambooLeaves,
   getConfusableForWord,
   markLessonCompletedToday,
   recordDictationResult,
@@ -665,7 +664,6 @@ export const MicroBatchMain: React.FC<MicroBatchMainProps> = ({
           setSelectedRightId(null);
           setCombo((c) => c + 1);
           if (nextMatched.length >= currentBatch.length) {
-            void devAddBambooLeaves(2).then(() => onStatsUpdated());
             setTimeout(() => startRound2(currentBatch), 450);
           }
         } else {
@@ -701,7 +699,6 @@ export const MicroBatchMain: React.FC<MicroBatchMainProps> = ({
     setAssembleResult(ok ? 'correct' : 'wrong');
     if (ok) {
       setCombo((c) => c + 1);
-      void devAddBambooLeaves(2).then(() => onStatsUpdated());
     } else {
       setCombo(0);
       setMetrics((prev) => {
@@ -1211,7 +1208,7 @@ export const MicroBatchMain: React.FC<MicroBatchMainProps> = ({
           {r2Feedback === 'correct' && (
             <div className="text-center text-xs font-extrabold text-[#1B4332]">
               <CheckCircle2 className="w-4 h-4 inline mr-1 text-[#2E9E5B]" />
-              Chính xác! +2 lá tre 🎋
+              Chính xác!
             </div>
           )}
           {r2Feedback === 'wrong' && (
@@ -1420,7 +1417,7 @@ export const MicroBatchMain: React.FC<MicroBatchMainProps> = ({
                       : 'bg-[#FFD6E0] text-[#7A1C35]'
                   }`}
                 >
-                  Độ chính xác: {r3Graded.accuracy}% {r3Graded.accuracy >= 90 ? '• +3 lá tre 🎋' : ''}
+                  Độ chính xác: {r3Graded.accuracy}%
                 </span>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -1475,7 +1472,7 @@ export const MicroBatchMain: React.FC<MicroBatchMainProps> = ({
               </h3>
             </div>
             <span className="text-xs font-bold text-[#7C6E66]">
-              Hoàn thành nhận +2 lá tre
+              Ghép đúng cả 5 cặp để qua vòng tiếp theo
             </span>
           </div>
 
@@ -1639,7 +1636,7 @@ export const MicroBatchMain: React.FC<MicroBatchMainProps> = ({
             >
               <div className="font-extrabold">
                 {assembleResult === 'correct'
-                  ? 'Chính xác! +2 lá tre'
+                  ? 'Chính xác!'
                   : 'Chưa đúng trật tự — Câu chuẩn:'}
               </div>
               <div className="font-hanzi text-base font-bold text-[#3E322C]">

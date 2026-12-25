@@ -201,6 +201,12 @@ pub fn run() {
             commands::check_weekly_leaderboard_popup,
             commands::mark_weekly_leaderboard_shown,
             commands::get_recent_exam_attempts,
+            commands::get_exam_history,
+            commands::get_exam_attempt_detail,
+            commands::get_hsk30_mock_exam,
+            commands::submit_hsk30_mock_exam,
+            commands::get_leaderboard_sync_payload,
+            commands::set_leaderboard_cloud_config,
             commands::mark_test3_ready_notified,
             commands::get_vocab_hub_counts,
         ])

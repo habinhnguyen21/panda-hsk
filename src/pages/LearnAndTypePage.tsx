@@ -433,7 +433,7 @@ export const LearnAndTypePage: React.FC<LearnAndTypePageProps> = ({
             <div className="rounded-2xl bg-[#FFF3B0] border border-[#E5C95C] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
               <div className="text-xs md:text-sm font-extrabold text-[#7A5600]">
                 🎯 {sprintGoal.title} — Mục tiêu: gõ đúng ≥ {sprintGoal.targetCorrect} từ trong 60 giây
-                {sprintGoal.mode === 'stage' ? ' (+25 lá tre & mở cụm 5 bài tiếp)' : ' (để mở khóa Test 3)'}
+                {sprintGoal.mode === 'stage' ? ' (để mở cụm 5 bài tiếp)' : ' (để mở khóa Test 3)'}
               </div>
               {onClearSprintGoal && (
                 <button
@@ -596,11 +596,6 @@ export const LearnAndTypePage: React.FC<LearnAndTypePageProps> = ({
                         {sprintCorrect >= sprintGoal.targetCorrect
                           ? `✓ Đạt mục tiêu (${sprintCorrect}/${sprintGoal.targetCorrect} từ)!`
                           : `Chưa đạt mục tiêu (${sprintCorrect}/${sprintGoal.targetCorrect} từ) — Thử lại nhé!`}
-                      </span>
-                    )}
-                    {(sprintSaveRes?.leaves_earned ?? 0) > 0 && (
-                      <span className="inline-flex items-center gap-1 px-3 py-0.5 rounded-full bg-[#D8F3DC] border border-[#8AD39B] text-xs font-extrabold text-[#1B4332]">
-                        +{sprintSaveRes?.leaves_earned} lá tre 🎋
                       </span>
                     )}
                     {sprintSaveRes?.is_new_best && (

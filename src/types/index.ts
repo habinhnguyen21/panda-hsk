@@ -170,6 +170,11 @@ export interface ExamQuestion {
   required_keywords: string[];
   sample_answer_zh: string;
   explanation_vi: string;
+  translation_vi?: string;
+  error_highlight?: string;
+  corrected_zh?: string;
+  corrected_pinyin?: string;
+  grammar_tip?: string;
 }
 
 export interface ExamTestPayload {
@@ -192,6 +197,11 @@ export interface ExamQuestionResult {
   correct_answer: string;
   sample_answer_zh: string;
   explanation_vi: string;
+  translation_vi?: string;
+  error_highlight?: string;
+  corrected_zh?: string;
+  corrected_pinyin?: string;
+  grammar_tip?: string;
   is_correct: boolean;
   feedback: string;
 }
@@ -511,8 +521,87 @@ export interface RecentExamAttempt {
   score_percent: number;
   correct_count: number;
   total_questions: number;
+  duration_sec?: number;
   passed: boolean;
   created_at: string;
+  has_detail?: boolean;
+}
+
+export interface ExamAttemptQuestionSnapshot {
+  question_id: number;
+  order_index: number;
+  part_code: string;
+  prompt_zh: string;
+  prompt_pinyin: string;
+  prompt_vi: string;
+  user_answer: string;
+  correct_answer: string;
+  sample_answer_zh: string;
+  is_correct: boolean;
+  feedback: string;
+  explanation_vi: string;
+  translation_vi?: string;
+  error_highlight?: string;
+  corrected_zh?: string;
+  corrected_pinyin?: string;
+  grammar_tip?: string;
+}
+
+export interface ExamAttemptDetail {
+  attempt: RecentExamAttempt;
+  items: ExamAttemptQuestionSnapshot[];
+}
+
+export interface TtsScriptTurn {
+  speaker: string;
+  text_zh: string;
+  pause_ms: number;
+}
+
+export interface ExamRubric {
+  min_chars: number;
+  max_chars: number;
+  criteria: string[];
+}
+
+export interface Hsk30MockQuestion {
+  id: number;
+  hsk_level: string;
+  part_code: string;
+  order_index: number;
+  skill: 'listening' | 'speaking' | 'reading' | 'writing' | string;
+  difficulty: 'easy' | 'medium' | 'hard' | string;
+  topic_tag: string;
+  prompt_zh: string;
+  prompt_pinyin: string;
+  prompt_vi: string;
+  tts_script: TtsScriptTurn[];
+  options: string[];
+  options_pinyin: string[];
+  required_keywords: string[];
+  sample_answer_zh: string;
+  explanation_vi: string;
+  rubric: ExamRubric;
+}
+
+export interface Hsk30MockExamPayload {
+  hsk_level: string;
+  passages: ExamPassage[];
+  questions: Hsk30MockQuestion[];
+}
+
+export interface LeaderboardSyncPayload {
+  api_url: string;
+  group_code: string;
+  user_id: string;
+  week_key: string;
+  current_week_key: string;
+  member_name: string;
+  words_reviewed: number;
+  lessons_completed: number;
+  typing_accuracy: number;
+  streak_days: number;
+  score: number;
 }
 
 export interface VocabHubCounts {

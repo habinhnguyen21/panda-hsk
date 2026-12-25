@@ -196,7 +196,7 @@ export const QuickReviewModal: React.FC<QuickReviewModalProps> = ({
           <div className="rounded-2xl bg-white border border-[#A7DFB2] p-6 text-center space-y-4">
             <Sparkles className="w-11 h-11 mx-auto text-[#2E9E5B]" />
             <h2 className="text-xl font-extrabold text-[#1B4332]">
-              Tuyệt vời! Bạn đã giữ vững chuỗi ngày học chỉ trong 3 phút (+15 lá tre)
+              Tuyệt vời! Bạn đã giữ vững chuỗi ngày học chỉ trong 3 phút
             </h2>
             <p className="text-xs font-semibold text-[#5C4E46]">
               Thông báo nhắc nhở hôm nay đã tự động tắt để bạn yên tâm nghỉ ngơi!

@@ -1,0 +1,13 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "panda-hsk-leaderboard",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-12-01",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "panda_hsk_leaderboard",
+      "database_id": "7d410dfb-3ed2-43e2-94b9-078f88b205f5"
+    }
+  ]
+}

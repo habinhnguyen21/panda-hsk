@@ -3,11 +3,15 @@ import {
   CheckCircle2,
   Circle,
   Clock,
+  Eye,
+  History,
   Lock,
   Play,
   Trophy,
 } from 'lucide-react';
 import { getRecentExamAttempts } from '../api/tauri';
+import { ExamHistoryModal } from '../components/ExamHistoryModal';
+import { Hsk30MockExamModal } from '../components/Hsk30MockExamModal';
 import { LevelTestModal } from '../components/LevelTestModal';
 import { useActiveLevel } from '../context/ActiveLevelContext';
 import type { LevelProgressState, RecentExamAttempt } from '../types';
@@ -38,14 +42,25 @@ export const ExamHubPage: React.FC<ExamHubPageProps> = ({
   onProgressionUpdated,
 }) => {
   const { activeLevel, setActiveLevel } = useActiveLevel();
+  const hsk79Unlocked =
+    devMode ||
+    (progression.find((p) => p.hsk_level === '7-9')?.is_unlocked ?? false);
   const focusedLevel =
-    activeLevel === 'all' || activeLevel === '7-9' ? '1' : activeLevel;
+    activeLevel === 'all'
+      ? '1'
+      : activeLevel === '7-9' && !hsk79Unlocked
+        ? '1'
+        : activeLevel;
 
   const [activeTest, setActiveTest] = useState<{
     level: string;
     num: 1 | 2 | 3;
   } | null>(null);
   const [recentAttempts, setRecentAttempts] = useState<RecentExamAttempt[]>([]);
+  const [historyModalAttemptId, setHistoryModalAttemptId] = useState<
+    number | null | undefined
+  >(undefined);
+  const [showHsk30Mock, setShowHsk30Mock] = useState(false);
 
   const loadRecent = useCallback(async () => {
     try {
@@ -105,9 +120,17 @@ export const ExamHubPage: React.FC<ExamHubPageProps> = ({
           </p>
         </div>
 
-        {/* Quick Level Selector HSK 1 -> HSK 6 */}
+        {/* Quick Level Selector HSK 1 -> HSK 6 (+ 7-9 if unlocked) + HSK 3.0 4-skill Mock */}
         <div className="flex flex-wrap items-center gap-1.5">
-          {EXAM_LEVELS.map((lvl) => {
+          <button
+            type="button"
+            onClick={() => setShowHsk30Mock(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#FFE4EC] hover:bg-[#FFD0DF] border border-[#F6ADC0] text-xs font-extrabold text-[#9D174D] cursor-pointer mr-1"
+          >
+            <Play className="w-3 h-3" />
+            Thi thử HSK 3.0 ({focusedLevel === '7-9' ? '5 kỹ năng' : '4 kỹ năng'})
+          </button>
+          {(hsk79Unlocked ? [...EXAM_LEVELS, '7-9'] : EXAM_LEVELS).map((lvl) => {
             const lvlProg = progression.find((p) => p.hsk_level === lvl);
             const unlocked = devMode || (lvlProg?.is_unlocked ?? lvl === '1');
             const selected = focusedLevel === lvl;
@@ -324,26 +347,98 @@ export const ExamHubPage: React.FC<ExamHubPageProps> = ({
           <span>Lịch sử thi gần đây (HSK {focusedLevel}):</span>
         </div>
 
-        {recentAttempts.length === 0 ? (
-          <span className="font-semibold text-[#8C7B70]">Chưa có lượt thi</span>
-        ) : (
-          <div className="flex flex-wrap items-center gap-2">
-            {recentAttempts.map((a) => (
-              <span
-                key={a.id}
-                className={`px-2.5 py-1 rounded-full border text-[11px] font-extrabold ${
-                  a.passed
-                    ? 'bg-[#D8F3DC]/60 border-[#A7DFB2] text-[#1B4332]'
-                    : 'bg-[#FFFBF5] border-[#EDE2D3] text-[#7C6E66]'
-                }`}
-              >
-                Test {a.test_number}: {a.score_percent.toFixed(0)}% ({a.correct_count}/
-                {a.total_questions}) {a.passed ? '✓' : ''}
-              </span>
-            ))}
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {recentAttempts.length === 0 ? (
+            <span className="font-semibold text-[#8C7B70]">Chưa có lượt thi</span>
+          ) : (
+            recentAttempts.map((a) => {
+              const dt = new Date(a.created_at);
+              const timeStr = Number.isNaN(dt.getTime())
+                ? ''
+                : `${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')} ${String(dt.getDate()).padStart(2, '0')}/${String(dt.getMonth() + 1).padStart(2, '0')}`;
+              const durStr =
+                a.duration_sec && a.duration_sec > 0
+                  ? `${Math.floor(a.duration_sec / 60)}p${String(a.duration_sec % 60).padStart(2, '0')}s`
+                  : '';
+              return (
+                <div
+                  key={a.id}
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-extrabold ${
+                    a.passed
+                      ? 'bg-[#D8F3DC]/60 border-[#A7DFB2] text-[#1B4332]'
+                      : 'bg-[#FFFBF5] border-[#EDE2D3] text-[#5C4E46]'
+                  }`}
+                >
+                  {timeStr && (
+                    <span className="text-[10px] font-bold text-[#8C7B70] tabular-nums">
+                      {timeStr}
+                    </span>
+                  )}
+                  <span>
+                    HSK {a.hsk_level} •{' '}
+                    {a.test_number === 99 ? 'HSK 3.0 (4 kỹ năng)' : `Test ${a.test_number}`}:
+                  </span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-extrabold ${
+                      a.passed
+                        ? 'bg-[#2E9E5B] text-white'
+                        : 'bg-[#FFD6E0] text-[#9D174D]'
+                    }`}
+                  >
+                    {a.score_percent.toFixed(0)}% {a.passed ? 'Đậu' : 'Chưa đậu'}
+                  </span>
+                  {durStr && (
+                    <span className="text-[10px] font-bold text-[#8C7B70] tabular-nums">
+                      ({durStr})
+                    </span>
+                  )}
+                  {a.has_detail ? (
+                    <button
+                      type="button"
+                      onClick={() => setHistoryModalAttemptId(a.id)}
+                      className="inline-flex items-center gap-1 ml-0.5 px-2 py-0.5 rounded-full bg-[#EAF4FF] hover:bg-[#D7EAFF] border border-[#9CCBFF] text-[10px] font-extrabold text-[#1E5699] cursor-pointer"
+                    >
+                      <Eye className="w-3 h-3" />
+                      Xem lại đề
+                    </button>
+                  ) : (
+                    <span className="text-[10px] font-semibold text-[#9C8D82] ml-0.5">
+                      Đã dọn chi tiết
+                    </span>
+                  )}
+                </div>
+              );
+            })
+          )}
+
+          <button
+            type="button"
+            onClick={() => setHistoryModalAttemptId(null)}
+            className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#FFF3DF] hover:bg-[#FFE6BC] border border-[#EED29F] text-[11px] font-extrabold text-[#7A5600] cursor-pointer"
+          >
+            <History className="w-3.5 h-3.5" />
+            Xem tất cả
+          </button>
+        </div>
       </div>
+
+      {historyModalAttemptId !== undefined && (
+        <ExamHistoryModal
+          initialAttemptId={historyModalAttemptId}
+          onClose={() => setHistoryModalAttemptId(undefined)}
+        />
+      )}
+
+      {showHsk30Mock && (
+        <Hsk30MockExamModal
+          hskLevel={focusedLevel}
+          onClose={() => setShowHsk30Mock(false)}
+          onCompleted={(res) => {
+            onProgressionUpdated(res.progress, res.unlocked_next_level);
+            void loadRecent();
+          }}
+        />
+      )}
 
       {activeTest && (
         <LevelTestModal

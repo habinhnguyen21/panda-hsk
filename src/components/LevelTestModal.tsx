@@ -6,10 +6,12 @@ import {
   RefreshCw,
   RotateCcw,
   Sparkles,
+  Volume2,
   X,
   XCircle,
 } from 'lucide-react';
 import { generateExamTest, submitExamAttempt } from '../api/tauri';
+import { playAudio } from '../utils/tts';
 import type {
   ExamQuestion,
   ExamSubmitResponse,
@@ -68,6 +70,24 @@ function formatClock(sec: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function renderHighlightedZh(text: string, highlight?: string): React.ReactNode {
+  if (!text || !highlight || !highlight.trim()) return text;
+  const idx = text.indexOf(highlight);
+  if (idx === -1) return text;
+  const before = text.slice(0, idx);
+  const match = text.slice(idx, idx + highlight.length);
+  const after = text.slice(idx + highlight.length);
+  return (
+    <>
+      {before}
+      <span className="px-1 py-0.5 rounded bg-[#FECDD3] text-[#881337] underline decoration-[#E11D48] decoration-2 underline-offset-2 font-extrabold">
+        {match}
+      </span>
+      {after}
+    </>
+  );
+}
+
 export const LevelTestModal: React.FC<LevelTestModalProps> = ({
   hskLevel,
   testNumber,
@@ -85,6 +105,7 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
   const [secondsLeft, setSecondsLeft] = useState(meta.minutes * 60);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<ExamSubmitResponse | null>(null);
+  const [reviewFilter, setReviewFilter] = useState<'wrong' | 'all'>('wrong');
 
   const isComposingRef = useRef(false);
   const startTimeRef = useRef<number>(Date.now());
@@ -187,7 +208,17 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
       activeBlankId ?? fillQs.find((q) => !answers[q.id])?.id ?? fillQs[0]?.id;
     if (!targetId) return;
 
-    setAnswers((prev) => ({ ...prev, [targetId]: word }));
+    setAnswers((prev) => {
+      const next = { ...prev };
+      // Prevent one bank word from being placed into multiple blanks
+      for (const fq of fillQs) {
+        if (fq.id !== targetId && next[fq.id] === word) {
+          delete next[fq.id];
+        }
+      }
+      next[targetId] = word;
+      return next;
+    });
     // Move focus to next empty blank
     const curPos = fillQs.findIndex((q) => q.id === targetId);
     const nextEmpty =
@@ -207,6 +238,11 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
     ? payload.questions.filter((q) => (answers[q.id] || '').trim().length > 0)
         .length
     : 0;
+
+  const displayNo = (qid: number): number => {
+    const idx = payload?.questions.findIndex((x) => x.id === qid) ?? -1;
+    return idx >= 0 ? idx + 1 : 1;
+  };
 
   return (
     <div className="fixed inset-0 z-50 bg-[#3E322C]/45 backdrop-blur-xs flex items-center justify-center p-4">
@@ -286,7 +322,7 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
                         <div className="text-xs font-extrabold uppercase tracking-wide text-[#2B7DE9]">
                           {p.title}
                         </div>
-                        <p className="text-base md:text-lg text-[#3E322C] bg-[#FFFBF5] border border-[#EDE2D3] rounded-xl p-4 break-words">
+                        <p className="w-full min-w-0 whitespace-normal break-words leading-relaxed text-base md:text-lg text-[#3E322C] bg-[#FFFBF5] border border-[#EDE2D3] rounded-xl p-4">
                           <RubyText
                             hanzi={p.content_zh}
                             pinyin={p.content_pinyin}
@@ -297,10 +333,10 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
                           {pQs.map((q) => (
                             <div
                               key={q.id}
-                              className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#FFFBF5] border border-[#EDE2D3]"
+                              className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-[#FFFBF5] border border-[#EDE2D3] min-w-0"
                             >
-                              <div className="min-w-0 flex-1 text-base font-bold text-[#3E322C]">
-                                {q.order_index}.{' '}
+                              <div className="w-full min-w-0 flex-1 whitespace-normal break-words leading-relaxed text-base font-bold text-[#3E322C]">
+                                {displayNo(q.id)}.{' '}
                                 <RubyText
                                   hanzi={q.prompt_zh}
                                   pinyin={q.prompt_pinyin}
@@ -340,7 +376,7 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
                   {/* Part VI: Grammar Error */}
                   <div className="rounded-2xl bg-white border border-[#EDE2D3] p-5 space-y-4">
                     <div className="text-xs font-extrabold uppercase tracking-wide text-[#B83B5E]">
-                      Phần VI — Chọn câu sai ngữ pháp (Câu 51–60)
+                      Phần II — Chọn câu sai ngữ pháp (Câu 11–20)
                     </div>
                     {payload.questions
                       .filter((q) => q.part_code === 'grammar_error')
@@ -349,8 +385,8 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
                           key={q.id}
                           className="p-4 rounded-xl bg-[#FFFBF5] border border-[#EDE2D3] space-y-2.5"
                         >
-                          <div className="text-sm font-extrabold text-[#3E322C]">
-                            Câu {q.order_index}. {q.prompt_vi}
+                          <div className="text-sm font-extrabold text-[#3E322C] w-full min-w-0 whitespace-normal break-words">
+                            Câu {displayNo(q.id)}. {q.prompt_vi}
                           </div>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {q.options.map((opt, optIdx) => {
@@ -436,8 +472,8 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
                                 }`}
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <span className="text-base font-bold text-[#3E322C]">
-                                    {q.order_index}.{' '}
+                                  <span className="w-full min-w-0 flex-1 whitespace-normal break-words leading-relaxed text-base font-bold text-[#3E322C]">
+                                    {displayNo(q.id)}.{' '}
                                     <RubyText
                                       hanzi={q.prompt_zh}
                                       pinyin={q.prompt_pinyin}
@@ -460,7 +496,7 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
                   {/* Part IV: Sentence Order */}
                   <div className="rounded-2xl bg-white border border-[#EDE2D3] p-5 space-y-4">
                     <div className="text-xs font-extrabold uppercase tracking-wide text-[#D97706]">
-                      Phần IV — Sắp xếp cụm từ thành câu hoàn chỉnh (Câu 31–40)
+                      Phần II — Sắp xếp cụm từ thành câu hoàn chỉnh (Câu 11–20)
                     </div>
                     {payload.questions
                       .filter((q) => q.part_code === 'sentence_order')
@@ -475,7 +511,7 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <span className="text-sm font-extrabold text-[#3E322C]">
-                                Câu {q.order_index}. Bấm theo thứ tự đúng:
+                                Câu {displayNo(q.id)}. Bấm theo thứ tự đúng:
                               </span>
                               {chosenLetters.length > 0 && (
                                 <button
@@ -541,8 +577,8 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <span className="px-2.5 py-0.5 rounded-full bg-[#E9D8FD] text-xs font-extrabold text-[#4C1D95]">
                             {q.part_code === 'picture_sentence'
-                              ? `Phần III — Nhìn tranh đặt câu (#${q.order_index})`
-                              : `Phần I — Trả lời tình huống (#${q.order_index})`}
+                              ? `Phần II — Nhìn tranh đặt câu (Câu ${displayNo(q.id)})`
+                              : `Phần I — Trả lời tình huống (Câu ${displayNo(q.id)})`}
                           </span>
                           {q.required_keywords.length > 0 && (
                             <span className="text-xs font-bold text-[#7C6E66]">
@@ -654,34 +690,179 @@ export const LevelTestModal: React.FC<LevelTestModalProps> = ({
                 </div>
               )}
 
-              <div className="rounded-2xl bg-white border border-[#EDE2D3] divide-y divide-[#F2E9DD] max-h-72 overflow-y-auto">
-                {result.results.map((r) => (
-                  <div key={r.question_id} className="p-3.5 flex items-start gap-2.5 text-xs">
-                    {r.is_correct ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#2E9E5B] shrink-0 mt-0.5" />
-                    ) : (
-                      <XCircle className="w-4 h-4 text-[#E11D48] shrink-0 mt-0.5" />
-                    )}
-                    <div className="min-w-0 flex-1 space-y-1">
-                      <div className="font-extrabold text-[#3E322C]">
-                        Câu {r.order_index}: {r.feedback}
-                      </div>
-                      {r.user_answer && (
-                        <div className="font-hanzi text-[#5C4E46]">
-                          Câu của bạn: {r.user_answer}
-                        </div>
-                      )}
-                      {r.sample_answer_zh && (
-                        <div className="font-hanzi font-bold text-[#1B4332]">
-                          Câu mẫu chuẩn: {r.sample_answer_zh}
-                        </div>
-                      )}
-                      {r.explanation_vi && (
-                        <div className="text-[#7C6E66]">{r.explanation_vi}</div>
-                      )}
-                    </div>
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-extrabold text-[#3E322C]">
+                    Chi tiết từng câu & Giải thích lỗi sai
+                  </span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setReviewFilter('wrong')}
+                      className={`px-3 py-1 rounded-full border text-[11px] font-extrabold cursor-pointer transition ${
+                        reviewFilter === 'wrong'
+                          ? 'bg-[#FFD6E0] border-[#F6ADC0] text-[#7D223D]'
+                          : 'bg-white border-[#EDE2D3] text-[#7C6E66]'
+                      }`}
+                    >
+                      Chỉ câu sai ({result.results.filter((x) => !x.is_correct).length})
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setReviewFilter('all')}
+                      className={`px-3 py-1 rounded-full border text-[11px] font-extrabold cursor-pointer transition ${
+                        reviewFilter === 'all'
+                          ? 'bg-[#D8F3DC] border-[#8AD39B] text-[#1B4332]'
+                          : 'bg-white border-[#EDE2D3] text-[#7C6E66]'
+                      }`}
+                    >
+                      Tất cả ({result.results.length})
+                    </button>
                   </div>
-                ))}
+                </div>
+
+                <div className="rounded-2xl bg-white border border-[#EDE2D3] divide-y divide-[#F2E9DD] max-h-96 overflow-y-auto">
+                  {(() => {
+                    const items =
+                      reviewFilter === 'wrong'
+                        ? result.results.filter((x) => !x.is_correct)
+                        : result.results;
+                    if (items.length === 0) {
+                      return (
+                        <div className="p-6 text-center text-xs font-extrabold text-[#1B4332]">
+                          Tuyệt vời! Bạn không làm sai câu nào trong bài thi này 🎉
+                        </div>
+                      );
+                    }
+                    return items.map((r) => {
+                      const qObj = payload?.questions.find((q) => q.id === r.question_id);
+                      const errHighlight = r.error_highlight || qObj?.error_highlight || '';
+                      const transVi = r.translation_vi || qObj?.translation_vi || qObj?.prompt_vi || '';
+                      const corrZh = r.corrected_zh || qObj?.corrected_zh || r.sample_answer_zh || '';
+                      const corrPy = r.corrected_pinyin || qObj?.corrected_pinyin || '';
+                      const tip = r.grammar_tip || qObj?.grammar_tip || '';
+                      const wrongDisplay =
+                        qObj?.part_code === 'grammar_error'
+                          ? r.correct_answer
+                          : r.user_answer || qObj?.prompt_zh || '';
+
+                      return (
+                        <div
+                          key={r.question_id}
+                          className={`p-4 flex items-start gap-3 text-xs leading-relaxed ${
+                            !r.is_correct ? 'bg-[#FFF9FA]' : ''
+                          }`}
+                        >
+                          {r.is_correct ? (
+                            <CheckCircle2 className="w-4 h-4 text-[#2E9E5B] shrink-0 mt-0.5" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-[#E11D48] shrink-0 mt-0.5" />
+                          )}
+                          <div className="min-w-0 flex-1 space-y-2 break-words">
+                            <div className="font-extrabold text-[#3E322C]">
+                              Câu {displayNo(r.question_id)}:{' '}
+                              <span className={r.is_correct ? 'text-[#1B4332]' : 'text-[#9D174D]'}>
+                                {r.feedback}
+                              </span>
+                            </div>
+
+                            {/* 1) Câu sai / bạn chọn + highlight lỗi */}
+                            {(!r.is_correct || errHighlight) && (
+                              <div className="rounded-xl bg-[#FFEBF0]/75 border border-[#F6ADC0] px-3 py-2 text-[#7D223D] space-y-1">
+                                <div className="text-[11px] font-extrabold uppercase tracking-wide text-[#9D174D]">
+                                  {qObj?.part_code === 'grammar_error'
+                                    ? 'Câu sai ngữ pháp (đáp án)'
+                                    : 'Câu sai / bạn chọn'}
+                                </div>
+                                <div className="font-hanzi text-sm font-bold text-[#3E322C] break-words">
+                                  {renderHighlightedZh(
+                                    wrongDisplay || qObj?.prompt_zh || '',
+                                    errHighlight
+                                  )}
+                                </div>
+                                {!r.is_correct && r.user_answer && qObj?.part_code === 'grammar_error' && (
+                                  <div className="text-[11px] font-semibold text-[#9D174D]">
+                                    Bạn đã chọn: <span className="font-hanzi font-bold">{r.user_answer}</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+
+                            {/* 2) Dịch nghĩa */}
+                            {transVi && (
+                              <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-[#475569] leading-relaxed">
+                                <strong className="text-[#334155]">Dịch nghĩa: </strong>
+                                {transVi}
+                              </div>
+                            )}
+
+                            {/* 3) Vì sao đúng / sai */}
+                            {r.explanation_vi && (
+                              <div className="rounded-xl bg-[#FFF8EE] border border-[#EDE2D3] px-3 py-2 text-[#5C4E46] leading-relaxed">
+                                <strong className="text-[#7A5600]">
+                                  {qObj?.part_code === 'grammar_error'
+                                    ? `Vì sao câu ${r.correct_answer.trim().match(/^([A-D])\./)?.[1] ?? r.correct_answer.trim().slice(0, 1)} sai ngữ pháp: `
+                                    : r.is_correct
+                                      ? 'Vì sao đúng: '
+                                      : 'Vì sao sai: '}
+                                </strong>
+                                {r.explanation_vi}
+                              </div>
+                            )}
+
+                            {/* 4) Câu đúng chuẩn + Pinyin + Audio 0.75x/1.0x + Mẹo nhớ */}
+                            {(corrZh || tip) && (
+                              <div className="rounded-xl bg-[#EAF7EC] border border-[#A7DFB2] px-3 py-2.5 text-[#1B4332] space-y-1.5">
+                                {corrZh && (
+                                  <div className="flex flex-wrap items-start justify-between gap-2">
+                                    <div className="min-w-0 flex-1 space-y-0.5">
+                                      <div className="text-[11px] font-extrabold uppercase tracking-wide text-[#2E7D32]">
+                                        Câu đúng chuẩn
+                                      </div>
+                                      <div className="font-hanzi text-sm font-extrabold text-[#1B4332] break-words">
+                                        {corrZh}
+                                      </div>
+                                      {corrPy && (
+                                        <div className="text-[11px] font-semibold text-[#2E7D32] break-words">
+                                          {corrPy}
+                                        </div>
+                                      )}
+                                    </div>
+                                    <div className="flex items-center gap-1 shrink-0">
+                                      <button
+                                        type="button"
+                                        onClick={() => void playAudio(undefined, corrZh, 0.75)}
+                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-[#A7DFB2] hover:bg-[#D8F3DC] text-[10px] font-extrabold text-[#1B4332] cursor-pointer"
+                                        title="Nghe chậm 0.75x"
+                                      >
+                                        <Volume2 className="w-3 h-3" />
+                                        0.75x
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() => void playAudio(undefined, corrZh, 1.0)}
+                                        className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-[#A7DFB2] hover:bg-[#D8F3DC] text-[10px] font-extrabold text-[#1B4332] cursor-pointer"
+                                        title="Nghe chuẩn 1.0x"
+                                      >
+                                        <Volume2 className="w-3 h-3" />
+                                        1.0x
+                                      </button>
+                                    </div>
+                                  </div>
+                                )}
+                                {tip && (
+                                  <div className="inline-flex items-start gap-1.5 px-2.5 py-1 rounded-lg bg-[#FFF3B0] border border-[#E5C95C] text-[11px] font-extrabold text-[#7A5600] leading-relaxed">
+                                    <span>Mẹo nhớ: {tip}</span>
+                                  </div>
+                                )}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                      );
+                    });
+                  })()}
+                </div>
               </div>
             </div>
           )}

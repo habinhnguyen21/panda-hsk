@@ -240,15 +240,6 @@ export const OverviewPage: React.FC<OverviewPageProps> = ({
                 </button>
               )}
             </div>
-            <span
-              className={`px-2.5 py-0.5 rounded-full border text-[11px] font-extrabold ${
-                dailyQuests.reward_claimed
-                  ? 'bg-[#D8F3DC] border-[#A7DFB2] text-[#1B4332]'
-                  : 'bg-[#FFFBF5] border-[#EDE2D3] text-[#7C6E66]'
-              }`}
-            >
-              {dailyQuests.reward_claimed ? '✓ Đã nhận +30 lá tre' : '+30 lá tre khi đủ 3/3'}
-            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">

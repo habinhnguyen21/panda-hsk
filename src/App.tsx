@@ -43,6 +43,10 @@ import { OnboardingWizard } from './components/OnboardingWizard';
 import { PandaShopModal } from './components/PandaShopModal';
 import { PetalShower } from './components/PetalShower';
 import { QuickReviewModal } from './components/QuickReviewModal';
+import {
+  syncAndFetchCloudLeaderboard,
+  syncCurrentWeekQuietly,
+} from './utils/leaderboardCloud';
 import { SettingsModal } from './components/SettingsModal';
 import { TitleBar } from './components/TitleBar';
 import { Test3ReadyModal } from './components/Test3ReadyModal';
@@ -73,12 +77,18 @@ import type {
   WordWithSrs,
 } from './types';
 
+const IS_DEV = import.meta.env.DEV;
+
 export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>('overview');
   const [selectedLevel, setSelectedLevel] = useState<string>('1');
   const [summary, setSummary] = useState<RoadmapSummary | null>(null);
   const [progression, setProgression] = useState<LevelProgressState[]>([]);
-  const [devMode, setDevMode] = useState<boolean>(false);
+  const [rawDevMode, setRawDevMode] = useState<boolean>(false);
+  const devMode = IS_DEV ? rawDevMode : false;
+  const handleToggleDevMode = useCallback((next: boolean) => {
+    if (IS_DEV) setRawDevMode(next);
+  }, []);
   const [words, setWords] = useState<WordWithSrs[]>([]);
   const [lessons, setLessons] = useState<LessonSummary[]>([]);
   const [activeLessonNumber, setActiveLessonNumber] = useState<number>(1);
@@ -174,17 +184,10 @@ export function App() {
     }
   }, []);
 
-  const refreshPandaProfile = useCallback(async (showToastIfGained = true) => {
+  const refreshPandaProfile = useCallback(async (_showToastIfGained = true) => {
     try {
       const next = await getPandaProfile();
-      setPandaProfile((prev) => {
-        if (showToastIfGained && next.bamboo_leaves > prev.bamboo_leaves) {
-          const gained = next.bamboo_leaves - prev.bamboo_leaves;
-          setLeafToast(`+${gained} lá tre 🎋`);
-          setTimeout(() => setLeafToast(null), 2400);
-        }
-        return next;
-      });
+      setPandaProfile(next);
     } catch (err) {
       console.error('Failed to load panda profile:', err);
     }
@@ -319,9 +322,6 @@ export function App() {
       try {
         const res = await markModeCompleted(mode, hskLevel, passedThreshold);
         setDailyQuests(res.quest);
-        if (res.reward_just_claimed) {
-          setLeafToast('+30 lá tre — Hoàn thành đủ 3 nhiệm vụ hôm nay!');
-        }
         const [prog] = await Promise.all([
           getProgressionState(),
           getPandaProfile().then((p) => setPandaProfile(p)),
@@ -360,11 +360,26 @@ export function App() {
 
   useEffect(() => {
     if (!userProfile?.onboarding_completed) return;
+    void syncCurrentWeekQuietly();
     void checkWeeklyLeaderboardPopup()
-      .then((res) => {
+      .then(async (res) => {
         if (res.should_show) {
           setLeaderboardWeekKey(res.target_week_key);
           setLeaderboardOpen(true);
+          try {
+            const cloud = await syncAndFetchCloudLeaderboard(res.target_week_key);
+            if (cloud.top1 && cloud.bottom1) {
+              const granted = await isPermissionGranted();
+              if (granted) {
+                sendNotification({
+                  title: `🏆 Tổng kết thi đua tuần ${res.target_week_key}`,
+                  body: `Top 1: ${cloud.top1.member_name} (${cloud.top1.score}đ) • Top cuối: ${cloud.bottom1.member_name} (${cloud.bottom1.score}đ) — tuần mới cố lên!`,
+                });
+              }
+            }
+          } catch {
+            // ignore notification errors
+          }
         }
       })
       .catch(() => {});
@@ -809,7 +824,7 @@ export function App() {
         isOpen={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         devMode={devMode}
-        onToggleDevMode={setDevMode}
+        onToggleDevMode={handleToggleDevMode}
         autoPlayAudio={autoPlayAudio}
         onToggleAutoPlayAudio={setAutoPlayAudio}
         userProfile={userProfile}
@@ -819,7 +834,6 @@ export function App() {
           setVipCardOpen(true);
         }}
         onProfileResetForRename={(prof) => setUserProfile(prof)}
-        onPandaProfileUpdated={setPandaProfile}
         onPreviewUnlockModal={(lvl) => triggerUnlockCelebration(lvl, true)}
         onPreviewCheckin={() => setCheckinOpen(true)}
         onPreviewTest3Ready={() => {
